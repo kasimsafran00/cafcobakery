@@ -40,8 +40,8 @@ export const signInSchema = z.object({
 
 export const businessSchema = z.object({
   name: z.string().trim().min(2, "Enter your business name"),
-  type: z.enum(BUSINESS_TYPES, { errorMap: () => ({ message: "Choose a business type" }) }),
-  teamSize: z.enum(TEAM_SIZES, { errorMap: () => ({ message: "Choose a range" }) }),
+  type: z.enum(BUSINESS_TYPES, { message: "Choose a business type" }),
+  teamSize: z.enum(TEAM_SIZES, { message: "Choose a range" }),
   address: z.string().trim().min(5, "Enter the building, street and area"),
   city: z.string().trim().min(2, "Enter the city or district"),
   pin: z
@@ -53,7 +53,7 @@ export const businessSchema = z.object({
 export const employeeSchema = z.object({
   name: z.string().trim().min(2, "Enter the employee's full name"),
   contact,
-  role: z.enum(ROLES, { errorMap: () => ({ message: "Select a role" }) }),
+  role: z.enum(ROLES, { message: "Select a role" }),
 });
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
