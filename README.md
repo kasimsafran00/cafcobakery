@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CAFCO — B2B bakery wholesale management
 
-## Getting Started
+Internal business-management platform for wholesale bakeries: inventory, purchasing, billing, customer dues, deliveries and staff in one role-based workspace.
 
-First, run the development server:
+## Status
+
+- ✅ Design system (`/styleguide`) — tokens and components from the Figma file
+- ✅ Owner onboarding (sign in, create account, business profile, CSV product import, add/review team, setup complete)
+- ⏳ Backend (Supabase) — onboarding currently stores data in the browser via `src/lib/onboarding/api.ts` (mock)
+- ⏳ Dashboard, inventory, billing, customers, purchases, delivery
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 (redirects to `/sign-in`). Design system: http://localhost:3000/styleguide
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · zod · papaparse
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app/                 routes (sign-in, sign-up, onboarding/*, dashboard, styleguide)
+src/components/ui/       design-system components (Button, fields, chips, alerts, step pills)
+src/components/onboarding/  split-screen shell, logo, brand art config, route guard
+src/lib/onboarding/      types, validation, CSV import, state store, mock API
+public/onboarding/       3D brand illustrations exported from Figma
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Product CSV format
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`product_name, category, unit, wholesale_rate, purchase_rate, batch_no, quantity, expiry_date`
+Required: `product_name`, `unit`, `wholesale_rate`, `quantity`. A template can be downloaded from the import screen.
