@@ -1,174 +1,165 @@
 "use client";
 
-import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useRef, useState } from "react";
-import { AuthShell } from "@/components/onboarding/AuthShell";
-import { BRANDS, SETUP_STEPS } from "@/components/onboarding/brands";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { initials } from "@/components/onboarding/BakeryScene";
+import { BackLink, Field, Heading, OnboardingShell, PrimaryButton, SelectField, StepPills } from "@/components/onboarding/kit";
+import { Notice } from "@/components/onboarding/Notice";
 import { useGuard } from "@/components/onboarding/useGuard";
-import { Button } from "@/components/ui/Button";
-import { SelectField, TextField } from "@/components/ui/Field";
-import { Alert, Chip, FormHeading, StepPills } from "@/components/ui/Feedback";
+import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
-import { ROLES, type Employee } from "@/lib/onboarding/types";
+import { ROLES, type Employee, type Role } from "@/lib/onboarding/types";
 import { employeeSchema, normaliseContact, validate, type FieldErrors } from "@/lib/onboarding/validation";
 
-type Values = { name: string; contact: string; role: string };
-const EMPTY: Values = { name: "", contact: "", role: "" };
+type Draft = { name: string; contact: string; role: Role | "" };
+const EMPTY: Draft = { name: "", contact: "", role: "" };
 
 export default function TeamPage() {
   const ready = useGuard("products");
-  if (!ready) return null;
-  return (
-    <Suspense>
-      <TeamForm />
-    </Suspense>
-  );
-}
-
-function TeamForm() {
   const router = useRouter();
-  const params = useSearchParams();
   const { state, update } = useOnboarding();
-  const nameRef = useRef<HTMLInputElement>(null);
+  const [team, setTeam] = useState<Employee[]>(state.team);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [errors, setErrors] = useState<FieldErrors<Draft>>({});
+  const [loading, setLoading] = useState(false);
+  if (!ready) return null;
 
-  const editing = state.team.find((e) => e.id === params.get("edit")) ?? null;
-  const [editingId, setEditingId] = useState<string | null>(editing?.id ?? null);
-  const [values, setValues] = useState<Values>(
-    editing ? { name: editing.name, contact: editing.contact, role: editing.role } : EMPTY,
-  );
-  const [errors, setErrors] = useState<FieldErrors<Values>>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [justAdded, setJustAdded] = useState<string | null>(null);
+  const isBlank = !draft.name.trim() && !draft.contact.trim() && !draft.role;
 
-  const team = state.team;
-  const isBlank = !values.name.trim() && !values.contact.trim() && !values.role;
-
-  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setValues((v) => ({ ...v, [k]: e.target.value }));
-    setErrors((er) => ({ ...er, [k]: undefined }));
-    setFormError(null);
-    setJustAdded(null);
-  };
-
-  /** Validates the form and adds/updates the employee. Returns the new team, or null if invalid. */
-  function commit(): Employee[] | null {
-    const res = validate(employeeSchema, values);
+  /** Validates the draft; returns the new employee or null. */
+  function takeDraft(): Employee | null {
+    const res = validate(employeeSchema, draft);
     if (!res.ok) {
       setErrors(res.errors);
       return null;
     }
     const contact = normaliseContact(res.data.contact);
-    const dup = team.find((e) => e.contact === contact && e.id !== editingId);
-    if (dup) {
-      setErrors({ contact: `${dup.name} already uses this contact` });
+    if (team.some((t) => t.contact === contact)) {
+      setErrors({ contact: "This person is already on the list" });
       return null;
     }
-    if (state.account && contact === state.account.contact) {
-      setErrors({ contact: "This is your owner login. Add a different contact for the employee." });
-      return null;
+    return { id: crypto.randomUUID(), name: res.data.name, contact, role: res.data.role };
+  }
+
+  function add() {
+    const emp = takeDraft();
+    if (!emp) return;
+    setTeam((t) => [...t, emp]);
+    setDraft(EMPTY);
+    setErrors({});
+  }
+
+  async function next(skip = false) {
+    let list = team;
+    if (!skip && !isBlank) {
+      const emp = takeDraft();
+      if (!emp) return;
+      list = [...team, emp];
     }
-    const next: Employee[] = editingId
-      ? team.map((e) => (e.id === editingId ? { ...e, ...res.data, contact } : e))
-      : [...team, { id: crypto.randomUUID(), ...res.data, contact, status: "draft" }];
-    update({ team: next });
-    return next;
-  }
-
-  function onAddAnother() {
-    const next = commit();
-    if (!next) return;
-    setJustAdded(`${values.name.trim()} ${editingId ? "updated" : "added"}. Add the next person.`);
-    setValues(EMPTY);
-    setEditingId(null);
-    router.replace("/onboarding/team");
-    nameRef.current?.focus();
-  }
-
-  function onReview(e: React.FormEvent) {
-    e.preventDefault();
-    if (isBlank && !editingId) {
-      if (team.length === 0) {
-        setFormError("Add at least one employee to review, or choose “Skip for now”.");
-        return;
-      }
-      router.push("/onboarding/team/review");
+    if (!skip && list.length === 0) {
+      setErrors({ name: "Add at least one person, or skip and invite people later" });
       return;
     }
-    if (commit()) router.push("/onboarding/team/review");
+    setLoading(true);
+    if (skip) {
+      await api.saveTeam({ sendInvites: false });
+      update({ team: [], teamDone: "skipped" });
+      router.push("/onboarding/complete");
+    } else {
+      update({ team: list });
+      router.push("/onboarding/team/review");
+    }
   }
 
-  function onSkip() {
-    update({
-      team: team.map((e) => ({ ...e, status: "saved" })),
-      teamDone: team.length ? "saved" : "skipped",
-    });
-    router.push("/onboarding/complete");
-  }
-
+  const b = state.business!;
+  const hasProducts = (state.products?.items.length ?? 0) > 0;
   return (
-    <AuthShell brand={BRANDS.team} topRight={<span className="tracking-wide">STEP 4 OF 4</span>}>
-      <form onSubmit={onReview} noValidate className="flex flex-col gap-3">
-        <FormHeading title="Add your team" subtitle="Enter employee details. Add more people, then review." />
-        <StepPills steps={SETUP_STEPS} current={3} />
+    <OnboardingShell
+      footer="save"
+      scene={{
+        mode: "shop",
+        signName: b.name,
+        address: `${b.city} · ${b.pin}`,
+        stocked: hasProducts,
+        van: team.some((t) => t.role === "Driver") ? b.name : null,
+        crew: team.map((t) => ({ initials: initials(t.name), name: t.name.split(" ")[0], role: t.role })),
+        caption: team.length
+          ? { title: "The crew has arrived.", text: "Invited staff show up ready to work." }
+          : { title: "Who’s on the morning shift?", text: "Add a driver and the van pulls up." },
+      }}
+      topRight={<BackLink href="/onboarding/products" />}
+    >
+      <StepPills current={3} />
+      <Heading before="Bring in your" accent="crew." sub="Invites go out by SMS or email. Drivers get the CAFCO delivery app." />
+
+      <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-2 gap-3">
+          <Field
+            label="Name"
+            placeholder="Full name"
+            value={draft.name}
+            onChange={(e) => {
+              setDraft({ ...draft, name: e.target.value });
+              setErrors({ ...errors, name: undefined });
+            }}
+            error={errors.name}
+          />
+          <Field
+            label="Mobile or email"
+            placeholder="98765 43210"
+            value={draft.contact}
+            onChange={(e) => {
+              setDraft({ ...draft, contact: e.target.value });
+              setErrors({ ...errors, contact: undefined });
+            }}
+            error={errors.contact}
+          />
+        </div>
+        <div className="flex items-end gap-3">
+          <SelectField
+            className="flex-1"
+            label="Role"
+            placeholder="Choose a role"
+            options={ROLES}
+            value={draft.role}
+            onChange={(v) => {
+              setDraft({ ...draft, role: v as Role });
+              setErrors({ ...errors, role: undefined });
+            }}
+            error={errors.role}
+          />
+          <button type="button" onClick={add} className="mb-[1px] h-12 rounded-full bg-brand px-6 text-sm font-semibold hover:brightness-95">
+            + Add
+          </button>
+        </div>
+        {!isBlank && <p className="text-xs text-cocoa">ⓘ Filled in but forgot to press Add? We’ll add them when you continue.</p>}
 
         {team.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-live="polite">
-            <span className="font-semibold text-ink">
-              {team.length} added:
-            </span>
-            {team.map((e) => (
-              <Chip key={e.id} tone={e.id === editingId ? "warning" : "brand"}>
-                {e.name} · {e.role}
-              </Chip>
+          <ul className="mt-1 flex flex-col gap-2">
+            {team.map((t) => (
+              <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-field px-3 py-2.5">
+                <span className="grid size-9 place-items-center rounded-full bg-brand text-xs font-bold">{initials(t.name)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{t.name}</span>
+                  <span className="block truncate text-xs text-cocoa">{t.contact}</span>
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold">{t.role}</span>
+                <button type="button" aria-label={`Remove ${t.name}`} className="px-1 text-cocoa hover:text-espresso" onClick={() => setTeam((x) => x.filter((y) => y.id !== t.id))}>
+                  ✕
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-        {justAdded && <Alert tone="success">{justAdded}</Alert>}
-        {formError && <Alert tone="error">{formError}</Alert>}
+        {team.length === 0 && isBlank && <Notice>Tip: add a Driver to send out your first delivery route.</Notice>}
+      </div>
 
-        <TextField
-          ref={nameRef}
-          label="Employee name"
-          placeholder="Enter full name"
-          value={values.name}
-          onChange={set("name")}
-          error={errors.name}
-        />
-        <TextField
-          label="Contact details"
-          placeholder="Enter email address or mobile number"
-          hint="We'll send their invitation here."
-          value={values.contact}
-          onChange={set("contact")}
-          error={errors.contact}
-        />
-        <SelectField
-          label="Assign role"
-          placeholder="Select a role"
-          options={ROLES}
-          value={values.role}
-          onChange={set("role")}
-          error={errors.role}
-        />
-        <button
-          type="button"
-          onClick={onAddAnother}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand bg-white text-sm font-semibold text-brand-ink transition hover:bg-brand-soft/50"
-        >
-          <Image src="/icons/plus.svg" alt="" width={20} height={20} />
-          {editingId ? "Save and add another" : "Add another employee"}
-        </button>
-        <Button type="submit" fullWidth arrow>
-          {editingId ? "Save and review" : "Review employees"}
-        </Button>
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-[11px] text-muted">Review your employee details on the next screen.</p>
-          <Button variant="link" className="text-xs" onClick={onSkip}>
-            Skip for now
-          </Button>
-        </div>
-      </form>
-    </AuthShell>
+      <PrimaryButton type="button" loading={loading} onClick={() => next()} className="mt-5">
+        Continue to review
+      </PrimaryButton>
+      <button type="button" onClick={() => next(true)} className="mt-3 w-full text-center text-xs font-semibold text-espresso-2 hover:underline">
+        Skip, I’ll invite people later
+      </button>
+    </OnboardingShell>
   );
 }

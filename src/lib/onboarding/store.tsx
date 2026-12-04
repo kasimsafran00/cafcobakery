@@ -10,7 +10,7 @@ import { EMPTY_STATE, type OnboardingState } from "./types";
  * end to end. When Supabase is connected, the calls in `api.ts` become the
  * source of truth and this store only caches the in-progress wizard.
  */
-const STORAGE_KEY = "cafco.onboarding.v1";
+const STORAGE_KEY = "cafco.onboarding.v6";
 
 type Ctx = {
   state: OnboardingState;
@@ -63,9 +63,25 @@ export function useOnboarding() {
 /** The first onboarding route the user still needs to complete. */
 export function nextRoute(s: OnboardingState): string {
   if (!s.account) return "/sign-up";
+  if (!s.account.verified) return "/onboarding/verify";
   if (!s.business) return "/onboarding/business";
   if (!s.products) return "/onboarding/products";
   if (!s.teamDone) return "/onboarding/team";
   if (!s.completedAt) return "/onboarding/complete";
   return "/dashboard";
+}
+
+/** A finished sample workspace, so visitors can open the dashboard without signing up. */
+export function demoState(): OnboardingState {
+  return {
+    account: { name: "Ameen M.", contact: "demo@cafco.app", passwordHash: "", createdAt: new Date().toISOString(), verified: true },
+    business: { name: "Sunrise Bakers", kind: "Wholesale", city: "Kozhikode", pin: "673001", gstin: "" },
+    products: { items: [], source: "sample", fileName: null, skipped: false },
+    team: [
+      { id: "d1", name: "Amina Rahman", contact: "amina@sunrisebakers.in", role: "Sales" },
+      { id: "d2", name: "Nihal K", contact: "9876543210", role: "Driver" },
+    ],
+    teamDone: "invited",
+    completedAt: new Date().toISOString(),
+  };
 }

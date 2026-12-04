@@ -3,20 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthShell } from "@/components/onboarding/AuthShell";
-import { BRANDS } from "@/components/onboarding/brands";
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/Field";
-import { Alert, Divider, FormHeading } from "@/components/ui/Feedback";
+import { Divider, Field, Heading, OnboardingShell, PrimaryButton, SocialButtons } from "@/components/onboarding/kit";
+import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
-import { nextRoute, useOnboarding } from "@/lib/onboarding/store";
+import { demoState, nextRoute, useOnboarding } from "@/lib/onboarding/store";
 import { normaliseContact, signInSchema, validate, type FieldErrors } from "@/lib/onboarding/validation";
 
 type Values = { contact: string; password: string };
 
 export default function SignInPage() {
   const router = useRouter();
-  const { state } = useOnboarding();
+  const { state, update } = useOnboarding();
   const [values, setValues] = useState<Values>({ contact: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [notice, setNotice] = useState<{ tone: "error" | "info"; text: string } | null>(null);
@@ -39,63 +36,59 @@ export default function SignInPage() {
     const acc = state.account;
     if (!acc || acc.contact !== normaliseContact(res.data.contact) || acc.passwordHash !== hash) {
       setLoading(false);
-      setNotice({ tone: "error", text: "That email/phone and password don't match an account. Check them and try again." });
+      setNotice({
+        tone: "error",
+        text: "That email or number and password don't match. Check them, or use Forgot password.",
+      });
       return;
     }
     router.push(nextRoute(state));
   }
 
+  function openDemo() {
+    update(demoState());
+    router.push("/dashboard");
+  }
+
+  const bakery = state.business?.name;
+
   return (
-    <AuthShell
-      brand={BRANDS.signIn}
+    <OnboardingShell
+      scene={{
+        mode: "shop",
+        signTop: "CAFCO",
+        signName: "Welcome back",
+        stocked: true,
+        open: true,
+        van: bakery ?? "CAFCO",
+        caption: { title: "Your shop’s ready when you are.", text: "Sign in to see today’s orders, stock and deliveries." },
+      }}
       topRight={
         <>
           New to CAFCO?{" "}
-          <Link href="/sign-up" className="font-semibold text-brand-ink underline underline-offset-2">
+          <Link href="/sign-up" className="font-semibold text-link hover:underline">
             Create account
           </Link>
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-        <FormHeading title="Welcome to CAFCO" subtitle="Sign in to manage your business" />
-        <div className="mt-1 flex flex-col gap-3">
-          <Button
-            variant="social"
-            size="md"
-            fullWidth
-            icon="/icons/google.svg"
-            onClick={() => setNotice({ tone: "info", text: "Google sign-in will be switched on when the CAFCO backend is connected." })}
-          >
-            Continue with Google
-          </Button>
-          <Button
-            variant="social"
-            size="md"
-            fullWidth
-            icon="/icons/apple.svg"
-            onClick={() => setNotice({ tone: "info", text: "Apple sign-in will be switched on when the CAFCO backend is connected." })}
-          >
-            Continue with Apple
-          </Button>
-        </div>
-        <Divider label="Or sign in with" />
+      <Heading before="Welcome back to your" accent="bakery." sub="Sign in to see today’s orders, stock and deliveries." />
 
-        {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
-
-        <TextField
-          label="Email or phone"
-          placeholder="Enter your email or phone number"
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+        <Field
+          label="Email or mobile number"
+          placeholder="you@bakery.com or 98765 43210"
           autoComplete="username"
           value={values.contact}
           onChange={set("contact")}
           error={errors.contact}
         />
         <div className="flex flex-col gap-2">
-          <TextField
+          <Field
             label="Password"
             type="password"
-            placeholder="Enter password"
+            placeholder="Your password"
             autoComplete="current-password"
             value={values.password}
             onChange={set("password")}
@@ -103,16 +96,23 @@ export default function SignInPage() {
           />
           <button
             type="button"
-            className="self-start text-xs text-[#393939] underline underline-offset-2 hover:text-ink"
-            onClick={() => setNotice({ tone: "info", text: "Password reset by email/SMS will be available when the backend is connected." })}
+            className="self-end text-xs font-semibold text-link hover:underline"
+            onClick={() => setNotice({ tone: "info", text: "Password reset by email or SMS arrives with the CAFCO backend." })}
           >
             Forgot password?
           </button>
         </div>
-        <Button type="submit" fullWidth loading={loading} className="mt-1">
-          Sign in
-        </Button>
+        <PrimaryButton loading={loading}>Sign in</PrimaryButton>
+        <Divider label="or" />
+        <SocialButtons
+          onPick={(p) =>
+            setNotice({ tone: "info", text: `${p === "google" ? "Google" : "Apple"} sign-in arrives with the CAFCO backend.` })
+          }
+        />
+        <button type="button" onClick={openDemo} className="mt-1 text-center text-xs font-semibold text-link hover:underline">
+          Just looking? Open the demo bakery →
+        </button>
       </form>
-    </AuthShell>
+    </OnboardingShell>
   );
 }

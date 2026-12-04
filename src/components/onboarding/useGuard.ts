@@ -5,11 +5,13 @@ import { useEffect } from "react";
 import { useOnboarding } from "@/lib/onboarding/store";
 import type { OnboardingState } from "@/lib/onboarding/types";
 
-type Requirement = "account" | "business" | "products" | "team";
+type Requirement = "account" | "verified" | "business" | "products" | "team";
 
 function redirectFor(s: OnboardingState, needs: Requirement): string | null {
   if (!s.account) return "/sign-up";
   if (needs === "account") return null;
+  if (!s.account.verified) return "/onboarding/verify";
+  if (needs === "verified") return null;
   if (!s.business) return "/onboarding/business";
   if (needs === "business") return null;
   if (!s.products) return "/onboarding/products";
