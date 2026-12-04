@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/onboarding/Logo";
 import { initials } from "@/components/onboarding/BakeryScene";
 import { cn } from "@/components/ui/cn";
+import { FitViewport } from "@/components/ui/FitViewport";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { Icon } from "./icons";
 import { NAV } from "./nav";
@@ -88,8 +89,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-sidebar lg:flex">
-      <div className="sticky top-0 hidden h-dvh shrink-0 lg:block">{sidebar}</div>
+    <FitViewport width={1440} height={1080} className="bg-sidebar">
+    <div className="min-h-dvh bg-sidebar lg:flex lg:h-full lg:min-h-0">
+      <div className="sticky top-0 hidden h-dvh shrink-0 lg:block lg:h-full">{sidebar}</div>
 
       {/* Phone / tablet top bar */}
       <div className="sticky top-0 z-30 flex items-center justify-between bg-sidebar px-4 py-2 lg:hidden">
@@ -105,7 +107,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:rounded-l-[28px]">{children}</main>
+      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-l-[28px]">{children}</main>
     </div>
+    </FitViewport>
   );
 }

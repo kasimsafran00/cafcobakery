@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { FitViewport } from "@/components/ui/FitViewport";
 import { BakeryScene, type SceneProps } from "./BakeryScene";
 import { Logo } from "./Logo";
 
@@ -21,7 +22,8 @@ export function OnboardingShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-dvh bg-cream lg:h-dvh lg:min-h-[760px] lg:overflow-hidden">
+    <FitViewport width={1440} height={1024} className="bg-cream">
+    <div className="relative min-h-dvh bg-cream lg:h-full lg:min-h-0 lg:overflow-hidden">
       {/* Scene: full-bleed on desktop, short banner on phones */}
       <div className="relative h-[230px] lg:absolute lg:inset-0 lg:h-auto">
         <BakeryScene {...scene} />
@@ -65,6 +67,7 @@ export function OnboardingShell({
         </footer>
       </main>
     </div>
+    </FitViewport>
   );
 }
 

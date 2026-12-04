@@ -37,7 +37,7 @@ export default function DashboardPage() {
   const critical = INVENTORY.filter((i) => stockStatus(i) === "Critical").length;
 
   return (
-    <div className="mx-auto max-w-[1202px] px-5 py-8 sm:px-10 lg:pt-[34px]">
+    <div className="mx-auto max-w-[1202px] px-5 py-8 sm:px-10 lg:pt-6 lg:pb-4">
       {/* Header */}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
       <HeroCard period={period} />
 
       {/* Needs you today */}
-      <section className="mt-4 rounded-[22px] border-2 border-brand bg-white px-[26px] pt-[22px] pb-[22px]">
+      <section className="mt-4 rounded-[22px] border-2 border-brand bg-white px-[26px] pt-[18px] pb-[18px]">
         <div className="flex items-center gap-2.5">
           <h2 className="text-lg font-bold text-ink">Needs you today</h2>
           <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold">3</span>
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             <Legend color="bg-brand">On the way 3</Legend>
             <Legend color="bg-[#c9c6bf]">Not assigned 6</Legend>
           </div>
-          <ul className="mt-3.5 flex flex-col gap-3.5">
+          <ul className="mt-3 flex flex-col gap-2.5">
             {DRIVERS.map((d) => (
               <li key={d.name} className="flex items-center gap-3 rounded-[14px] bg-canvas p-3">
                 <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-xs font-bold text-[#8f660a]">{d.initials}</span>
@@ -230,7 +230,7 @@ function HeroCard({ period }: { period: Period }) {
   const h = HERO[period];
   const pct = Math.min(100, Math.round((h.sales / h.target) * 100));
   return (
-    <section className="mt-[26px] flex flex-col overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] xl:h-[340px] xl:flex-row">
+    <section className="mt-5 flex flex-col overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] xl:h-[340px] xl:flex-row">
       <div className="flex shrink-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[30px] pr-[32px] pb-[28px] pl-[36px] xl:w-[506px]">
         <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[10px] font-semibold whitespace-pre text-[#ffe4b4]">{h.badge}</p>
         <p className="text-[15px] font-medium text-[#292b2e]">{h.label}</p>
@@ -334,7 +334,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[22px] border border-line bg-white px-[25px] pt-[23px] pb-6">
+    <section className="rounded-[22px] border border-line bg-white px-[25px] pt-5 pb-5">
       <div className="flex items-center gap-2">
         <h2 className="text-[17px] font-bold text-ink">{title}</h2>
         <span className="h-px flex-1" />
