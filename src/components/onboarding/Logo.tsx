@@ -2,8 +2,8 @@ import Image from "next/image";
 import { cn } from "@/components/ui/cn";
 
 /** CAFCO logo lockup: cropped wheat-C mark + Jaro wordmark, as in the Figma file. */
-export function Logo({ size = "md", tone = "dark" }: { size?: "sm" | "md"; tone?: "dark" | "light" }) {
-  const s = size === "sm" ? 0.62 : 1;
+export function Logo({ size = "md", tone = "dark" }: { size?: "sm" | "md" | number; tone?: "dark" | "light" }) {
+  const s = typeof size === "number" ? size : size === "sm" ? 0.62 : 1;
   return (
     <div className="flex items-center" aria-label="CAFCO">
       <div className="relative shrink-0 overflow-hidden" style={{ height: 61.79 * s, width: 45.05 * s, marginRight: -3.86 * s }}>

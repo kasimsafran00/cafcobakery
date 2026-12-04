@@ -2,221 +2,86 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Icon, type IconName } from "@/components/app/icons";
+import { useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
-import { BILLS, DRIVERS, HERO, INVENTORY, KPIS, inr, stockStatus, type Period } from "@/lib/demo/data";
-import { useOnboarding } from "@/lib/onboarding/store";
+import {
+  DUES,
+  DUES_SUMMARY,
+  HERO,
+  KPIS,
+  LOW_STOCK_ALERTS,
+  SALES_TREND,
+  TOP_PRODUCTS,
+  inr,
+} from "@/lib/demo/data";
 
-const PERIODS: { id: Period; label: string }[] = [
-  { id: "today", label: "Today" },
-  { id: "week", label: "This week" },
-  { id: "month", label: "This month" },
-];
-
-function greeting(d: Date) {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
+/**
+ * Manager dashboard, built from kasim's final design (Figma 1048:4946).
+ * On desktop the page fills the width beside the sidebar and fits the window
+ * height (AppShell scales a 1440 x 1024 canvas), so nothing scrolls.
+ */
 export default function DashboardPage() {
-  const { state } = useOnboarding();
-  const [period, setPeriod] = useState<Period>("today");
   const [toast, setToast] = useState<string | null>(null);
-  const now = new Date();
-  const first = state.account?.name.split(" ")[0] ?? "there";
-  const city = state.business?.city ?? "Kozhikode";
   const say = (t: string) => {
     setToast(t);
     setTimeout(() => setToast(null), 2600);
   };
-
-  const low = INVENTORY.filter((i) => i.category !== "Finished goods" && ["Critical", "Low"].includes(stockStatus(i)))
-    .sort((a, b) => a.qty / a.reorderAt - b.qty / b.reorderAt)
-    .slice(0, 3);
-  const critical = INVENTORY.filter((i) => stockStatus(i) === "Critical").length;
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
-    <div className="mx-auto max-w-[1202px] px-5 py-8 sm:px-10 lg:pt-6 lg:pb-4">
+    <div className="min-h-full w-full bg-white px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] leading-tight font-bold text-[#22252a]">
-            {greeting(now)}, {first}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-            {"  ·  "}
-            {city}
+      <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
+        <div className="lg:w-[312px] lg:shrink-0">
+          <h1 className="text-[26px] leading-[19.5px] font-bold text-[#14171c] lg:text-[30px]">Manager Dashboard</h1>
+          <p className="mt-px text-[15px] leading-[39px] font-medium text-[#595c66] lg:text-[16px]">
+            Overview of today&apos;s business operations
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex rounded-xl border border-line bg-white p-[5px]" role="tablist" aria-label="Period">
-            {PERIODS.map((p) => (
-              <button
-                key={p.id}
-                role="tab"
-                aria-selected={period === p.id}
-                onClick={() => setPeriod(p.id)}
-                className={cn(
-                  "h-[30px] rounded-lg px-3.5 text-[13px] font-medium",
-                  period === p.id ? "bg-[#202326] text-white" : "text-[#3a3d42] hover:bg-canvas",
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <label className="hidden h-10 w-[263px] items-center gap-2.5 rounded-xl border border-line bg-white px-[15px] text-[13px] text-muted xl:flex">
-            <Icon name="search" className="size-[18px]" />
-            <input className="w-full bg-transparent outline-none placeholder:text-muted" placeholder="Search bills, customers, products" />
-          </label>
-          <button
-            type="button"
-            aria-label="Notifications"
-            onClick={() => say("No new notifications")}
-            className="grid size-[42px] place-items-center rounded-xl border border-line bg-white"
-          >
-            <Icon name="bell" className="size-[18px]" />
-          </button>
-          <button
-            type="button"
-            onClick={() => say("Billing opens with the Sales & bills module")}
-            className="flex h-[38px] items-center gap-1.5 rounded-xl bg-brand px-3.5 text-[13px] font-semibold text-ink"
-          >
-            <Icon name="plus" className="size-4" /> New bill
-          </button>
-        </div>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            say("Search opens with the Sales & bills module");
+          }}
+          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] px-[14px] sm:w-[400px] lg:ml-[91px] lg:shrink-0"
+        >
+          <Image src="/dashboard/search.svg" alt="" width={18} height={18} />
+          <input
+            aria-label="Search products, bills, customers"
+            placeholder="Search products, bills, customers..."
+            className="w-full bg-transparent text-[13px] text-[#424242] outline-none placeholder:text-[#424242]"
+          />
+        </form>
+        <p className="text-[12px] leading-[16.9px] font-semibold whitespace-pre text-[#1a1c21] lg:ml-auto">
+          {`▣  ${fmt(monthStart)} – ${fmt(monthEnd)}`}
+        </p>
+        <button
+          type="button"
+          aria-label="Notifications"
+          onClick={() => say("No new notifications")}
+          className="grid size-9 place-items-center rounded-[12px] bg-white hover:bg-[#f7f7fa] lg:ml-4"
+        >
+          <Image src="/dashboard/bell.svg" alt="" width={20.091} height={24.486} />
+        </button>
       </header>
 
-      <HeroCard period={period} />
+      <HeroCard />
 
-      {/* Needs you today */}
-      <section className="mt-4 rounded-[22px] border-2 border-brand bg-white px-[26px] pt-[18px] pb-[18px]">
-        <div className="flex items-center gap-2.5">
-          <h2 className="text-lg font-bold text-ink">Needs you today</h2>
-          <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold">3</span>
-          <span className="h-px flex-1 bg-line" />
-          <span className="text-xs text-muted">Clear these first</span>
-        </div>
-        <div className="mt-3.5 grid gap-3 md:grid-cols-3">
-          <ActionCard icon="pkg" tone="red" title={`${critical} items critically low`} text="Flour and yeast run out before tomorrow’s bake" cta="Reorder" onClick={() => say("Reorder list opened in Inventory")} href="/inventory" />
-          <ActionCard icon="wallet" tone="amber" title="₹42,800 in customer dues" text="23 accounts · 5 overdue by 7+ days" cta="Remind" onClick={() => say("Reminders queued for 5 overdue accounts")} />
-          <ActionCard icon="deliveries" tone="blue" title="6 deliveries not assigned" text="Route C · leaves at 9:00 AM" cta="Assign" onClick={() => say("Pick a driver for Route C in Deliveries")} />
-        </div>
-      </section>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_1fr_0.925fr]">
-        {/* Deliveries */}
-        <Panel title="Today's deliveries" link={{ href: "/deliveries", label: "Open map →" }}>
-          <p className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-[34px] font-bold text-ink">9</span>
-            <span className="text-[15px] text-muted">of 18 delivered</span>
-          </p>
-          <div className="mt-3 flex h-2.5 gap-[3px]">
-            <span className="w-[49%] rounded-full bg-[#1f7a4a]" />
-            <span className="w-[16%] rounded-full bg-brand" />
-            <span className="flex-1 rounded-full bg-[#e2dfd8]" />
-          </div>
-          <div className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-            <Legend color="bg-[#1f7a4a]">Delivered 9</Legend>
-            <Legend color="bg-brand">On the way 3</Legend>
-            <Legend color="bg-[#c9c6bf]">Not assigned 6</Legend>
-          </div>
-          <ul className="mt-3 flex flex-col gap-2.5">
-            {DRIVERS.map((d) => (
-              <li key={d.name} className="flex items-center gap-3 rounded-[14px] bg-canvas p-3">
-                <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-xs font-bold text-[#8f660a]">{d.initials}</span>
-                <span className="flex-1">
-                  <span className="block text-sm font-semibold text-ink">{d.name}</span>
-                  <span className="block text-xs text-muted">{d.route}</span>
-                </span>
-                <span className="w-20 text-right">
-                  <span className="block text-xs font-medium text-ink">
-                    {d.done} of {d.total} stops
-                  </span>
-                  <span className="mt-1.5 block h-1.5 rounded-full bg-[#e2dfd8]">
-                    <span className="block h-full rounded-full bg-[#1f7a4a]" style={{ width: `${(d.done / d.total) * 100}%` }} />
-                  </span>
-                </span>
-              </li>
-            ))}
-            <li className="flex items-center gap-3 rounded-[14px] bg-[#e9effc] p-3">
-              <span className="grid size-9 place-items-center rounded-full bg-white text-sm font-bold text-[#3a5bd9]">?</span>
-              <span className="flex-1">
-                <span className="block text-sm font-semibold text-ink">No driver yet</span>
-                <span className="block text-xs text-muted">Route C · 6 stops · leaves 9:00</span>
-              </span>
-              <button type="button" onClick={() => say("Pick a driver for Route C in Deliveries")} className="rounded-lg bg-[#202326] px-3 py-1.5 text-xs font-semibold text-white">
-                Assign
-              </button>
-            </li>
-          </ul>
-        </Panel>
-
-        {/* Low stock */}
-        <Panel title="Low stock" badge={<span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-semibold text-danger">{critical} critical</span>}>
-          <p className="mt-3 text-[13px] text-muted">{low.length} items below reorder level</p>
-          <ul className="mt-3.5 flex flex-col gap-3.5">
-            {low.map((i) => {
-              const s = stockStatus(i);
-              return (
-                <li key={i.sku} className="flex items-center gap-3 rounded-[14px] bg-canvas px-3.5 py-3.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      {i.name}
-                      <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", s === "Critical" ? "bg-danger-soft text-danger" : "bg-[#fff1d6] text-[#8a5a00]")}>
-                        {s}
-                      </span>
-                    </span>
-                    <span className="mt-1 block text-xs text-muted">
-                      {i.qty} {i.unit} left · reorder at {i.reorderAt}
-                    </span>
-                    <span className="mt-2 block h-1.5 rounded-full bg-[#e2dfd8]">
-                      <span className={cn("block h-full rounded-full", s === "Critical" ? "bg-danger" : "bg-brand")} style={{ width: `${Math.min(100, (i.qty / i.reorderAt) * 100)}%` }} />
-                    </span>
-                  </span>
-                  <button type="button" onClick={() => say(`Purchase order drafted for ${i.name}`)} className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
-                    Reorder
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <Link href="/inventory" className="mt-5 inline-block text-[13px] font-semibold text-ink hover:underline">
-            View inventory →
-          </Link>
-        </Panel>
-
-        {/* Recent bills */}
-        <Panel title="Recent bills" link={{ href: "/sales", label: "View all →" }}>
-          <ul className="mt-1.5 divide-y divide-line">
-            {BILLS.map((b) => (
-              <li key={b.no} className="flex items-center justify-between py-3.5">
-                <span>
-                  <span className="block text-sm font-semibold text-ink">{b.customer}</span>
-                  <span className="block text-xs text-muted">
-                    {b.no} · {b.time}
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className="block text-sm font-bold text-ink">{inr(b.amount)}</span>
-                  <span className={cn("mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold", b.status === "Paid" ? "bg-success-soft text-success" : "bg-[#fff1d6] text-[#8a5a00]")}>
-                    {b.status}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 flex items-center justify-between rounded-xl bg-brand-soft px-3 py-2.5 text-xs">
-            <span className="text-[#5c4300]">On credit today</span>
-            <span className="font-bold text-ink">{inr(BILLS.filter((b) => b.status === "Credit").reduce((s, b) => s + b.amount, 0))}</span>
-          </div>
-        </Panel>
+      <div className="mt-[13px] grid gap-[13px] lg:h-[260px] lg:grid-cols-[690fr_417fr]">
+        <SalesTrend />
+        <TopSelling />
+      </div>
+      <div className="mt-[13px] grid gap-[13px] lg:h-[266px] lg:grid-cols-[417fr_690fr]">
+        <CustomerDues />
+        <LowStock onOrder={(a) => say(`${a} added to your purchase list`)} />
       </div>
 
       {toast && (
-        <div role="status" className="fixed right-6 bottom-6 z-50 rounded-xl bg-[#202326] px-4 py-3 text-sm text-white shadow-lg">
+        <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#22252a] px-4 py-2.5 text-sm text-white shadow-lg">
           {toast}
         </div>
       )}
@@ -224,45 +89,45 @@ export default function DashboardPage() {
   );
 }
 
-/* ───────── Hero card: kasim's original design, kept exactly as in Figma (949:2017) ───────── */
+/* ───────── Hero card: kasim's original design, as in the final dashboard (Figma 1048:4946) ───────── */
 
-function HeroCard({ period }: { period: Period }) {
-  const h = HERO[period];
+function HeroCard() {
+  const h = HERO.today;
   const pct = Math.min(100, Math.round((h.sales / h.target) * 100));
   return (
-    <section className="mt-5 flex flex-col overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] xl:h-[340px] xl:flex-row">
-      <div className="flex shrink-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[30px] pr-[32px] pb-[28px] pl-[36px] xl:w-[506px]">
-        <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[10px] font-semibold whitespace-pre text-[#ffe4b4]">{h.badge}</p>
+    <section className="mt-5 flex flex-col lg:mt-[13px] overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] lg:h-[340px] lg:flex-row">
+      <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
+        <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[10px] font-semibold whitespace-pre text-[#ffe4b4]">TODAY</p>
         <p className="text-[15px] font-medium text-[#292b2e]">{h.label}</p>
-        <p className="text-[44px] leading-normal font-bold whitespace-nowrap text-[#292b2e]">₹ {h.sales.toLocaleString("en-IN")}</p>
+        <p className="text-[44px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e]">₹ {h.sales.toLocaleString("en-IN")}</p>
         <p className="flex items-center rounded-[10px] bg-[#e8f7eb] px-3 py-2">
           <span className="text-[13px] font-bold text-[#1f8c5e]">{h.growth}</span>
           <span className="text-[12px] font-medium whitespace-pre text-[#6e7073]">{`  ${h.vs}`}</span>
         </p>
         <p className="text-[12px] font-medium whitespace-pre text-[#292b2e]">{`${h.targetLabel}  ·  ${"₹" + h.target.toLocaleString("en-IN")}`}</p>
-        <div className="h-[10px] w-full max-w-[470px] overflow-hidden rounded-[6px] bg-[#ede3c9]">
+        <div className="h-[10px] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#ede3c9]">
           <div className="h-[10px] rounded-[6px] bg-[#fabf2e] transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>
         <p className="text-[12px] font-semibold whitespace-pre text-[#292b2e]">
           {`${pct}% achieved   ·   ${"₹" + Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go`}
         </p>
       </div>
-      <div className="grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-[#fff0cc] p-[21px] sm:grid-cols-2 xl:w-[614px] xl:flex-none xl:grid-rows-2">
+      <div className="grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-[#fff0cc] p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
         {KPIS.map((k) => (
-          <div key={k.title} className="flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi xl:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
+          <div key={k.title} className="flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi lg:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
             <div className="flex w-full items-center justify-between gap-[30.607px]">
               <div className="flex min-w-0 flex-col gap-[10.202px]">
                 <p className="text-[14.283px] font-semibold whitespace-nowrap text-[#797d8c]">{k.title}</p>
-                <p className="text-[32.648px] leading-normal font-bold whitespace-nowrap text-[#04103b]">{k.value}</p>
+                <p className="text-[32.648px] leading-[normal] font-bold whitespace-nowrap text-[#04103b]">{k.value}</p>
                 <p className="text-[13.263px] font-medium text-[#797d8c]">{k.sub}</p>
               </div>
               <div className="flex h-[102px] w-[79.579px] shrink-0 flex-col items-end justify-between">
                 <Image src={k.icon} alt="" width={k.w} height={k.h} />
                 <p className="flex items-center gap-[13.263px]">
                   <Image src="/dashboard/trend-up.svg" alt="" width={20.782} height={21.032} />
-                  <span className="text-[14.283px] font-bold whitespace-nowrap text-[#43be83]">{k.change}</span>
+                  <span className="text-[14.283px] font-bold whitespace-nowrap " style={{ color: k.changeColor }}>{k.change}</span>
                 </p>
-                <Link href={k.href} className="text-right text-[12.243px] font-semibold text-[#5041bc] underline">
+                <Link href={k.href} className="text-right text-[12.243px] font-semibold text-[#141414] underline">
                   View Report
                 </Link>
               </div>
@@ -274,87 +139,287 @@ function HeroCard({ period }: { period: Period }) {
   );
 }
 
-/* ───────── Small pieces ───────── */
+/* ───────── Sales trend ───────── */
 
-const TONES = {
-  red: "bg-danger-soft text-danger",
-  amber: "bg-brand-soft text-[#8f660a]",
-  blue: "bg-[#e6ecfd] text-[#3a5bd9]",
-};
+const Y_TICKS = [150000, 120000, 90000, 60000, 30000];
+const Y_LABEL = ["₹1.5L", "₹1.2L", "₹90K", "₹60K", "₹30K"];
+const W = 578;
+const H = 130;
+const yOf = (v: number) => 1 + ((150000 - v) / 120000) * 128;
 
-function ActionCard({
-  icon,
-  tone,
-  title,
-  text,
-  cta,
-  onClick,
-  href,
-}: {
-  icon: IconName;
-  tone: keyof typeof TONES;
-  title: string;
-  text: string;
-  cta: string;
-  onClick: () => void;
-  href?: string;
-}) {
-  const btn = "shrink-0 rounded-lg bg-[#202326] px-3.5 py-2 text-[13px] font-semibold text-white";
-  return (
-    <div className="flex items-center gap-3 rounded-[14px] bg-canvas px-3 py-3.5">
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", TONES[tone])}>
-        <Icon name={icon} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-ink">{title}</span>
-        <span className="block text-xs text-muted">{text}</span>
-      </span>
-      {href ? (
-        <Link href={href} className={btn}>
-          {cta}
-        </Link>
-      ) : (
-        <button type="button" onClick={onClick} className={btn}>
-          {cta}
-        </button>
-      )}
-    </div>
-  );
+function smoothPath(pts: [number, number][]) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
 }
 
-function Panel({
-  title,
-  link,
-  badge,
-  children,
-}: {
-  title: string;
-  link?: { href: string; label: string };
-  badge?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function SalesTrend() {
+  const [range, setRange] = useState<"last7" | "prev7">("last7");
+  const [active, setActive] = useState(3);
+  const box = useRef<HTMLDivElement>(null);
+  const values = SALES_TREND[range];
+
+  const { days, xs, line, area } = useMemo(() => {
+    const end = new Date();
+    if (range === "prev7") end.setDate(end.getDate() - 7);
+    const days = values.map((_, i) => {
+      const d = new Date(end);
+      d.setDate(end.getDate() - (values.length - 1 - i));
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    });
+    const xs = values.map((_, i) => 24 + (i * (W - 48)) / (values.length - 1));
+    const pts = values.map((v, i) => [xs[i], yOf(Math.max(22000, v))] as [number, number]);
+    const ext: [number, number][] = [[0, pts[0][1] + 10], ...pts, [W, pts[pts.length - 1][1] - 6]];
+    const line = smoothPath(ext);
+    return { days, xs, line, area: `${line} L${W} ${H} L0 ${H} Z` };
+  }, [range, values]);
+
+  const pick = (clientX: number) => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    const x = ((clientX - r.left) / r.width) * W;
+    let best = 0;
+    xs.forEach((px, i) => {
+      if (Math.abs(px - x) < Math.abs(xs[best] - x)) best = i;
+    });
+    setActive(best);
+  };
+
+  const ax = (xs[active] / W) * 100;
+  const ay = yOf(Math.max(22000, values[active]));
+
   return (
-    <section className="rounded-[22px] border border-line bg-white px-[25px] pt-5 pb-5">
-      <div className="flex items-center gap-2">
-        <h2 className="text-[17px] font-bold text-ink">{title}</h2>
-        <span className="h-px flex-1" />
-        {link && (
-          <Link href={link.href} className="text-[13px] font-semibold text-ink hover:underline">
-            {link.label}
-          </Link>
-        )}
-        {badge}
+    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#cfcfcf] bg-white px-[23px] pt-[17px] pb-3">
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="text-[19px] font-bold text-[#171a1f]">Sales Trend</h2>
+          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Daily sales for this period</p>
+        </div>
+        <label className="relative mt-0.5 flex h-[34px] w-[112px] items-center rounded-[10px] bg-white pl-[13px] text-[11px] font-semibold text-[#171a1f]">
+          <select
+            aria-label="Period"
+            value={range}
+            onChange={(e) => {
+              setRange(e.target.value as "last7" | "prev7");
+              setActive(3);
+            }}
+            className="w-full cursor-pointer appearance-none bg-transparent pr-5 outline-none"
+          >
+            <option value="last7">Last 7 Days</option>
+            <option value="prev7">Previous 7 Days</option>
+          </select>
+          <span aria-hidden className="pointer-events-none absolute right-[14px] text-[9px]">
+            ▾
+          </span>
+        </label>
       </div>
-      {children}
+
+      <div className="relative mt-[26px] h-[150px] lg:h-auto lg:flex-1">
+        {/* Y axis and grid */}
+        <div className="absolute inset-y-0 left-0 w-[50px]">
+          {Y_LABEL.map((l, i) => (
+            <span key={l} className="absolute text-[9px] font-medium text-[#6b707a]" style={{ top: `${(i * 32) - 5}px` }}>
+              {l}
+            </span>
+          ))}
+        </div>
+        <div className="absolute top-px right-[16px] left-[50px] h-[130px]">
+          {Y_TICKS.map((t, i) => (
+            <span key={t} className="absolute inset-x-0 h-px bg-[#e5e8eb]" style={{ top: i * 32 }} />
+          ))}
+          <div
+            ref={box}
+            className="absolute inset-0 cursor-crosshair"
+            onMouseMove={(e) => pick(e.clientX)}
+            onClick={(e) => pick(e.clientX)}
+          >
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+              <defs>
+                <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="#fac02e" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#fac02e" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              <path d={area} fill="url(#trend-fill)" />
+              <path d={line} fill="none" stroke="#f5b51b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {/* Active point */}
+            <span
+              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#d7d7d7]"
+              style={{ left: `${ax}%` }}
+            />
+            <span
+              className="pointer-events-none absolute size-[14px] -translate-1/2 rounded-full border-2 border-white bg-[#f5b51b] shadow-[0_1px_4px_rgba(0,0,0,0.15)]"
+              style={{ left: `${ax}%`, top: ay }}
+            />
+            <span
+              className={cn(
+                "pointer-events-none absolute rounded-[8px] border border-[#e5e5e5] bg-white px-3 py-1.5 text-[16px] whitespace-nowrap text-[#303030] shadow-[0_2px_8px_rgba(0,0,0,0.06)]",
+                ax > 70 ? "-translate-x-[calc(100%+18px)]" : "translate-x-[18px]",
+              )}
+              style={{ left: `${ax}%`, top: Math.max(0, ay - 18) }}
+            >
+              {inr(values[active])}
+            </span>
+          </div>
+          {/* X axis */}
+          <div className="absolute inset-x-0 top-[136px]">
+            {days.map((d, i) => (
+              <span
+                key={d}
+                className={cn(
+                  "absolute -translate-x-1/2 text-[9px] font-medium whitespace-nowrap",
+                  i === active ? "text-[#171a1f]" : "text-[#6b707a]",
+                )}
+                style={{ left: `${(xs[i] / W) * 100}%` }}
+              >
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-function Legend({ color, children }: { color: string; children: React.ReactNode }) {
+/* ───────── Top selling products ───────── */
+
+function TopSelling() {
   return (
-    <span className="flex items-center gap-1.5">
-      <span className={cn("size-2 rounded-full", color)} />
-      {children}
-    </span>
+    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#cfcfcf] bg-white px-[26px] py-5">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[19px] font-bold text-[#171a1f]">Top Selling Products</h2>
+          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Best-performing items by quantity sold</p>
+        </div>
+        <Link href="/reports" className="self-end pb-1 text-[11px] font-semibold text-[#171a1f] underline lg:self-center">
+          View Report
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-[7px]">
+        {TOP_PRODUCTS.map((p, i) => (
+          <li
+            key={p.name}
+            className={cn(
+              "grid grid-cols-[minmax(0,1fr)_71px_82px] items-center",
+              i < TOP_PRODUCTS.length - 1 && "border-b border-[#d7d7d7] pb-1.5",
+            )}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#faf7f0] text-[20px]" aria-hidden>
+                {p.emoji}
+              </span>
+              <span className="truncate text-[12px] font-semibold text-[#171a1f]">{p.name}</span>
+            </span>
+            <span className="text-[11px] font-medium text-[#171a1f]">{p.qty}</span>
+            <span className="grid h-[26px] place-items-center rounded-[13px] bg-[#e5f7e8] text-[10px] font-semibold text-[#1a8547]">
+              ↑ {p.change}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ───────── Customer dues ───────── */
+
+function CustomerDues() {
+  return (
+    <section className="flex flex-col gap-[30px] rounded-[22px] border border-[#cfcfcf] bg-white px-[18px] py-[10px] pt-3">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-[19px] font-bold text-[#1a1c21]">Customer Dues</h2>
+          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">
+            {inr(DUES_SUMMARY.outstanding)} outstanding · {inr(DUES_SUMMARY.overdue)} overdue
+          </p>
+        </div>
+        <Link href="/collections" className="text-[11px] font-semibold text-[#1a1c21] underline">
+          View Dues
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-[15px]">
+        {DUES.map((d, i) => (
+          <li
+            key={d.bill}
+            className={cn(
+              "grid grid-cols-[96px_minmax(0,1fr)_66px_121px] items-center gap-y-[9px]",
+              i < DUES.length - 1 ? "border-b border-[#c7c7c7] pb-[15px]" : "pb-[10px]",
+            )}
+          >
+            <span className="text-[11px] font-semibold text-[#1a1c21]">{d.bill}</span>
+            <span className="truncate text-[11px] font-semibold text-[#1a1c21]">{d.customer}</span>
+            <span
+              className={cn(
+                "row-span-2 grid h-[25px] place-items-center rounded-[13px] text-[10px] font-semibold",
+                d.status === "OVERDUE" ? "bg-[#ffedc9] text-[#9e6105]" : "bg-[#e5f7e8] text-[#1f8547]",
+              )}
+            >
+              {d.status}
+            </span>
+            <span className="row-span-2 text-right text-[11px] font-bold text-[#1a1c21]">{inr(d.amount)}</span>
+            <span className="col-span-2 text-[9px] font-medium text-[#6b707a]">{d.note}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ───────── Low stock alerts ───────── */
+
+function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
+  return (
+    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#cfcfcf] bg-white py-6 pr-6 pl-7">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-4 px-3">
+          <div>
+            <h2 className="text-[19px] font-bold text-[#1a1c21]">Low Stock Alerts</h2>
+            <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Reorder before stock runs out</p>
+          </div>
+          <Link href="/inventory" className="text-[11px] font-semibold text-[#1a1c21] underline">
+            Reorder Stock
+          </Link>
+        </div>
+        <div className="grid h-[30px] grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_102px] items-center gap-x-4 rounded-[5px] bg-[#f7f7fa] pr-0.5 pl-3 text-[11px] font-semibold text-[#1a1c21] ">
+          <span>Ingredient</span>
+          <span>On hand / Reorder</span>
+          <span className="text-right">Suggested action</span>
+        </div>
+      </div>
+      <ul className="flex flex-col gap-4">
+        {LOW_STOCK_ALERTS.map((r, i) => (
+          <li
+            key={r.name}
+            className={cn(
+              "grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_102px] items-center gap-x-4 pl-0 text-[12px] font-semibold text-[#1a1c21] ",
+              i < LOW_STOCK_ALERTS.length - 1 && "border-b border-[rgba(190,190,190,0.25)] pb-1",
+            )}
+          >
+            <span className="truncate">{r.name}</span>
+            <span className="pl-3">{r.onHand}</span>
+            <button
+              type="button"
+              onClick={() => onOrder(r.action)}
+              className={cn(
+                "h-7 rounded-[14px] text-[10px] font-semibold text-[#c71f1a] hover:brightness-95",
+                i === LOW_STOCK_ALERTS.length - 1 ? "bg-[#fce0de]" : "bg-[#ffe5e5]",
+              )}
+            >
+              {r.action}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

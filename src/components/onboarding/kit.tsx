@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { cn } from "@/components/ui/cn";
-import { FitViewport } from "@/components/ui/FitViewport";
-import { BakeryScene, type SceneProps } from "./BakeryScene";
+import type { SceneProps } from "./BakeryScene";
+import { useScene } from "./SceneHost";
 import { Logo } from "./Logo";
 
 /* ───────────── Layout ───────────── */
@@ -21,19 +21,8 @@ export function OnboardingShell({
   footer?: "legal" | "save";
   children: React.ReactNode;
 }) {
+  useScene(scene);
   return (
-    <FitViewport width={1440} height={1024} className="bg-cream">
-    <div className="relative min-h-dvh bg-cream lg:h-full lg:min-h-0 lg:overflow-hidden">
-      {/* Scene: full-bleed on desktop, short banner on phones */}
-      <div className="relative h-[230px] lg:absolute lg:inset-0 lg:h-auto">
-        <BakeryScene {...scene} />
-        <div className="absolute top-6 left-[42%] hidden items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] shadow-sm lg:flex">
-          <span className="size-1.5 rounded-full bg-[#e4464b]" />
-          <span className="font-bold tracking-wider">LIVE PREVIEW</span>
-          <span className="text-cocoa">Your bakery builds as you go</span>
-        </div>
-      </div>
-
       <main
         className={cn(
           "relative z-10 -mt-6 flex min-h-[calc(100dvh-206px)] flex-col rounded-t-[28px] bg-card px-5 pt-6 pb-6 shadow-[0_-10px_30px_rgba(60,40,20,0.08)]",
@@ -66,8 +55,6 @@ export function OnboardingShell({
           )}
         </footer>
       </main>
-    </div>
-    </FitViewport>
   );
 }
 
