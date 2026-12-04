@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Logo } from "@/components/onboarding/Logo";
 import { DemoButton } from "@/components/landing/DemoButton";
+import { Logo } from "@/components/onboarding/Logo";
 
 const NAV = [
   { href: "#home", label: "Home" },
@@ -68,27 +68,32 @@ export default function Home() {
           <span className="flex items-center gap-2 rounded-full border border-[#ecd9b4] bg-white/80 px-4 py-2 text-sm font-semibold text-[#6b4a1f]">
             <span className="size-2 rounded-full bg-brand" /> Wholesale software for bakeries
           </span>
-          <h1 className="h-display mt-6 text-[clamp(48px,8.5vw,96px)] leading-[0.95] tracking-[-0.045em]">
-            Bake more.
+          <h1 className="mt-6 text-[clamp(44px,6.6vw,76px)] leading-[1.05] font-bold tracking-[-0.034em]">
+            Manage Your Bakery
             <br />
-            Manage <span className="text-[#e3a21a]">less</span>.
+            Business <span className="text-[#e3a21a]">Smarter.</span>
           </h1>
-          <p className="mt-6 max-w-[620px] text-[clamp(16px,1.5vw,20px)] leading-relaxed text-[#6b5545]">
-            Inventory, sales, purchases and deliveries for bakery wholesalers, all in one warm, simple platform.
+          <p className="mt-5 max-w-[620px] text-[clamp(16px,1.6vw,22px)] leading-[1.25] text-[#6b5545]">
+            Track inventory, monitor sales, manage purchases and organize deliveries, all in one powerful platform.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-[19px]">
             <Link
               href="/sign-up"
-              className="flex h-14 items-center gap-3 rounded-full bg-espresso px-7 text-[17px] font-semibold text-white shadow-[0_14px_28px_rgba(46,29,19,0.28)] hover:bg-[#3b2619]"
+              className="flex h-[54px] w-[186px] items-center justify-center gap-1.5 rounded-[34px] bg-brand text-base font-extrabold text-[#11110d] shadow-[0_12px_24px_rgba(227,162,26,0.28)] hover:brightness-95"
             >
-              Start free trial <span className="text-brand">→</span>
+              Get Started <span aria-hidden>→</span>
             </Link>
-            <DemoButton className="flex h-14 items-center gap-3 rounded-full border border-[#ecd9b4] bg-white/90 pr-7 pl-3 text-[17px] font-semibold hover:bg-white">
-              <span className="grid size-9 place-items-center rounded-full bg-brand text-xs">▶</span>
-              Try the live demo
-            </DemoButton>
+            <a
+              href="#products"
+              className="flex h-[54px] items-center rounded-[28px] border border-[#e2cfa8] bg-white/40 px-6 text-[15px] font-semibold text-espresso backdrop-blur-[10px] hover:bg-white/70"
+            >
+              Explore Features
+            </a>
           </div>
-          <p className="mt-6 text-sm text-[#7a6555]">Free 14-day trial · No card needed · Set up in 10 minutes</p>
+          <p className="mt-6 text-sm text-[#7a6555]">
+            Free 14-day trial · No card needed ·{" "}
+            <DemoButton className="font-semibold text-link underline-offset-2 hover:underline">Try the live demo →</DemoButton>
+          </p>
         </div>
       </section>
 
