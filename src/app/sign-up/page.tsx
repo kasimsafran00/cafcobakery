@@ -3,25 +3,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AuthShell } from "@/components/onboarding/AuthShell";
-import { BRANDS, SETUP_STEPS } from "@/components/onboarding/brands";
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/Field";
-import { Alert, Divider, FormHeading, StepPills } from "@/components/ui/Feedback";
+import { ErrorSummary, Field, Heading, OnboardingShell, PrimaryButton, SocialButtons, StepPills } from "@/components/onboarding/kit";
+import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { EMPTY_STATE } from "@/lib/onboarding/types";
 import { normaliseContact, signUpSchema, validate, type FieldErrors } from "@/lib/onboarding/validation";
 
-type Values = { name: string; contact: string; password: string; confirm: string };
+type Values = { name: string; contact: string; password: string };
+const LABELS = { name: "Your name", contact: "Email or mobile number", password: "Password" };
 
 export default function SignUpPage() {
   const router = useRouter();
   const { update } = useOnboarding();
-  const [values, setValues] = useState<Values>({ name: "", contact: "", password: "", confirm: "" });
+  const [values, setValues] = useState<Values>({ name: "", contact: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [notice, setNotice] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,116 +26,96 @@ export default function SignUpPage() {
     setErrors((er) => ({ ...er, [k]: undefined }));
   };
 
+  // Check a field when the owner leaves it.
+  const check = (k: keyof Values) => () => {
+    if (!values[k]) return;
+    const res = validate(signUpSchema, values);
+    if (!res.ok && res.errors[k]) setErrors((er) => ({ ...er, [k]: res.errors[k] }));
+  };
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setFailed(false);
     const res = validate(signUpSchema, values);
     if (!res.ok) return setErrors(res.errors);
 
     setLoading(true);
-    try {
-      await api.createAccount();
-      const passwordHash = await api.hashPassword(res.data.password);
-      // A new owner account starts a fresh workspace.
-      update({
-        ...EMPTY_STATE,
-        account: {
-          name: res.data.name,
-          contact: normaliseContact(res.data.contact),
-          passwordHash,
-          createdAt: new Date().toISOString(),
-        },
-      });
-      router.push("/onboarding/business");
-    } catch {
-      setFailed(true);
-      setLoading(false);
-    }
+    await api.createAccount();
+    const passwordHash = await api.hashPassword(res.data.password);
+    update({
+      ...EMPTY_STATE,
+      account: {
+        name: res.data.name,
+        contact: normaliseContact(res.data.contact),
+        passwordHash,
+        createdAt: new Date().toISOString(),
+        verified: false,
+      },
+    });
+    router.push("/onboarding/verify");
   }
 
-  const sso = (p: string) => setNotice(`${p} sign-up will be switched on when the CAFCO backend is connected.`);
+  const name = values.name.trim();
 
   return (
-    <AuthShell
-      brand={BRANDS.signUp}
+    <OnboardingShell
+      scene={{
+        mode: "empty",
+        reservedFor: name.length >= 2 ? name : null,
+        caption: { title: "Every great bakery starts with you.", text: "Create your owner login to reserve your spot." },
+      }}
       topRight={
         <>
-          Already have an account?{" "}
-          <Link href="/sign-in" className="font-semibold text-brand-ink underline underline-offset-2">
+          Have an account?{" "}
+          <Link href="/sign-in" className="font-semibold text-link hover:underline">
             Sign in
           </Link>
         </>
       }
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-        <FormHeading title="Create your CAFCO account" subtitle="Set up your owner account to get started." />
-        <StepPills steps={SETUP_STEPS} current={0} />
-        <Button variant="social" size="md" fullWidth icon="/icons/google.svg" onClick={() => sso("Google")}>
-          Continue with Google
-        </Button>
-        <Button variant="social" size="md" fullWidth icon="/icons/apple.svg" onClick={() => sso("Apple")}>
-          Continue with Apple
-        </Button>
-        <Divider label="Or sign up with" />
-
-        {notice && <Alert>{notice}</Alert>}
-        {failed && (
-          <Alert tone="error" title="Couldn't create your account">
-            Check your connection and try again. Your details are still filled in.
-          </Alert>
-        )}
-
-        <TextField
+      <StepPills current={0} />
+      <Heading
+        before="Let’s build your"
+        accent="bakery."
+        sub="Start with your owner login. Every step adds something real to your shop on the right."
+      />
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <ErrorSummary errors={errors} labels={LABELS} />
+        {notice && <Notice>{notice}</Notice>}
+        <SocialButtons onPick={(p) => setNotice(`${p === "google" ? "Google" : "Apple"} sign-up arrives with the CAFCO backend.`)} />
+        <Field
           label="Your name"
-          placeholder="e.g. Arun Thomas"
+          placeholder="Full name"
           autoComplete="name"
           value={values.name}
           onChange={set("name")}
+          onBlur={check("name")}
           error={errors.name}
+          note={name.length >= 2 ? "Your name is on the signpost →" : undefined}
         />
-        <TextField
-          label="Email or phone"
-          placeholder="Enter your email or phone number"
+        <Field
+          label="Email or mobile number"
+          placeholder="you@bakery.com or 98765 43210"
           autoComplete="username"
           value={values.contact}
           onChange={set("contact")}
+          onBlur={check("contact")}
           error={errors.contact}
         />
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-3.5">
-          <TextField
-            label="Password"
-            type="password"
-            placeholder="Minimum 8 characters"
-            autoComplete="new-password"
-            value={values.password}
-            onChange={set("password")}
-            error={errors.password}
-          />
-          <TextField
-            label="Confirm password"
-            type="password"
-            placeholder="Re-enter password"
-            autoComplete="new-password"
-            value={values.confirm}
-            onChange={set("confirm")}
-            error={errors.confirm}
-          />
-        </div>
-        <p className="text-[11px] text-muted">
-          By continuing, you agree to CAFCO&apos;s{" "}
-          <Link href="#" className="underline">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link href="#" className="underline">
-            Privacy Policy
-          </Link>
-          .
-        </p>
-        <Button type="submit" fullWidth loading={loading}>
+        <Field
+          label="Password"
+          type="password"
+          placeholder="At least 8 characters"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={set("password")}
+          onBlur={check("password")}
+          error={errors.password}
+        />
+        <PrimaryButton loading={loading} className="mt-1">
           Create account
-        </Button>
+        </PrimaryButton>
+        <p className="text-[11px] text-cocoa">By continuing you agree to CAFCO’s Terms and Privacy Policy.</p>
       </form>
-    </AuthShell>
+    </OnboardingShell>
   );
 }

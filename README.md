@@ -4,10 +4,13 @@ Internal business-management platform for wholesale bakeries: inventory, purchas
 
 ## Status
 
-- ✅ Design system (`/styleguide`) — tokens and components from the Figma file
-- ✅ Owner onboarding (sign in, create account, business profile, CSV product import, add/review team, setup complete)
-- ⏳ Backend (Supabase) — onboarding currently stores data in the browser via `src/lib/onboarding/api.ts` (mock)
-- ⏳ Dashboard, inventory, billing, customers, purchases, delivery
+- ✅ Landing page (`/`) with the "Bakery clay" hero video (v3, delivery route)
+- ✅ Owner onboarding v6, "card over the bakery": sign in, create account, verify phone, bakery, products (CSV, one by one or sample list), team, review crew, open for business
+- ✅ Owner dashboard v2 (`/dashboard`) and inventory (`/inventory`) with sample Kozhikode data
+- ⏳ Backend (Supabase): onboarding stores data in the browser via `src/lib/onboarding/api.ts` (mock); dashboard data lives in `src/lib/demo/data.ts`
+- ⏳ Purchases, sales & bills, customers, collections, deliveries, staff, reports (placeholder pages)
+
+Visitors can open a finished sample workspace from "Try the live demo" on the landing page or "Open the demo bakery" on sign in.
 
 ## Run locally
 
@@ -16,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000 (redirects to `/sign-in`). Design system: http://localhost:3000/styleguide
+Open http://localhost:3000.
 
 ## Stack
 
@@ -25,11 +28,15 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · zod · papaparse
 ## Structure
 
 ```
-src/app/                 routes (sign-in, sign-up, onboarding/*, dashboard, styleguide)
-src/components/ui/       design-system components (Button, fields, chips, alerts, step pills)
-src/components/onboarding/  split-screen shell, logo, brand art config, route guard
-src/lib/onboarding/      types, validation, CSV import, state store, mock API
-public/onboarding/       3D brand illustrations exported from Figma
+src/app/page.tsx              landing page
+src/app/sign-in, sign-up, onboarding/*   onboarding v6
+src/app/(app)/                owner app: dashboard, inventory, placeholder sections
+src/components/onboarding/    card + live bakery scene, form kit, logo
+src/components/app/           sidebar shell, icons, nav
+src/lib/onboarding/           types, validation, CSV import, state store, mock API
+src/lib/demo/data.ts          sample dashboard and inventory data
+public/hero/                  hero background video and poster
+public/dashboard/             hero card icons exported from Figma
 ```
 
 ## Product CSV format

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BUSINESS_TYPES, ROLES, TEAM_SIZES } from "./types";
+import { BAKERY_KINDS, ROLES } from "./types";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Indian mobile: optional +91 / 0 prefix, then 10 digits starting 6–9. Spaces and dashes allowed.
@@ -24,14 +24,11 @@ const contact = z
   .min(1, "Enter an email address or mobile number")
   .refine(isEmailOrPhone, "Enter a valid email or 10-digit mobile number");
 
-export const signUpSchema = z
-  .object({
-    name: z.string().trim().min(2, "Enter your name"),
-    contact,
-    password: z.string().min(8, "Use at least 8 characters"),
-    confirm: z.string().min(1, "Re-enter your password"),
-  })
-  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "Passwords don't match" });
+export const signUpSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name"),
+  contact,
+  password: z.string().min(8, "Use at least 8 characters"),
+});
 
 export const signInSchema = z.object({
   contact,
@@ -39,15 +36,18 @@ export const signInSchema = z.object({
 });
 
 export const businessSchema = z.object({
-  name: z.string().trim().min(2, "Enter your business name"),
-  type: z.enum(BUSINESS_TYPES, { message: "Choose a business type" }),
-  teamSize: z.enum(TEAM_SIZES, { message: "Choose a range" }),
-  address: z.string().trim().min(5, "Enter the building, street and area"),
+  name: z.string().trim().min(2, "Enter your bakery's name"),
+  kind: z.enum(BAKERY_KINDS, { message: "Choose what kind of bakery you run" }),
   city: z.string().trim().min(2, "Enter the city or district"),
   pin: z
     .string()
     .trim()
     .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code"),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((v) => v === "" || /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), "GSTIN should be 15 characters, like 32ABCDE1234F1Z5"),
 });
 
 export const employeeSchema = z.object({

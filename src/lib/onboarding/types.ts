@@ -1,29 +1,31 @@
-export const ROLES = ["Manager", "Billing staff", "Stock staff", "Delivery staff"] as const;
+export const ROLES = ["Manager", "Sales", "Billing", "Stock", "Driver"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const BUSINESS_TYPES = [
-  "Wholesale bakery",
-  "Wholesale & retail bakery",
-  "Bakery distributor",
-  "Other",
-] as const;
+export const ROLE_ACCESS: Record<Role, string> = {
+  Manager: "Dashboard: everything except billing settings",
+  Sales: "Dashboard: orders and customers",
+  Billing: "Dashboard: bills, payments and dues",
+  Stock: "Dashboard: inventory and purchases",
+  Driver: "Delivery app: routes and proof of delivery",
+};
 
-export const TEAM_SIZES = ["1–5", "6–15", "16–50", "50+"] as const;
+export const BAKERY_KINDS = ["Wholesale", "Retail + wholesale", "Central kitchen", "Distributor"] as const;
+export type BakeryKind = (typeof BAKERY_KINDS)[number];
 
 export type Account = {
   name: string;
   contact: string;
   passwordHash: string;
   createdAt: string;
+  verified: boolean;
 };
 
 export type Business = {
   name: string;
-  type: string;
-  teamSize: string;
-  address: string;
+  kind: BakeryKind;
   city: string;
   pin: string;
+  gstin: string;
 };
 
 export type Product = {
@@ -42,13 +44,14 @@ export type Employee = {
   name: string;
   contact: string;
   role: Role;
-  status: "draft" | "saved" | "invited";
 };
+
+export type ProductsSource = "file" | "manual" | "sample";
 
 export type OnboardingState = {
   account: Account | null;
   business: Business | null;
-  products: { items: Product[]; fileName: string | null; skipped: boolean } | null;
+  products: { items: Product[]; source: ProductsSource | null; fileName: string | null; skipped: boolean } | null;
   team: Employee[];
   teamDone: "invited" | "saved" | "skipped" | null;
   completedAt: string | null;
