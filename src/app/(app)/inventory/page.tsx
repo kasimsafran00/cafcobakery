@@ -81,7 +81,7 @@ export default function InventoryPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1202px] px-5 py-8 sm:px-10 lg:pt-[30px] lg:pb-6">
+    <div className="w-full px-5 py-8 sm:px-10 lg:px-12 lg:pt-[30px] lg:pb-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[26px] leading-tight font-bold text-ink">Inventory</h1>
@@ -113,7 +113,7 @@ export default function InventoryPage() {
       </header>
 
       {/* Summary */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Summary icon="rupee" tone="bg-[#efeeeb] text-ink" label="Stock value" value={inr(value)} sub={`Across ${INVENTORY.length} products`} />
         <Summary icon="alert" tone="bg-danger-soft text-danger" label="Low stock" value={`${lowItems.length} items`} sub={`${critical} critical · reorder soon`} />
         <Summary icon="x" tone="bg-brand-soft text-[#8f660a]" label="Out of stock" value={`${outItems.length} items`} sub={outItems.map((i) => i.name).join(", ") || "None"} />

@@ -14,10 +14,10 @@ export const HERO: Record<
 HERO.month.sales = HERO.today.sales;
 
 export const KPIS = [
-  { title: "Items Sold", value: "1250", sub: "vs last month", change: "+8.2%", icon: "/dashboard/items-sold.svg", w: 21.322, h: 31.512, href: "/sales" },
-  { title: "Purchase Spend", value: "₹20500", sub: "vs last month", change: "+6.2%", icon: "/dashboard/purchase.svg", w: 21.322, h: 30.893, href: "/purchases" },
-  { title: "Active Customers", value: "43", sub: "This month", change: "+10%", icon: "/dashboard/customers.svg", w: 21.425, h: 24.721, href: "/customers" },
-  { title: "Gross Profit", value: "₹68,420", sub: "This week", change: "+12.4%", icon: "/dashboard/profit.svg", w: 24, h: 24, href: "/reports" },
+  { title: "Items Sold", value: "1250", sub: "vs last month", change: "+8.2%", changeColor: "#6ad2a0", icon: "/dashboard/items-sold.svg", w: 21.322, h: 31.512, href: "/sales" },
+  { title: "Purchase Spend", value: "₹20500", sub: "vs last month", change: "+6.2%", changeColor: "#6ad2a0", icon: "/dashboard/purchase.svg", w: 21.322, h: 30.893, href: "/purchases" },
+  { title: "Active Customers", value: "43", sub: "This month", change: "+10%", changeColor: "#43be83", icon: "/dashboard/customers.svg", w: 21.425, h: 24.721, href: "/customers" },
+  { title: "Gross Profit", value: "₹68,420", sub: "This week", change: "+12.4%", changeColor: "#43be83", icon: "/dashboard/profit.svg", w: 24, h: 24, href: "/reports" },
 ];
 
 export const DRIVERS = [
@@ -85,3 +85,30 @@ export function stockStatus(i: StockItem): StockStatus {
 export const INCOMING = { orders: 4, value: 86400, when: "Thu" };
 
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
+
+/* ───────── Final dashboard (Figma 1048:4946) ───────── */
+
+/** Daily sales for the trend chart, oldest first. "Last 7 Days" ends today. */
+export const SALES_TREND = {
+  last7: [38200, 96400, 74800, 108400, 121600, 86300, 148900],
+  prev7: [52600, 71200, 88900, 64300, 97500, 112800, 90400],
+};
+
+export const TOP_PRODUCTS = [
+  { emoji: "🍞", name: "Milk Bread", qty: "720 pcs", change: "+18.5%" },
+  { emoji: "🥯", name: "Bun", qty: "560 pcs", change: "+12.1%" },
+  { emoji: "🍰", name: "Cake (Assorted)", qty: "340 pcs", change: "+9.3%" },
+];
+
+export const DUES_SUMMARY = { outstanding: 86420, overdue: 32600 };
+export const DUES = [
+  { bill: "#BIL-1038", customer: "Sunrise", note: "12 days overdue", status: "OVERDUE" as const, amount: 18600 },
+  { bill: "#BIL-1037", customer: "Green Mart", note: "8 days overdue", status: "OVERDUE" as const, amount: 14000 },
+  { bill: "#BIL-1036", customer: "City Bakers", note: "Due today", status: "DUE" as const, amount: 9250 },
+];
+
+export const LOW_STOCK_ALERTS = [
+  { name: "Breads", onHand: "4 bags / 10", action: "Order 6 bags" },
+  { name: "Buns", onHand: "6 bags / 12", action: "Order 6 bags" },
+  { name: "Cakes", onHand: "3 packs / 8", action: "Order 5 packs" },
+];

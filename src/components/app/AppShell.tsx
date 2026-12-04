@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -26,60 +27,64 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (!hydrated || !signedIn) return null;
   const name = state.account!.name;
 
+  const signOut = () => {
+    reset();
+    router.push("/");
+  };
+
+  // Sidebar as in the final dashboard design (Figma 1048:4946).
   const sidebar = (
-    <aside className="flex h-full w-[238px] flex-col bg-sidebar px-4 pt-[34px] pb-6 text-[#d9dadc]">
-      <Link href="/dashboard" className="pl-[15px]">
-        <Logo size="sm" tone="light" />
+    <aside className="flex h-full w-[247px] flex-col bg-[#22252a] pb-[23px]">
+      <Link href="/dashboard" className="mt-[34px] ml-[31px] self-start">
+        <Logo size={0.777} tone="light" />
       </Link>
-      <nav className="relative mt-[50px]" aria-label="Main">
-        <span className="absolute top-[30px] bottom-2 left-[41px] w-px bg-white/10" aria-hidden />
-        <ul className="flex flex-col gap-2">
+      <nav className="relative mt-[53px] ml-4 w-[206px]" aria-label="Main">
+        <span className="absolute top-[30px] bottom-[18px] left-[41px] w-px rounded-[1px] bg-[#35383b]" aria-hidden />
+        <ul className="relative flex flex-col gap-10">
           {NAV.map((n) => {
             const active = pathname === n.href;
             return (
               <li key={n.href}>
-                <Link
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative flex h-[52px] items-center gap-[13px] rounded-[14px] px-3 text-[15px] transition",
-                    active
-                      ? "bg-brand font-semibold text-ink shadow-[0_8px_20px_rgba(250,192,46,0.28)]"
-                      : "hover:bg-white/5 hover:text-white",
-                  )}
-                >
-                  <span className={cn("grid size-8 place-items-center rounded-full", active ? "bg-[#fff3cf]" : "bg-sidebar")}>
-                    <Icon name={n.icon} className={cn("size-[19px]", active ? "text-ink" : "text-[#8d9096]")} />
-                  </span>
-                  {n.label}
-                </Link>
+                {active ? (
+                  <Link
+                    href={n.href}
+                    aria-current="page"
+                    className="flex h-[52px] items-center gap-[13px] rounded-[16px] bg-[#fac02e] pl-3 drop-shadow-[0px_5px_7px_rgba(250,191,46,0.22)]"
+                  >
+                    <span className="grid size-8 place-items-center rounded-[16px] border border-[#d6a21a] bg-[#fff1b8]">
+                      <NavIcon icon={n.icon} active />
+                    </span>
+                    <span className="text-[15px] font-bold text-black">{n.label}</span>
+                  </Link>
+                ) : (
+                  <Link
+                    href={n.href}
+                    className="group flex h-5 items-center gap-[21px] px-[17px] text-[15px] leading-[19.5px] font-medium text-white"
+                  >
+                    <NavIcon icon={n.icon} />
+                    <span className="transition-colors group-hover:text-[#fac02e]">{n.label}</span>
+                  </Link>
+                )}
               </li>
             );
           })}
         </ul>
       </nav>
-      <div className="mt-auto overflow-hidden rounded-[14px] border border-white/10 bg-[#26292d]">
-        <div className="h-1 bg-brand" />
-        <div className="px-3.5 pt-5 pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-[42px] place-items-center rounded-full border-2 border-[#1d1f22] bg-brand text-sm font-bold text-ink">
+      <div className="relative mx-[19px] mt-auto">
+        <div className="h-1 rounded-[2px] bg-[#fac02e]" />
+        <div className="-mt-[3px] h-[116px] rounded-[18px] border border-[#e8ebed] bg-white pt-6 pr-3 pb-[22px] pl-[14px]">
+          <div className="flex items-start gap-2.5">
+            <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629]">
               {initials(name)}
             </span>
-            <span>
-              <span className="block text-sm font-semibold text-white">{name}</span>
-              <span className="block text-[11px] text-[#a9abb0]">Shop owner</span>
+            <span className="flex min-w-0 flex-col gap-[5px] text-[#1a1c21]">
+              <span className="truncate text-[14px] font-bold">{name}</span>
+              <span className="text-[11px] font-medium">Manager</span>
             </span>
           </div>
-          <div className="mt-4 flex items-center justify-between text-[9px] tracking-wider text-[#7d8086]">
-            <span>OWNER • ONLINE</span>
-            <button
-              type="button"
-              className="text-[10px] tracking-normal text-[#a9abb0] hover:text-white"
-              onClick={() => {
-                reset();
-                router.push("/");
-              }}
-            >
+          <div className="mt-[17px] flex items-center justify-between text-[9px] font-medium">
+            <span className="whitespace-pre text-[#006836]">{"Manager •  Online"}</span>
+            <button type="button" onClick={signOut} className="text-[#6b707a] hover:text-[#1a1c21] hover:underline">
               Sign out
             </button>
           </div>
@@ -89,8 +94,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <FitViewport width={1440} height={1080} className="bg-sidebar">
-    <div className="min-h-dvh bg-sidebar lg:flex lg:h-full lg:min-h-0">
+    <FitViewport width={1440} height={1024} className="bg-[#22252a]">
+    <div className="min-h-dvh bg-[#22252a] lg:flex lg:h-full lg:min-h-0">
       <div className="sticky top-0 hidden h-dvh shrink-0 lg:block lg:h-full">{sidebar}</div>
 
       {/* Phone / tablet top bar */}
@@ -103,12 +108,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <div className="relative h-full w-[238px] overflow-y-auto">{sidebar}</div>
+          <div className="relative h-full w-[247px] overflow-y-auto">{sidebar}</div>
         </div>
       )}
 
-      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto lg:rounded-l-[28px]">{children}</main>
+      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto">{children}</main>
     </div>
     </FitViewport>
   );
+}
+
+/** Nav icons exported from the design: Overview is drawn dark, the rest white. */
+function NavIcon({ icon, active = false }: { icon: string; active?: boolean }) {
+  const invert = active !== (icon === "overview");
+  return <Image src={`/dashboard/nav/${icon}.svg`} alt="" width={20} height={20} className={cn("size-5", invert && "invert")} />;
 }
