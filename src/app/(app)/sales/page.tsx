@@ -138,7 +138,7 @@ export default function SalesPage() {
                   const today = i === DAILY_SALES.length - 1;
                   return (
                     <div key={i} className="flex flex-col items-center gap-1.5">
-                      <div className={cn("w-7 rounded-[8px]", today ? "bg-[#fac02e]" : "bg-[#f1e6c8]")} style={{ height: d.h }} />
+                      <div className={cn("fx-col w-7 rounded-[8px]", today ? "bg-[#fac02e]" : "bg-[#f1e6c8]")} style={{ height: d.h }} />
                       <span className={cn("text-[11px]", today ? "font-bold text-[#171a1f]" : "font-medium text-[#6b707a]")}>{d.d}</span>
                     </div>
                   );

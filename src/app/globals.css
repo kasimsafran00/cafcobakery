@@ -158,3 +158,208 @@ body {
   .scene-t { transition: none; }
   .anim-fall { display: none; }
 }
+
+/* ───────── App + website motion (fx-*) ─────────
+   Everything here is decoration: it plays once on entrance or on interaction
+   and is switched off for people who ask for reduced motion. */
+@keyframes fx-rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-page {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes fx-pop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.04); }
+  to { transform: none; }
+}
+@keyframes fx-nav-in {
+  0% { opacity: 0.4; transform: translateX(-10px) scale(0.94); }
+  60% { opacity: 1; transform: translateX(2px) scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-spin-in {
+  from { transform: rotate(-200deg) scale(0.4); }
+  to { transform: none; }
+}
+@keyframes fx-bar {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+@keyframes fx-col {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+@keyframes fx-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fx-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fx-toast {
+  0% { opacity: 0; transform: translateY(24px) scale(0.9); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.02); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r0, 0deg)); }
+  50% { transform: translateY(var(--fy, -12px)) rotate(var(--r1, 3deg)); }
+}
+@keyframes fx-shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(320%) skewX(-20deg); }
+}
+@keyframes fx-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg) scale(1.06); }
+  60% { transform: rotate(6deg) scale(1.06); }
+}
+@keyframes fx-drive-off {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-14px) rotate(-2deg); }
+  to { transform: translateX(760px) rotate(0deg); }
+}
+@keyframes fx-check {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+
+.fx-page { animation: fx-page 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.fx-stagger > * { animation: fx-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.fx-stagger > :nth-child(1) { animation-delay: 0.04s; }
+.fx-stagger > :nth-child(2) { animation-delay: 0.1s; }
+.fx-stagger > :nth-child(3) { animation-delay: 0.16s; }
+.fx-stagger > :nth-child(4) { animation-delay: 0.22s; }
+.fx-stagger > :nth-child(5) { animation-delay: 0.28s; }
+.fx-stagger > :nth-child(6) { animation-delay: 0.34s; }
+.fx-stagger > :nth-child(n + 7) { animation-delay: 0.4s; }
+.fx-pop { animation: fx-pop 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.fx-nav-in { animation: fx-nav-in 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.fx-spin-in { animation: fx-spin-in 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.fx-bar { animation: fx-bar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both; transform-origin: 0 50%; }
+.fx-col { animation: fx-col 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 100%; transform-box: fill-box; }
+.fx-draw { stroke-dasharray: 1; animation: fx-draw 1.3s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both; }
+.fx-fade { animation: fx-fade 0.8s ease-out 0.6s both; }
+.fx-toast { animation: fx-toast 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.fx-float { animation: fx-float var(--fd, 6s) ease-in-out var(--fdl, 0s) infinite; }
+.fx-wiggle-hover:hover .fx-wiggle, .fx-wiggle-hover:focus-visible .fx-wiggle { animation: fx-wiggle 0.6s ease-in-out; }
+
+/* Press feedback for every button and link in the app and on the website.
+   (The onboarding card is left out on purpose: its form stays still.) */
+.fx-scope :is(button, a, [role="button"], label:has(> input[type="checkbox"])) {
+  transition-property: scale, color, background-color, border-color, box-shadow, opacity, filter;
+  transition-duration: 0.18s;
+  transition-timing-function: cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.fx-scope :is(button, a, [role="button"]):not(:disabled):active { scale: 0.96; }
+.fx-scope :is(button, a, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid #f5b829;
+  outline-offset: 2px;
+}
+.fx-arrow { display: inline-block; transition: translate 0.25s cubic-bezier(0.3, 0.7, 0.3, 1); }
+:is(a, button):hover .fx-arrow { translate: 4px 0; }
+
+/* Website scroll reveal: [data-reveal] gets .is-in when it scrolls into view. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--d, 0s);
+}
+[data-reveal="left"] { transform: translateX(-40px); }
+[data-reveal="right"] { transform: translateX(40px); }
+[data-reveal="zoom"] { transform: scale(0.94) translateY(30px); }
+[data-reveal].is-in { opacity: 1; transform: none; }
+
+.fx-shine { position: relative; overflow: hidden; isolation: isolate; }
+.fx-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+  z-index: 1;
+}
+.fx-shine:hover::after { animation: fx-shine 0.8s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-page, .fx-stagger > *, .fx-pop, .fx-nav-in, .fx-spin-in, .fx-bar, .fx-col, .fx-fade,
+  .fx-toast, .fx-float, .fx-wiggle, .fx-shine::after {
+    animation: none !important;
+  }
+  .fx-draw { animation: none; stroke-dasharray: none; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .fx-scope :is(button, a, [role="button"]):not(:disabled):active { scale: none; }
+}
+.fx-stagger > .fx-toast { animation-delay: 0s; }
+
+/* Website hero intro: nav drops, lines rise out of a mask, the rest follows. */
+@keyframes fx-line-up {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+@keyframes fx-intro {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-nav-drop {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-smarter {
+  0%, 100% { background-position: 200% 0; }
+  50% { background-position: 0 0; }
+}
+@keyframes fx-scroll-dot {
+  0% { opacity: 0; transform: translateY(0); }
+  30% { opacity: 1; }
+  to { opacity: 0; transform: translateY(7px); }
+}
+@keyframes fx-video-in {
+  from { opacity: 0; transform: scale(1.06); }
+  to { opacity: 1; transform: none; }
+}
+.fx-line > span { animation: fx-line-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.15s + var(--i, 0) * 0.12s) both; }
+.fx-intro { animation: fx-intro 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.15s + var(--i, 0) * 0.12s) both; }
+.fx-nav-drop { animation: fx-nav-drop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both; }
+.fx-hero-video { animation: fx-video-in 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.fx-smarter {
+  background: linear-gradient(100deg, #ffbc20 40%, #ffe08a 50%, #ffbc20 60%) 200% 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fx-smarter 5s ease-in-out 1.4s infinite;
+}
+.fx-scroll-dot { animation: fx-scroll-dot 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-line > span, .fx-intro, .fx-nav-drop, .fx-hero-video, .fx-smarter, .fx-scroll-dot { animation: none !important; }
+}
+@keyframes fx-callout {
+  0% { opacity: 0; transform: translateY(16px) scale(0.85); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.03); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.fx-callout { animation: fx-callout 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) calc(0.15s + var(--cd, 0s)) both; }
+.fx-tab-timer { transform-origin: 0 50%; animation: fx-timer 6s linear both; }
+@media (prefers-reduced-motion: reduce) {
+  .fx-callout, .fx-tab-timer { animation: none !important; }
+}
+@keyframes fx-glow {
+  0%, 100% { box-shadow: 0 14px 36px rgba(115, 64, 20, 0.28), 0 0 0 0 rgba(245, 184, 41, 0); }
+  50% { box-shadow: 0 18px 44px rgba(115, 64, 20, 0.32), 0 0 0 6px rgba(245, 184, 41, 0.18); }
+}
+.fx-glow { animation: fx-glow 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .fx-glow { animation: none; } }
+.fx-drive-off { animation: fx-drive-off 1.8s cubic-bezier(0.5, 0, 0.75, 0) 0.2s both; }
+.fx-check { animation: fx-check 0.6s ease-out 0.35s both; }
+@media (prefers-reduced-motion: reduce) { .fx-drive-off, .fx-check { animation: none; } }

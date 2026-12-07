@@ -50,9 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href={n.href}
                     aria-current="page"
-                    className="flex h-[52px] items-center gap-[13px] rounded-[16px] bg-[#fac02e] pl-3 drop-shadow-[0px_5px_7px_rgba(250,191,46,0.22)]"
+                    className="fx-nav-in flex h-[52px] items-center gap-[13px] rounded-[16px] bg-[#fac02e] pl-3 drop-shadow-[0px_5px_7px_rgba(250,191,46,0.22)]"
                   >
-                    <span className="grid size-8 place-items-center rounded-[16px] border border-[#d6a21a] bg-[#fff1b8]">
+                    <span className="fx-spin-in grid size-8 place-items-center rounded-[16px] border border-[#d6a21a] bg-[#fff1b8]">
                       <NavIcon icon={n.icon} active />
                     </span>
                     <span className="text-[15px] font-bold text-black">{n.label}</span>
@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ) : (
                   <Link
                     href={n.href}
-                    className="group flex h-5 items-center gap-[21px] px-[17px] text-[15px] leading-[19.5px] font-medium text-white"
+                    className="group flex h-5 items-center gap-[21px] px-[17px] text-[15px] leading-[19.5px] font-medium text-white transition-[translate] duration-300 hover:translate-x-1"
                   >
                     <NavIcon icon={n.icon} />
                     <span className="transition-colors group-hover:text-[#fac02e]">{n.label}</span>
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <Link href="/profile" className="group flex items-start gap-2.5" aria-current={pathname === "/profile" ? "page" : undefined}>
-            <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629]">
+            <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110">
               {initials(name)}
             </span>
             <span className="flex min-w-0 flex-col gap-[5px] text-[#1a1c21]">
@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="mt-[17px] flex items-center justify-between text-[9px] font-medium">
-            <span className="whitespace-pre text-[#006836]">{"Manager •  Online"}</span>
+            <span className="flex items-center gap-1 whitespace-pre text-[#006836]">Manager <span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#1f9d55] opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex size-1.5 rounded-full bg-[#1f9d55]" /></span> Online</span>
             <button type="button" onClick={signOut} className="text-[#6b707a] hover:text-[#1a1c21] hover:underline">
               Sign out
             </button>
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <FitViewport width={1440} height={1024} className="bg-[#22252a]">
-    <div className="min-h-dvh bg-[#22252a] lg:flex lg:h-full lg:min-h-0">
+    <div className="fx-scope min-h-dvh bg-[#22252a] lg:flex lg:h-full lg:min-h-0">
       <div className="sticky top-0 hidden h-dvh shrink-0 lg:block lg:h-full">{sidebar}</div>
 
       {/* Phone / tablet top bar */}

@@ -166,7 +166,7 @@ export default function DeliveriesPage() {
                       </span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[#efe3c2]">
-                      <div className="h-full rounded-full bg-[#fac02e]" style={{ width: `${(d.done / d.total) * 100}%` }} />
+                      <div className="fx-bar h-full rounded-full bg-[#fac02e]" style={{ width: `${(d.done / d.total) * 100}%` }} />
                     </div>
                   </li>
                 ))}

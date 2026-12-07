@@ -100,7 +100,7 @@ export default function ReportsPage() {
                             </span>
                           )}
                           <div
-                            className={cn("w-full rounded-[5px]", k === "revenue" ? "bg-[#fac02e]" : k === "cost" ? "bg-[#2a2c30]" : "bg-[#2fb36b]")}
+                            className={cn("fx-col w-full rounded-[5px]", k === "revenue" ? "bg-[#fac02e]" : k === "cost" ? "bg-[#2a2c30]" : "bg-[#2fb36b]")}
                             style={{ height: `${(d[k] / max) * 100}%` }}
                           />
                         </div>
@@ -134,7 +134,7 @@ export default function ReportsPage() {
                 <Chip tone="green" size="md">+1.8 pts</Chip>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-[#e6efe9]">
-                <div className="h-full rounded-full bg-[#2fb36b]" style={{ width: "29%" }} />
+                <div className="fx-bar h-full rounded-full bg-[#2fb36b]" style={{ width: "29%" }} />
               </div>
               <p className="text-[12px] font-medium text-[#6b707a]">Target 25% · best in December (26.2%)</p>
             </Card>
