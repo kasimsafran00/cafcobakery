@@ -31,21 +31,41 @@ export default function SignInPage() {
     if (!res.ok) return setErrors(res.errors);
 
     setLoading(true);
-    await api.signIn();
-    const hash = await api.hashPassword(res.data.password);
-    const acc = state.account;
-    if (!acc || acc.contact !== normaliseContact(res.data.contact) || acc.passwordHash !== hash) {
+    try {
+      const loaded = await api.signIn(normaliseContact(res.data.contact), res.data.password);
+      update(loaded);
+      router.push(nextRoute(loaded));
+    } catch (err) {
       setLoading(false);
-      setNotice({
-        tone: "error",
-        text: "That email or number and password don't match. Check them, or use Forgot password.",
-      });
-      return;
+      setNotice({ tone: "error", text: api.errorText(err) });
     }
-    router.push(nextRoute(state));
   }
 
-  function openDemo() {
+  async function forgot() {
+    const contact = normaliseContact(values.contact);
+    if (!contact.includes("@")) {
+      setErrors({ contact: "Enter your email above, then tap Forgot password" });
+      return;
+    }
+    try {
+      await api.sendPasswordReset(contact);
+      setNotice({ tone: "info", text: `We sent a reset link to ${contact}. Open it on this device to choose a new password.` });
+    } catch (err) {
+      setNotice({ tone: "error", text: api.errorText(err) });
+    }
+  }
+
+  async function google() {
+    setNotice(null);
+    try {
+      await api.signInWithGoogle();
+    } catch (err) {
+      setNotice({ tone: "error", text: api.errorText(err) });
+    }
+  }
+
+  async function openDemo() {
+    await api.signOut();
     update(demoState());
     router.push("/dashboard");
   }
@@ -97,7 +117,7 @@ export default function SignInPage() {
           <button
             type="button"
             className="self-end text-xs font-semibold text-link hover:underline"
-            onClick={() => setNotice({ tone: "info", text: "Password reset by email or SMS arrives with the CAFCO backend." })}
+            onClick={forgot}
           >
             Forgot password?
           </button>
@@ -105,9 +125,7 @@ export default function SignInPage() {
         <PrimaryButton loading={loading}>Sign in</PrimaryButton>
         <Divider label="or" />
         <SocialButtons
-          onPick={(p) =>
-            setNotice({ tone: "info", text: `${p === "google" ? "Google" : "Apple"} sign-in arrives with the CAFCO backend.` })
-          }
+          onPick={(p) => (p === "google" ? google() : setNotice({ tone: "info", text: "Apple sign-in is coming soon. Use Google or your email for now." }))}
         />
         <button type="button" onClick={openDemo} className="mt-1 text-center text-xs font-semibold text-link hover:underline">
           Just looking? Open the demo bakery →

@@ -73,9 +73,15 @@ export default function ProductsPage() {
       return;
     }
     setLoading(true);
-    await api.importProducts();
-    update({ products: skip ? { items: [], source: null, fileName: null, skipped: true } : { items, source, fileName, skipped: false } });
-    router.push("/onboarding/team");
+    setError(null);
+    try {
+      await api.importProducts(skip ? [] : items, skip ? null : source);
+      update({ products: skip ? { items: [], source: null, fileName: null, skipped: true } : { items, source, fileName, skipped: false } });
+      router.push("/onboarding/team");
+    } catch (err) {
+      setLoading(false);
+      setError(api.errorText(err));
+    }
   }
 
   function downloadTemplate() {

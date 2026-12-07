@@ -6,7 +6,9 @@ import { BackLink, Heading, OnboardingShell, PrimaryButton, StepPills } from "@/
 import { Notice } from "@/components/onboarding/Notice";
 import { useGuard } from "@/components/onboarding/useGuard";
 import { cn } from "@/components/ui/cn";
+import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
+import { supabase } from "@/lib/supabase";
 
 const LEN = 6;
 
@@ -20,6 +22,25 @@ export default function VerifyPage() {
   const [seconds, setSeconds] = useState(30);
   const [loading, setLoading] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Clicking the link in the email (in this tab or another) signs them in: move on.
+  const verifiedAcc = state.account;
+  useEffect(() => {
+    if (!ready) return;
+    const go = () => {
+      if (verifiedAcc) update({ account: { ...verifiedAcc, verified: true } });
+      router.push("/onboarding/business");
+    };
+    const { data } = supabase().auth.onAuthStateChange((event, session) => {
+      if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) go();
+    });
+    const onFocus = () => api.hasSession().then((ok) => ok && go());
+    window.addEventListener("focus", onFocus);
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [ready, verifiedAcc, update, router]);
 
   useEffect(() => {
     if (seconds <= 0) return;
@@ -48,9 +69,14 @@ export default function VerifyPage() {
     e.preventDefault();
     if (digits.some((d) => !d)) return setError("Enter all 6 digits of the code.");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 450));
-    update({ account: { ...acc, verified: true } });
-    router.push("/onboarding/business");
+    try {
+      await api.verifyCode(acc.contact, digits.join(""));
+      update({ account: { ...acc, verified: true } });
+      router.push("/onboarding/business");
+    } catch (err) {
+      setLoading(false);
+      setError(api.errorText(err));
+    }
   }
 
   return (
@@ -66,10 +92,9 @@ export default function VerifyPage() {
       <Heading
         before="Check your"
         accent={isEmail ? "email." : "phone."}
-        sub={`We sent a 6-digit code to ${target}. It expires in 10 minutes.`}
+        sub={`We sent a confirmation email to ${target}. Tap the link in it, or type the 6-digit code here.`}
       />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-        <Notice>Demo mode: any 6 digits will work until SMS is connected.</Notice>
         <fieldset>
           <legend className="mb-2 text-xs font-medium text-espresso-2">Verification code</legend>
           <div className="flex gap-2">
@@ -116,9 +141,14 @@ export default function VerifyPage() {
               <button
                 type="button"
                 className="font-semibold text-link hover:underline"
-                onClick={() => {
+                onClick={async () => {
                   setSeconds(30);
-                  setInfo("We sent a new code.");
+                  try {
+                    await api.resendCode(acc.contact);
+                    setInfo("We sent a new email.");
+                  } catch (err) {
+                    setError(api.errorText(err));
+                  }
                 }}
               >
                 Resend code
@@ -127,9 +157,9 @@ export default function VerifyPage() {
             <button
               type="button"
               className="font-semibold text-link hover:underline"
-              onClick={() => setInfo("Email codes arrive with the CAFCO backend. For now, any 6 digits work.")}
+              onClick={() => setInfo("Can't find it? Check Spam or Promotions, or wait a minute and tap Resend.")}
             >
-              Use email instead
+              No email?
             </button>
           </div>
         </fieldset>
