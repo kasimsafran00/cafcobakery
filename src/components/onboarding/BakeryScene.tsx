@@ -77,16 +77,18 @@ export function BakeryScene(props: SceneProps) {
       {night && <Confetti />}
 
       {/* Stage: right of the card on desktop, a banner on phones */}
-      <div className="absolute bottom-[26%] left-1/2 w-[250px] -translate-x-1/2 sm:w-[min(420px,70vw)] lg:left-[42%] lg:w-[min(600px,42vw)] lg:translate-x-0">
+      <div className="absolute bottom-[26%] left-1/2 w-[250px] -translate-x-1/2 sm:w-[min(420px,70vw)] lg:left-[calc(50%+320px)] lg:w-[min(640px,calc(100%-760px))]">
         {props.mode === "empty" ? <EmptyPlot reservedFor={props.reservedFor} /> : <Shop {...props} />}
       </div>
 
       {/* Caption */}
-      <div className="anim-fade-up absolute bottom-[9%] left-[42%] hidden pr-8 lg:block" key={caption.title}>
+      <div className="absolute bottom-[9%] left-[calc(50%+320px)] hidden w-[min(640px,calc(100%-760px))] -translate-x-1/2 lg:block">
+      <div className="anim-fade-up" key={caption.title}>
         <p className={cn("h-display text-[clamp(24px,2.4vw,36px)] transition-colors duration-700", night ? "text-[#fff6e6]" : "text-espresso")}>
           {caption.title}
         </p>
         <p className={cn("mt-1 text-sm", night ? "text-[#f1dcc6]" : "text-cocoa")}>{caption.text}</p>
+      </div>
       </div>
     </div>
   );

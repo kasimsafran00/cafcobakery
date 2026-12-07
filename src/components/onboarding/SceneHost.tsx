@@ -16,7 +16,7 @@ export function SceneHost({ children }: { children: React.ReactNode }) {
           {/* Scene: full-bleed on desktop, short banner on phones */}
           <div className="relative h-[230px] lg:absolute lg:inset-0 lg:h-auto">
             {scene && <BakeryScene {...scene} />}
-            <div className="absolute top-6 left-[42%] hidden items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] shadow-sm lg:flex">
+            <div className="absolute top-6 left-[calc(50%+320px)] hidden -translate-x-1/2 items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[11px] shadow-sm lg:flex">
               <span className="size-1.5 rounded-full bg-[#e4464b]" />
               <span className="font-bold tracking-wider">LIVE PREVIEW</span>
               <span className="text-cocoa">Your bakery builds as you go</span>
