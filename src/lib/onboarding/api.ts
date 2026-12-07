@@ -1,37 +1,231 @@
 /**
- * Mock backend for onboarding.
- *
- * Every function here is async and shaped like a real API call so the screens
- * already handle loading and failure states. Replace the bodies with Supabase
- * calls (auth.signUp, insert into businesses / products / memberships, invite
- * emails) when the backend is set up — the screens should not need to change.
+ * Onboarding backend: Supabase Auth for accounts, Postgres tables
+ * (profiles, businesses, products, team_members) for everything the owner
+ * enters. Row Level Security keeps each owner to their own rows.
+ * See /supabase/schema.sql.
  */
+import { supabase } from "@/lib/supabase";
+import type { Business, Employee, OnboardingState, Product, ProductsSource } from "./types";
+import { EMPTY_STATE } from "./types";
 
-const latency = (ms = 450) => new Promise((r) => setTimeout(r, ms));
-
-export async function hashPassword(password: string): Promise<string> {
-  const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+export class ApiError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.code = code;
+  }
 }
 
-export async function createAccount(): Promise<void> {
-  await latency();
+const isEmail = (c: string) => c.includes("@");
+const callbackUrl = () => `${window.location.origin}/auth/callback`;
+
+function friendly(e: { message?: string; code?: string; status?: number } | null, fallback: string): never {
+  const m = (e?.message ?? "").toLowerCase();
+  if (m.includes("already registered") || m.includes("already been registered")) throw new ApiError("An account with this email already exists. Sign in instead.", "exists");
+  if (m.includes("invalid login")) throw new ApiError("That email and password don't match. Check them, or use Forgot password.", "invalid");
+  if (m.includes("email not confirmed")) throw new ApiError("Confirm your email first: open the link we sent you, then sign in.", "unconfirmed");
+  if (m.includes("expired") || m.includes("invalid") && m.includes("otp")) throw new ApiError("That code is wrong or has expired. Check it, or send a new one.", "otp");
+  if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many tries. Wait a minute and try again.", "rate");
+  if (m.includes("password")) throw new ApiError(e?.message ?? fallback, "password");
+  if (m.includes("fetch")) throw new ApiError("Can't reach CAFCO right now. Check your internet and try again.", "network");
+  throw new ApiError(e?.message || fallback);
 }
 
-export async function signIn(): Promise<void> {
-  await latency();
+function requireEmail(contact: string) {
+  if (!isEmail(contact)) {
+    throw new ApiError("Mobile number login needs SMS, which isn't switched on yet. Please use your email for now.", "phone");
+  }
 }
 
-export async function saveBusiness(): Promise<void> {
-  await latency();
+async function userId(): Promise<string> {
+  const { data } = await supabase().auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new ApiError("Your session has ended. Sign in again to keep going.", "signed-out");
+  return id;
 }
 
-export async function importProducts(): Promise<void> {
-  await latency(700);
+async function businessId(): Promise<string> {
+  const uid = await userId();
+  const { data, error } = await supabase().from("businesses").select("id").eq("owner_id", uid).maybeSingle();
+  if (error) friendly(error, "Couldn't load your bakery.");
+  if (!data) throw new ApiError("Add your bakery details first.", "no-business");
+  return data.id as string;
 }
 
-export async function saveTeam(opts: { sendInvites: boolean }): Promise<void> {
-  // Sending invitations (email/SMS) takes longer than just saving.
-  await latency(opts.sendInvites ? 700 : 450);
+/* ───────── Accounts ───────── */
+
+/** Creates the owner account. `needsVerify` is false when email confirmation is turned off in Supabase. */
+export async function createAccount(v: { name: string; contact: string; password: string }): Promise<{ needsVerify: boolean }> {
+  requireEmail(v.contact);
+  const { data, error } = await supabase().auth.signUp({
+    email: v.contact,
+    password: v.password,
+    options: { data: { full_name: v.name }, emailRedirectTo: callbackUrl() },
+  });
+  if (error) friendly(error, "Couldn't create your account.");
+  // Supabase hides "already exists" when confirmation is on: the user comes back with no identities.
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    throw new ApiError("An account with this email already exists. Sign in instead.", "exists");
+  }
+  return { needsVerify: !data.session };
 }
+
+export async function verifyCode(email: string, token: string): Promise<void> {
+  const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });
+  if (error) friendly(error, "Couldn't check that code.");
+}
+
+export async function resendCode(email: string): Promise<void> {
+  const { error } = await supabase().auth.resend({ type: "signup", email, options: { emailRedirectTo: callbackUrl() } });
+  if (error) friendly(error, "Couldn't send a new code.");
+}
+
+export async function signIn(contact: string, password: string): Promise<OnboardingState> {
+  requireEmail(contact);
+  const { error } = await supabase().auth.signInWithPassword({ email: contact, password });
+  if (error) friendly(error, "Couldn't sign you in.");
+  return loadState();
+}
+
+export async function signInWithGoogle(): Promise<void> {
+  const { error } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: callbackUrl() } });
+  if (error) {
+    if ((error.message ?? "").toLowerCase().includes("not enabled")) throw new ApiError("Google sign-in isn't switched on in Supabase yet.", "provider");
+    friendly(error, "Couldn't open Google sign-in.");
+  }
+}
+
+export async function sendPasswordReset(contact: string): Promise<void> {
+  requireEmail(contact);
+  const { error } = await supabase().auth.resetPasswordForEmail(contact, { redirectTo: `${callbackUrl()}?next=/reset-password` });
+  if (error) friendly(error, "Couldn't send the reset email.");
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const { error } = await supabase().auth.updateUser({ password });
+  if (error) friendly(error, "Couldn't change your password.");
+}
+
+export async function hasSession(): Promise<boolean> {
+  const { data } = await supabase().auth.getSession();
+  return !!data.session;
+}
+
+export async function signOut(): Promise<void> {
+  await supabase().auth.signOut().catch(() => undefined);
+}
+
+/** Rebuilds the onboarding state from the database for the signed-in owner. */
+export async function loadState(): Promise<OnboardingState> {
+  const sb = supabase();
+  const { data: s } = await sb.auth.getSession();
+  const user = s.session?.user;
+  if (!user) throw new ApiError("Your session has ended. Sign in again to keep going.", "signed-out");
+
+  const { data: profile, error: pe } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (pe) friendly(pe, "Couldn't load your account.");
+  const { data: biz, error: be } = await sb.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
+  if (be) friendly(be, "Couldn't load your bakery.");
+
+  let products: Product[] = [];
+  let team: Employee[] = [];
+  let source: ProductsSource | null = null;
+  if (biz) {
+    const [{ data: pr }, { data: tm }] = await Promise.all([
+      sb.from("products").select("*").eq("business_id", biz.id).order("created_at"),
+      sb.from("team_members").select("*").eq("business_id", biz.id).order("created_at"),
+    ]);
+    products = (pr ?? []).map((p) => ({
+      name: p.name,
+      category: p.category,
+      unit: p.unit,
+      wholesaleRate: p.wholesale_rate_paise,
+      purchaseRate: p.purchase_rate_paise,
+      batchNo: p.batch_no,
+      quantity: Number(p.quantity),
+      expiryDate: p.expiry_date,
+    }));
+    source = (pr?.[0]?.source as ProductsSource | undefined) ?? null;
+    team = (tm ?? []).map((t) => ({ id: t.id, name: t.name, contact: t.contact, role: t.role }));
+  }
+
+  const meta = user.user_metadata ?? {};
+  const teamStatus = profile?.team_status as OnboardingState["teamDone"];
+  return {
+    ...EMPTY_STATE,
+    account: {
+      name: profile?.full_name || meta.full_name || meta.name || user.email?.split("@")[0] || "Owner",
+      contact: user.email ?? user.phone ?? "",
+      passwordHash: "",
+      createdAt: user.created_at,
+      verified: true,
+    },
+    business: biz ? { name: biz.name, kind: biz.kind, city: biz.city, pin: biz.pin, gstin: biz.gstin ?? "" } : null,
+    // Products count as done once there are rows, or once the team step was reached (they skipped products).
+    products: biz && (products.length || teamStatus) ? { items: products, source, fileName: null, skipped: products.length === 0 } : null,
+    team,
+    teamDone: teamStatus ?? null,
+    completedAt: profile?.completed_at ?? null,
+  };
+}
+
+/* ───────── Onboarding steps ───────── */
+
+export async function saveBusiness(b: Business): Promise<void> {
+  const uid = await userId();
+  const { error } = await supabase()
+    .from("businesses")
+    .upsert({ owner_id: uid, name: b.name, kind: b.kind, city: b.city, pin: b.pin, gstin: b.gstin || null }, { onConflict: "owner_id" });
+  if (error) friendly(error, "Couldn't save your bakery.");
+}
+
+/** Replaces the owner's products with `items` (empty when they skip). */
+export async function importProducts(items: Product[], source: ProductsSource | null): Promise<void> {
+  const bid = await businessId();
+  const sb = supabase();
+  const { error: de } = await sb.from("products").delete().eq("business_id", bid);
+  if (de) friendly(de, "Couldn't save your products.");
+  if (!items.length) return;
+  const rows = items.map((p) => ({
+    business_id: bid,
+    name: p.name,
+    category: p.category ?? "",
+    unit: p.unit ?? "",
+    wholesale_rate_paise: Math.round(p.wholesaleRate),
+    purchase_rate_paise: p.purchaseRate === null ? null : Math.round(p.purchaseRate),
+    batch_no: p.batchNo ?? "",
+    quantity: p.quantity,
+    expiry_date: p.expiryDate,
+    source,
+  }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await sb.from("products").insert(rows.slice(i, i + 500));
+    if (error) friendly(error, "Couldn't save your products.");
+  }
+}
+
+/** Replaces the team list and records how the owner finished the team step. */
+export async function saveTeam(team: Employee[], status: "invited" | "saved" | "skipped"): Promise<void> {
+  const bid = await businessId();
+  const uid = await userId();
+  const sb = supabase();
+  const { error: de } = await sb.from("team_members").delete().eq("business_id", bid);
+  if (de) friendly(de, "Couldn't save your team.");
+  if (team.length) {
+    const now = new Date().toISOString();
+    const { error } = await sb.from("team_members").insert(
+      team.map((t) => ({ business_id: bid, name: t.name, contact: t.contact, role: t.role, invited_at: status === "invited" ? now : null })),
+    );
+    if (error) friendly(error, "Couldn't save your team.");
+  }
+  const { error: pe } = await sb.from("profiles").update({ team_status: status }).eq("id", uid);
+  if (pe) friendly(pe, "Couldn't save your team.");
+}
+
+export async function completeOnboarding(): Promise<void> {
+  const uid = await userId();
+  const { error } = await supabase().from("profiles").update({ completed_at: new Date().toISOString() }).eq("id", uid).is("completed_at", null);
+  if (error) friendly(error, "Couldn't finish setup.");
+}
+
+export const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Try again.");

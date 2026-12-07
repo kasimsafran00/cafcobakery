@@ -39,19 +39,28 @@ export default function SignUpPage() {
     if (!res.ok) return setErrors(res.errors);
 
     setLoading(true);
-    await api.createAccount();
-    const passwordHash = await api.hashPassword(res.data.password);
-    update({
-      ...EMPTY_STATE,
-      account: {
-        name: res.data.name,
-        contact: normaliseContact(res.data.contact),
-        passwordHash,
-        createdAt: new Date().toISOString(),
-        verified: false,
-      },
-    });
-    router.push("/onboarding/verify");
+    setNotice(null);
+    const contact = normaliseContact(res.data.contact);
+    try {
+      const { needsVerify } = await api.createAccount({ name: res.data.name, contact, password: res.data.password });
+      update({
+        ...EMPTY_STATE,
+        account: { name: res.data.name, contact, passwordHash: "", createdAt: new Date().toISOString(), verified: !needsVerify },
+      });
+      router.push(needsVerify ? "/onboarding/verify" : "/onboarding/business");
+    } catch (err) {
+      setLoading(false);
+      setNotice(api.errorText(err));
+    }
+  }
+
+  async function google() {
+    setNotice(null);
+    try {
+      await api.signInWithGoogle();
+    } catch (err) {
+      setNotice(api.errorText(err));
+    }
   }
 
   const name = values.name.trim();
@@ -80,8 +89,8 @@ export default function SignUpPage() {
       />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <ErrorSummary errors={errors} labels={LABELS} />
-        {notice && <Notice>{notice}</Notice>}
-        <SocialButtons onPick={(p) => setNotice(`${p === "google" ? "Google" : "Apple"} sign-up arrives with the CAFCO backend.`)} />
+        {notice && <Notice tone="error">{notice}</Notice>}
+        <SocialButtons onPick={(p) => (p === "google" ? google() : setNotice("Apple sign-up is coming soon. Use Google or your email for now."))} />
         <Field
           label="Your name"
           placeholder="Full name"

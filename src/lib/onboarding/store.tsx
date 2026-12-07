@@ -1,14 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { EMPTY_STATE, type OnboardingState } from "./types";
 
 /**
  * Client-side onboarding state, persisted to localStorage.
  *
- * This is a stand-in for the real backend so the flow can be built and tested
- * end to end. When Supabase is connected, the calls in `api.ts` become the
- * source of truth and this store only caches the in-progress wizard.
+ * Supabase (see `api.ts`) is the source of truth for signed-up owners; this
+ * store caches the wizard between pages and holds the offline demo bakery.
  */
 const STORAGE_KEY = "cafco.onboarding.v6";
 
@@ -48,7 +48,11 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     setState((s) => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) }));
   }, []);
 
-  const reset = useCallback(() => setState(EMPTY_STATE), []);
+  // Signing out clears the local copy and the Supabase session.
+  const reset = useCallback(() => {
+    setState(EMPTY_STATE);
+    supabase().auth.signOut().catch(() => undefined);
+  }, []);
 
   const value = useMemo(() => ({ state, hydrated, update, reset }), [state, hydrated, update, reset]);
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;

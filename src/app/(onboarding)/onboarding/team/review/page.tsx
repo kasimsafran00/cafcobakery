@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { initials } from "@/components/onboarding/BakeryScene";
 import { BackLink, Heading, OnboardingShell, PrimaryButton, SecondaryButton, StepPills } from "@/components/onboarding/kit";
+import { Notice } from "@/components/onboarding/Notice";
 import { useGuard } from "@/components/onboarding/useGuard";
 import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
@@ -15,6 +16,7 @@ export default function TeamReviewPage() {
   const router = useRouter();
   const { state, update } = useOnboarding();
   const [loading, setLoading] = useState<"invite" | "save" | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const empty = ready && state.team.length === 0 && !loading;
   useEffect(() => {
     if (empty) router.replace("/onboarding/team");
@@ -25,9 +27,15 @@ export default function TeamReviewPage() {
 
   async function finish(sendInvites: boolean) {
     setLoading(sendInvites ? "invite" : "save");
-    await api.saveTeam({ sendInvites });
-    update({ teamDone: sendInvites ? "invited" : "saved" });
-    router.push("/onboarding/complete");
+    setFailed(null);
+    try {
+      await api.saveTeam(team, sendInvites ? "invited" : "saved");
+      update({ teamDone: sendInvites ? "invited" : "saved" });
+      router.push("/onboarding/complete");
+    } catch (err) {
+      setLoading(null);
+      setFailed(api.errorText(err));
+    }
   }
 
   const b = state.business!;
@@ -81,6 +89,7 @@ export default function TeamReviewPage() {
         + Add another person
       </Link>
 
+      {failed && <Notice tone="error" className="mt-4">{failed}</Notice>}
       <PrimaryButton type="button" loading={loading === "invite"} onClick={() => finish(true)} className="mt-5">
         Send {team.length} invite{team.length > 1 ? "s" : ""}
       </PrimaryButton>

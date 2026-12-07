@@ -12,6 +12,7 @@ import {
   PrimaryButton,
   StepPills,
 } from "@/components/onboarding/kit";
+import { Notice } from "@/components/onboarding/Notice";
 import { useGuard } from "@/components/onboarding/useGuard";
 import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
@@ -35,6 +36,7 @@ export default function BusinessPage() {
   });
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   if (!ready) return null;
 
   const setValue = <K extends keyof Values>(k: K, v: Values[K]) => {
@@ -53,9 +55,15 @@ export default function BusinessPage() {
     const res = validate(businessSchema, values);
     if (!res.ok) return setErrors(res.errors);
     setLoading(true);
-    await api.saveBusiness();
-    update({ business: res.data });
-    router.push("/onboarding/products");
+    setFailed(null);
+    try {
+      await api.saveBusiness(res.data);
+      update({ business: res.data });
+      router.push("/onboarding/products");
+    } catch (err) {
+      setLoading(false);
+      setFailed(api.errorText(err));
+    }
   }
 
   const name = values.name.trim();
@@ -78,6 +86,7 @@ export default function BusinessPage() {
       <Heading before="Name your" accent="bakery." sub="It goes on your sign, your invoices and every delivery slip." />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <ErrorSummary errors={errors} labels={LABELS} />
+        {failed && <Notice tone="error">{failed}</Notice>}
         <Field
           label="Bakery name"
           placeholder="e.g. Sunrise Bakers"

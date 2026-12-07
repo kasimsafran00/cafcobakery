@@ -6,6 +6,7 @@ import { initials } from "@/components/onboarding/BakeryScene";
 import { Check, Heading, OnboardingShell, StepPills } from "@/components/onboarding/kit";
 import { useGuard } from "@/components/onboarding/useGuard";
 import { cn } from "@/components/ui/cn";
+import * as api from "@/lib/onboarding/api";
 import { useOnboarding } from "@/lib/onboarding/store";
 
 export default function CompletePage() {
@@ -13,7 +14,10 @@ export default function CompletePage() {
   const { state, update } = useOnboarding();
 
   useEffect(() => {
-    if (ready && !state.completedAt) update({ completedAt: new Date().toISOString() });
+    if (ready && !state.completedAt) {
+      update({ completedAt: new Date().toISOString() });
+      api.completeOnboarding().catch(() => undefined); // retried on the next sign-in if it fails
+    }
   }, [ready, state.completedAt, update]);
 
   if (!ready) return null;

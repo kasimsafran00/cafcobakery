@@ -21,6 +21,7 @@ export default function TeamPage() {
   const [team, setTeam] = useState<Employee[]>(state.team);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [errors, setErrors] = useState<FieldErrors<Draft>>({});
+  const [failed, setFailed] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   if (!ready) return null;
 
@@ -62,9 +63,14 @@ export default function TeamPage() {
     }
     setLoading(true);
     if (skip) {
-      await api.saveTeam({ sendInvites: false });
-      update({ team: [], teamDone: "skipped" });
-      router.push("/onboarding/complete");
+      try {
+        await api.saveTeam([], "skipped");
+        update({ team: [], teamDone: "skipped" });
+        router.push("/onboarding/complete");
+      } catch (err) {
+        setLoading(false);
+        setFailed(api.errorText(err));
+      }
     } else {
       update({ team: list });
       router.push("/onboarding/team/review");
@@ -152,6 +158,7 @@ export default function TeamPage() {
           </ul>
         )}
         {team.length === 0 && isBlank && <Notice>Tip: add a Driver to send out your first delivery route.</Notice>}
+        {failed && <Notice tone="error">{failed}</Notice>}
       </div>
 
       <PrimaryButton type="button" loading={loading} onClick={() => next()} className="mt-5">
