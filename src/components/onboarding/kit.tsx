@@ -26,7 +26,7 @@ export function OnboardingShell({
       <main
         className={cn(
           "relative z-10 -mt-6 flex min-h-[calc(100dvh-206px)] flex-col rounded-t-[28px] bg-card px-5 pt-6 pb-6 shadow-[0_-10px_30px_rgba(60,40,20,0.08)]",
-          "sm:px-8 lg:absolute lg:top-10 lg:bottom-10 lg:left-10 lg:mt-0 lg:min-h-0 lg:w-[500px] lg:overflow-y-auto lg:rounded-[28px] lg:px-9 lg:pt-10 lg:shadow-[0_30px_60px_rgba(80,50,20,0.18)]",
+          "sm:px-8 lg:absolute lg:top-10 lg:bottom-10 lg:left-10 lg:mt-0 lg:min-h-0 lg:w-[600px] lg:overflow-y-auto lg:rounded-[28px] lg:px-14 lg:pt-12 lg:shadow-[0_30px_60px_rgba(80,50,20,0.18)]",
         )}
       >
         <header className="flex items-center justify-between gap-4">
