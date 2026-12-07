@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/cn";
 import { FitViewport } from "@/components/ui/FitViewport";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { Icon } from "./icons";
+import { ToastProvider } from "./kit";
 import { NAV } from "./nav";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -72,16 +73,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="relative mx-[19px] mt-auto">
         <div className="h-1 rounded-[2px] bg-[#fac02e]" />
-        <div className="-mt-[3px] h-[116px] rounded-[18px] border border-[#e8ebed] bg-white pt-6 pr-3 pb-[22px] pl-[14px]">
-          <div className="flex items-start gap-2.5">
+        <div
+          className={cn(
+            "-mt-[3px] h-[116px] rounded-[18px] border bg-white pt-6 pr-3 pb-[22px] pl-[14px]",
+            pathname === "/profile" ? "border-2 border-[#fac02e]" : "border-[#e8ebed]",
+          )}
+        >
+          <Link href="/profile" className="group flex items-start gap-2.5" aria-current={pathname === "/profile" ? "page" : undefined}>
             <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629]">
               {initials(name)}
             </span>
             <span className="flex min-w-0 flex-col gap-[5px] text-[#1a1c21]">
-              <span className="truncate text-[14px] font-bold">{name}</span>
+              <span className="truncate text-[14px] font-bold group-hover:underline">{name}</span>
               <span className="text-[11px] font-medium">Manager</span>
             </span>
-          </div>
+          </Link>
           <div className="mt-[17px] flex items-center justify-between text-[9px] font-medium">
             <span className="whitespace-pre text-[#006836]">{"Manager •  Online"}</span>
             <button type="button" onClick={signOut} className="text-[#6b707a] hover:text-[#1a1c21] hover:underline">
@@ -112,7 +118,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto">{children}</main>
+      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto">
+        <ToastProvider>{children}</ToastProvider>
+      </main>
     </div>
     </FitViewport>
   );
