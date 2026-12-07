@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
@@ -32,7 +33,7 @@ export default function DashboardPage() {
   const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
-    <div className="min-h-full w-full bg-white px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
+    <div className="fx-stagger min-h-full w-full bg-white px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
       {/* Header */}
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
         <div className="lg:w-[312px] lg:shrink-0">
@@ -71,17 +72,17 @@ export default function DashboardPage() {
 
       <HeroCard />
 
-      <div className="mt-[13px] grid gap-[13px] lg:h-[260px] lg:grid-cols-[690fr_417fr]">
+      <div className="fx-stagger mt-[13px] grid gap-[13px] lg:h-[260px] lg:grid-cols-[690fr_417fr]">
         <SalesTrend />
         <TopSelling />
       </div>
-      <div className="mt-[13px] grid gap-[13px] lg:h-[266px] lg:grid-cols-[417fr_690fr]">
+      <div className="fx-stagger mt-[13px] grid gap-[13px] lg:h-[266px] lg:grid-cols-[417fr_690fr]">
         <CustomerDues />
         <LowStock onOrder={(a) => say(`${a} added to your purchase list`)} />
       </div>
 
       {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#22252a] px-4 py-2.5 text-sm text-white shadow-lg">
+        <div key={toast} role="status" className="fx-toast fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#22252a] px-4 py-2.5 text-sm text-white shadow-lg">
           {toast}
         </div>
       )}
@@ -99,30 +100,30 @@ function HeroCard() {
       <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
         <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[10px] font-semibold whitespace-pre text-[#ffe4b4]">TODAY</p>
         <p className="text-[15px] font-medium text-[#292b2e]">{h.label}</p>
-        <p className="text-[44px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e]">₹ {h.sales.toLocaleString("en-IN")}</p>
+        <p className="text-[44px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e] tabular-nums"><CountUp text={`₹ ${h.sales.toLocaleString("en-IN")}`} duration={1200} /></p>
         <p className="flex items-center rounded-[10px] bg-[#e8f7eb] px-3 py-2">
           <span className="text-[13px] font-bold text-[#1f8c5e]">{h.growth}</span>
           <span className="text-[12px] font-medium whitespace-pre text-[#6e7073]">{`  ${h.vs}`}</span>
         </p>
         <p className="text-[12px] font-medium whitespace-pre text-[#292b2e]">{`${h.targetLabel}  ·  ${"₹" + h.target.toLocaleString("en-IN")}`}</p>
         <div className="h-[10px] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#ede3c9]">
-          <div className="h-[10px] rounded-[6px] bg-[#fabf2e] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          <div className="fx-bar h-[10px] rounded-[6px] bg-[#fabf2e] transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>
         <p className="text-[12px] font-semibold whitespace-pre text-[#292b2e]">
           {`${pct}% achieved   ·   ${"₹" + Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go`}
         </p>
       </div>
-      <div className="grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-[#fff0cc] p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
+      <div className="fx-stagger grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-[#fff0cc] p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
         {KPIS.map((k) => (
-          <div key={k.title} className="flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi lg:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
+          <div key={k.title} className="fx-wiggle-hover flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi transition-[translate,filter] duration-300 hover:-translate-y-1 hover:drop-shadow-[0px_10px_14px_rgba(31,38,51,0.12)] lg:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
             <div className="flex w-full items-center justify-between gap-[30.607px]">
               <div className="flex min-w-0 flex-col gap-[10.202px]">
                 <p className="text-[14.283px] font-semibold whitespace-nowrap text-[#797d8c]">{k.title}</p>
-                <p className="text-[32.648px] leading-[normal] font-bold whitespace-nowrap text-[#04103b]">{k.value}</p>
+                <p className="text-[32.648px] leading-[normal] font-bold whitespace-nowrap text-[#04103b] tabular-nums"><CountUp text={k.value} /></p>
                 <p className="text-[13.263px] font-medium text-[#797d8c]">{k.sub}</p>
               </div>
               <div className="flex h-[102px] w-[79.579px] shrink-0 flex-col items-end justify-between">
-                <Image src={k.icon} alt="" width={k.w} height={k.h} />
+                <Image src={k.icon} alt="" width={k.w} height={k.h} className="fx-wiggle" />
                 <p className="flex items-center gap-[13.263px]">
                   <Image src="/dashboard/trend-up.svg" alt="" width={20.782} height={21.032} />
                   <span className="text-[14.283px] font-bold whitespace-nowrap " style={{ color: k.changeColor }}>{k.change}</span>
@@ -248,8 +249,8 @@ function SalesTrend() {
                   <stop offset="100%" stopColor="#fac02e" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
-              <path d={area} fill="url(#trend-fill)" />
-              <path d={line} fill="none" stroke="#f5b51b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <path key={`a${area}`} className="fx-fade" d={area} fill="url(#trend-fill)" />
+              <path key={`l${line}`} className="fx-draw" pathLength={1} d={line} fill="none" stroke="#f5b51b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </svg>
             {/* Active point */}
             <span

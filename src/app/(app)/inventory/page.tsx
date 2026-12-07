@@ -85,9 +85,9 @@ export default function InventoryPage() {
             </Button>
           </div>
           <div className="flex h-2.5 shrink-0 gap-1">
-            <span className="rounded-full bg-[#1f7a4a]" style={{ flex: counts.healthy }} />
-            <span className="rounded-full bg-[#fac02e]" style={{ flex: counts.low }} />
-            <span className="rounded-full bg-[#c71f1a]" style={{ flex: counts.out }} />
+            <span className="fx-bar rounded-full bg-[#1f7a4a]" style={{ flex: counts.healthy }} />
+            <span className="fx-bar rounded-full bg-[#fac02e]" style={{ flex: counts.low }} />
+            <span className="fx-bar rounded-full bg-[#c71f1a]" style={{ flex: counts.out }} />
           </div>
           <div className="flex gap-5 text-[12px] font-medium text-[#6b707a]">
             <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-[#1f7a4a]" />Healthy <b className="text-[#171a1f]">{counts.healthy}</b></span>

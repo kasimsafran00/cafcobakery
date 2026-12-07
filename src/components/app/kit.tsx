@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { CountUp } from "@/components/ui/CountUp";
 import { Icon, type IconName } from "./icons";
 
 /*
@@ -78,7 +79,7 @@ export function PageHeader({
 
 /** The 884px main area under the header: toolbar, KPI row and body. */
 export function Main({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mt-6 flex flex-col gap-4 lg:mt-[22px] lg:h-[884px]", className)}>{children}</div>;
+  return <div className={cn("fx-stagger mt-6 flex flex-col gap-4 lg:mt-[22px] lg:h-[884px]", className)}>{children}</div>;
 }
 
 export function Toolbar({ children }: { children: React.ReactNode }) {
@@ -90,7 +91,7 @@ export function Body({ children, ratio = "752fr_352fr" }: { children: React.Reac
   return (
     <div
       className={cn(
-        "grid gap-4 lg:min-h-0 lg:flex-1",
+        "fx-stagger grid gap-4 lg:min-h-0 lg:flex-1",
         ratio === "752fr_352fr" && "lg:grid-cols-[752fr_352fr]",
         ratio === "325fr_779fr" && "lg:grid-cols-[325fr_779fr]",
       )}
@@ -101,7 +102,7 @@ export function Body({ children, ratio = "752fr_352fr" }: { children: React.Reac
 }
 
 export function Side({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-4 lg:min-h-0">{children}</div>;
+  return <div className="fx-stagger flex flex-col gap-4 lg:min-h-0">{children}</div>;
 }
 
 /* ───────── Tabs and buttons ───────── */
@@ -132,7 +133,7 @@ export function Tabs<T extends string>({
             onClick={() => onChange(t.id)}
             className={cn(
               "flex items-center gap-1.5 rounded-full px-[14px] py-2 text-[13px] font-semibold whitespace-nowrap transition-colors",
-              on ? "bg-[#22252a] text-white" : "border border-[#cfcfcf] bg-white text-[#171a1f] hover:bg-[#f7f7fa]",
+              on ? "fx-pop bg-[#22252a] text-white shadow-[0_6px_14px_rgba(34,37,42,0.22)]" : "border border-[#cfcfcf] bg-white text-[#171a1f] hover:border-[#22252a] hover:bg-[#f7f7fa]",
             )}
           >
             {t.label}
@@ -166,7 +167,7 @@ export function Button({
   className?: string;
 }) {
   const cls = cn(
-    "flex items-center justify-center gap-2 rounded-[12px] px-4 py-[11px] text-[14px] font-bold whitespace-nowrap text-[#171a1f] transition",
+    "fx-wiggle-hover flex items-center justify-center gap-2 rounded-[12px] px-4 py-[11px] text-[14px] font-bold whitespace-nowrap text-[#171a1f] hover:shadow-[0_6px_16px_rgba(31,38,51,0.12)]",
     variant === "outline" && "border border-[#cfcfcf] bg-white hover:bg-[#f7f7fa]",
     variant === "primary" && "bg-[#fac02e] shadow-[0px_4px_12px_0px_rgba(242,178,26,0.25)] hover:brightness-[1.03]",
     variant === "dark" && "bg-[#22252a] text-white hover:bg-[#2f3238]",
@@ -174,7 +175,7 @@ export function Button({
   );
   const inner = (
     <>
-      {icon && <Icon name={icon} className="size-4" />}
+      {icon && <Icon name={icon} className="fx-wiggle size-4" />}
       {children}
     </>
   );
@@ -192,7 +193,7 @@ export function Button({
 /* ───────── KPI cards ───────── */
 
 export function Kpis({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("grid gap-[14px] sm:grid-cols-2 lg:h-[120px] lg:grid-cols-4", className)}>{children}</div>;
+  return <div className={cn("fx-stagger grid gap-[14px] sm:grid-cols-2 lg:h-[120px] lg:grid-cols-4", className)}>{children}</div>;
 }
 
 export function Kpi({
@@ -213,13 +214,13 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col justify-center gap-2 rounded-[16px] border border-[#ededed] bg-white p-[18px] shadow-[0px_3px_10px_0px_rgba(31,38,51,0.07)]",
+        "flex min-w-0 flex-col justify-center gap-2 rounded-[16px] border border-[#ededed] bg-white p-[18px] shadow-[0px_3px_10px_0px_rgba(31,38,51,0.07)] transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-[#f3d98a] hover:shadow-[0px_10px_24px_0px_rgba(31,38,51,0.10)]",
         className,
       )}
     >
       <p className="text-[14px] font-medium whitespace-nowrap text-[#797d8c]">{label}</p>
       <div className="flex items-center gap-2.5">
-        <p className="text-[28px] font-bold whitespace-nowrap text-[#04103b]">{value}</p>
+        <p className="text-[28px] font-bold whitespace-nowrap text-[#04103b] tabular-nums"><CountUp text={value} /></p>
         {chip && <Chip tone={chipTone} size="md">{chip}</Chip>}
       </div>
       <p className="truncate text-[12px] font-medium text-[#6b707a]">{sub}</p>
@@ -460,9 +461,11 @@ export const useToastContext = () => useContext(ToastContext);
 /** Provides `useToast()` to a screen and renders the toast. */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
+  const [stamp, setStamp] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const say = useCallback((t: string) => {
     setToast(t);
+    setStamp((n) => n + 1);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(null), 2600);
   }, []);
@@ -470,7 +473,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={say}>
       {children}
       {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[#22252a] px-4 py-2.5 text-sm text-white shadow-lg">
+        <div key={toast + stamp} role="status" className="fx-toast fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-xl bg-[#22252a] px-4 py-2.5 text-sm text-white shadow-lg">
+          <span className="fx-spin-in grid size-5 place-items-center rounded-full bg-[#fac02e] text-[11px] font-bold text-[#22252a]">✓</span>
           {toast}
         </div>
       )}

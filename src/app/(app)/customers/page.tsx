@@ -140,7 +140,7 @@ export default function CustomersPage() {
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#efe3c2]">
-                <div className="h-full rounded-full bg-[#fac02e]" style={{ width: `${used * 100}%` }} />
+                <div className="fx-bar h-full rounded-full bg-[#fac02e]" style={{ width: `${used * 100}%` }} />
               </div>
             </div>
             <div>

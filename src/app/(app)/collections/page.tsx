@@ -89,9 +89,9 @@ export default function CollectionsPage() {
             </div>
             <p className="text-[28px] font-bold text-[#04103b]">₹86,420</p>
             <div className="flex h-2 shrink-0 gap-1">
-              <span className="rounded-full bg-[#2fb36b]" style={{ flex: 9250 }} />
-              <span className="rounded-full bg-[#f5a524]" style={{ flex: 44570 }} />
-              <span className="rounded-full bg-[#e5484d]" style={{ flex: 32600 }} />
+              <span className="fx-bar rounded-full bg-[#2fb36b]" style={{ flex: 9250 }} />
+              <span className="fx-bar rounded-full bg-[#f5a524]" style={{ flex: 44570 }} />
+              <span className="fx-bar rounded-full bg-[#e5484d]" style={{ flex: 32600 }} />
             </div>
             <div className="flex flex-wrap gap-x-5 text-[11.5px] font-medium text-[#6b707a]">
               <span className="flex items-center gap-1.5"><i className="size-1.5 rounded-full bg-[#2fb36b]" />Due today <b className="text-[#171a1f]">₹9,250</b></span>
