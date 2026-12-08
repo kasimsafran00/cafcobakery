@@ -27,6 +27,10 @@ function friendly(e: { message?: string; code?: string; status?: number } | null
   if (m.includes("expired") || m.includes("invalid") && m.includes("otp")) throw new ApiError("That code is wrong or has expired. Check it, or send a new one.", "otp");
   if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many tries. Wait a minute and try again.", "rate");
   if (m.includes("password")) throw new ApiError(e?.message ?? fallback, "password");
+  if (e?.code === "42501" || m.includes("permission denied") || m.includes("row-level security"))
+    throw new ApiError("CAFCO's database isn't set up to let you in yet. Please tell the CAFCO team (database permissions are missing).", "setup");
+  if (e?.code === "23503" && m.includes("owner_id"))
+    throw new ApiError("Your account profile is missing. Sign out, sign in again, and tell the CAFCO team if it keeps happening.", "setup");
   if (m.includes("fetch")) throw new ApiError("Can't reach CAFCO right now. Check your internet and try again.", "network");
   throw new ApiError(e?.message || fallback);
 }
@@ -131,10 +135,12 @@ export async function loadState(): Promise<OnboardingState> {
   let team: Employee[] = [];
   let source: ProductsSource | null = null;
   if (biz) {
-    const [{ data: pr }, { data: tm }] = await Promise.all([
+    const [{ data: pr, error: pre }, { data: tm, error: tme }] = await Promise.all([
       sb.from("products").select("*").eq("business_id", biz.id).order("created_at"),
       sb.from("team_members").select("*").eq("business_id", biz.id).order("created_at"),
     ]);
+    if (pre) friendly(pre, "Couldn't load your products.");
+    if (tme) friendly(tme, "Couldn't load your team.");
     products = (pr ?? []).map((p) => ({
       name: p.name,
       category: p.category,

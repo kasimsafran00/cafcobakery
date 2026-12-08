@@ -18,6 +18,7 @@ export default function AuthCallbackPage() {
   const router = useRouter();
   const { update } = useOnboarding();
   const [problem, setProblem] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -38,6 +39,7 @@ export default function AuthCallbackPage() {
         update(s);
         router.replace(nextRoute(s));
       } catch (e) {
+        setSignedIn(true);
         setProblem(api.errorText(e));
       }
     };
@@ -68,7 +70,11 @@ export default function AuthCallbackPage() {
         caption: { title: "Unlocking the front door.", text: "One moment while we open your bakery." },
       }}
     >
-      <Heading before={problem ? "That link didn’t" : "Signing you"} accent={problem ? "work." : "in…"} sub={problem ? "No harm done. Try again below." : "This only takes a second."} />
+      <Heading
+        before={problem ? (signedIn ? "Couldn’t open your" : "That link didn’t") : "Signing you"}
+        accent={problem ? (signedIn ? "bakery." : "work.") : "in…"}
+        sub={problem ? (signedIn ? "You’re signed in, but loading your details failed." : "No harm done. Try again below.") : "This only takes a second."}
+      />
       {problem && (
         <div className="flex flex-col gap-4">
           <Notice tone="error">{problem}</Notice>
