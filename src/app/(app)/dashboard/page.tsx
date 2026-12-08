@@ -33,12 +33,12 @@ export default function DashboardPage() {
   const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
-    <div className="fx-stagger min-h-full w-full bg-white px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
+    <div className="fx-stagger min-h-full w-full bg-[#f4f1ea] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
       {/* Header */}
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
-        <div className="lg:w-[312px] lg:shrink-0">
+        <div className="lg:w-[400px] lg:shrink-0">
           <h1 className="text-[26px] leading-[19.5px] font-bold text-[#14171c] lg:text-[30px]">Manager Dashboard</h1>
-          <p className="mt-px text-[15px] leading-[39px] font-medium text-[#595c66] lg:text-[16px]">
+          <p className="mt-px text-[16px] leading-[39px] font-medium text-[#4a4f57] lg:text-[17px]">
             Overview of today&apos;s business operations
           </p>
         </div>
@@ -48,16 +48,16 @@ export default function DashboardPage() {
             e.preventDefault();
             say("Search opens with the Sales & bills module");
           }}
-          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] px-[14px] sm:w-[400px] lg:ml-[91px] lg:shrink-0"
+          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] px-[14px] sm:w-[400px] lg:ml-[32px] lg:shrink-0"
         >
           <Image src="/dashboard/search.svg" alt="" width={18} height={18} />
           <input
             aria-label="Search products, bills, customers"
             placeholder="Search products, bills, customers..."
-            className="w-full bg-transparent text-[13px] text-[#424242] outline-none placeholder:text-[#424242]"
+            className="w-full bg-transparent text-[14px] font-normal text-[#424242] outline-none placeholder:text-[#424242]"
           />
         </form>
-        <p className="text-[12px] leading-[16.9px] font-semibold whitespace-pre text-[#1a1c21] lg:ml-auto">
+        <p className="text-[14px] leading-[16.9px] font-medium whitespace-pre text-[#1a1c21] lg:ml-auto">
           {`▣  ${fmt(monthStart)} – ${fmt(monthEnd)}`}
         </p>
         <button
@@ -98,18 +98,18 @@ function HeroCard() {
   return (
     <section className="mt-5 flex flex-col lg:mt-[13px] overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] lg:h-[340px] lg:flex-row">
       <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
-        <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[10px] font-semibold whitespace-pre text-[#ffe4b4]">TODAY</p>
-        <p className="text-[15px] font-medium text-[#292b2e]">{h.label}</p>
-        <p className="text-[44px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e] tabular-nums"><CountUp text={`₹ ${h.sales.toLocaleString("en-IN")}`} duration={1200} /></p>
+        <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[12px] font-bold whitespace-pre text-[#ffe4b4]">TODAY</p>
+        <p className="text-[16px] font-medium text-[#292b2e]">{h.label}</p>
+        <p className="text-[48px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e] tabular-nums"><CountUp text={`₹ ${h.sales.toLocaleString("en-IN")}`} duration={1200} /></p>
         <p className="flex items-center rounded-[10px] bg-[#e8f7eb] px-3 py-2">
-          <span className="text-[13px] font-bold text-[#1f8c5e]">{h.growth}</span>
-          <span className="text-[12px] font-medium whitespace-pre text-[#6e7073]">{`  ${h.vs}`}</span>
+          <span className="text-[14px] font-bold text-[#1f8c5e]">{h.growth}</span>
+          <span className="text-[14px] font-medium whitespace-pre text-[#4a4f57]">{`  ${h.vs}`}</span>
         </p>
-        <p className="text-[12px] font-medium whitespace-pre text-[#292b2e]">{`${h.targetLabel}  ·  ${"₹" + h.target.toLocaleString("en-IN")}`}</p>
+        <p className="text-[14px] font-medium whitespace-pre text-[#292b2e]">{`${h.targetLabel}  ·  ${"₹" + h.target.toLocaleString("en-IN")}`}</p>
         <div className="h-[10px] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#ede3c9]">
           <div className="fx-bar h-[10px] rounded-[6px] bg-[#fabf2e] transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>
-        <p className="text-[12px] font-semibold whitespace-pre text-[#292b2e]">
+        <p className="text-[14px] font-bold whitespace-pre text-[#292b2e]">
           {`${pct}% achieved   ·   ${"₹" + Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go`}
         </p>
       </div>
@@ -118,17 +118,17 @@ function HeroCard() {
           <div key={k.title} className="fx-wiggle-hover flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi transition-[translate,filter] duration-300 hover:-translate-y-1 hover:drop-shadow-[0px_10px_14px_rgba(31,38,51,0.12)] lg:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
             <div className="flex w-full items-center justify-between gap-[30.607px]">
               <div className="flex min-w-0 flex-col gap-[10.202px]">
-                <p className="text-[14.283px] font-semibold whitespace-nowrap text-[#797d8c]">{k.title}</p>
+                <p className="text-[15px] font-medium whitespace-nowrap text-[#4a4f57]">{k.title}</p>
                 <p className="text-[32.648px] leading-[normal] font-bold whitespace-nowrap text-[#04103b] tabular-nums"><CountUp text={k.value} /></p>
-                <p className="text-[13.263px] font-medium text-[#797d8c]">{k.sub}</p>
+                <p className="text-[14px] font-medium text-[#4a4f57]">{k.sub}</p>
               </div>
               <div className="flex h-[102px] w-[79.579px] shrink-0 flex-col items-end justify-between">
                 <Image src={k.icon} alt="" width={k.w} height={k.h} className="fx-wiggle" />
                 <p className="flex items-center gap-[13.263px]">
                   <Image src="/dashboard/trend-up.svg" alt="" width={20.782} height={21.032} />
-                  <span className="text-[14.283px] font-bold whitespace-nowrap " style={{ color: k.changeColor }}>{k.change}</span>
+                  <span className="text-[15px] font-bold whitespace-nowrap " style={{ color: k.changeColor }}>{k.change}</span>
                 </p>
-                <Link href={k.href} className="text-right text-[12.243px] font-semibold text-[#141414] underline">
+                <Link href={k.href} className="text-right text-[14px] font-bold whitespace-nowrap text-[#141414] underline">
                   View Report
                 </Link>
               </div>
@@ -198,13 +198,13 @@ function SalesTrend() {
   const ay = yOf(Math.max(22000, values[active]));
 
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#cfcfcf] bg-white px-[23px] pt-[17px] pb-3">
+    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#cfe5d5] bg-[#ecf5ee] px-[23px] pt-[17px] pb-3">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-[19px] font-bold text-[#171a1f]">Sales Trend</h2>
-          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Daily sales for this period</p>
+          <h2 className="text-[22px] font-bold text-[#171a1f]">Sales Trend</h2>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Daily sales for this period</p>
         </div>
-        <label className="relative mt-0.5 flex h-[34px] w-[112px] items-center rounded-[10px] bg-white pl-[13px] text-[11px] font-semibold text-[#171a1f]">
+        <label className="relative mt-0.5 flex h-[34px] w-[112px] items-center rounded-[10px] border border-[#cfe5d5] bg-white pl-[13px] text-[13px] font-bold text-[#171a1f]">
           <select
             aria-label="Period"
             value={range}
@@ -217,7 +217,7 @@ function SalesTrend() {
             <option value="last7">Last 7 Days</option>
             <option value="prev7">Previous 7 Days</option>
           </select>
-          <span aria-hidden className="pointer-events-none absolute right-[14px] text-[9px]">
+          <span aria-hidden className="pointer-events-none absolute right-[14px] text-[11px] text-[#171a1f]">
             ▾
           </span>
         </label>
@@ -227,14 +227,14 @@ function SalesTrend() {
         {/* Y axis and grid */}
         <div className="absolute inset-y-0 left-0 w-[50px]">
           {Y_LABEL.map((l, i) => (
-            <span key={l} className="absolute text-[9px] font-medium text-[#6b707a]" style={{ top: `${(i * 32) - 5}px` }}>
+            <span key={l} className="absolute text-[11px] font-normal text-[#4a4f57]" style={{ top: `${(i * 32) - 5}px` }}>
               {l}
             </span>
           ))}
         </div>
         <div className="absolute top-px right-[16px] left-[50px] h-[130px]">
           {Y_TICKS.map((t, i) => (
-            <span key={t} className="absolute inset-x-0 h-px bg-[#e5e8eb]" style={{ top: i * 32 }} />
+            <span key={t} className="absolute inset-x-0 h-px bg-[#d3e6d8]" style={{ top: i * 32 }} />
           ))}
           <div
             ref={box}
@@ -254,7 +254,7 @@ function SalesTrend() {
             </svg>
             {/* Active point */}
             <span
-              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#d7d7d7]"
+              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#b9cfc0]"
               style={{ left: `${ax}%` }}
             />
             <span
@@ -263,7 +263,7 @@ function SalesTrend() {
             />
             <span
               className={cn(
-                "pointer-events-none absolute rounded-[8px] border border-[#e5e5e5] bg-white px-3 py-1.5 text-[16px] whitespace-nowrap text-[#303030] shadow-[0_2px_8px_rgba(0,0,0,0.06)]",
+                "pointer-events-none absolute rounded-[8px] border border-[#e5e5e5] bg-white px-3 py-1.5 text-[17px] font-semibold whitespace-nowrap text-[#303030] shadow-[0_2px_8px_rgba(0,0,0,0.06)]",
                 ax > 70 ? "-translate-x-[calc(100%+18px)]" : "translate-x-[18px]",
               )}
               style={{ left: `${ax}%`, top: Math.max(0, ay - 18) }}
@@ -277,8 +277,8 @@ function SalesTrend() {
               <span
                 key={d}
                 className={cn(
-                  "absolute -translate-x-1/2 text-[9px] font-medium whitespace-nowrap",
-                  i === active ? "text-[#171a1f]" : "text-[#6b707a]",
+                  "absolute -translate-x-1/2 text-[11px] font-normal whitespace-nowrap",
+                  i === active ? "text-[#171a1f]" : "text-[#4a4f57]",
                 )}
                 style={{ left: `${(xs[i] / W) * 100}%` }}
               >
@@ -296,13 +296,13 @@ function SalesTrend() {
 
 function TopSelling() {
   return (
-    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#cfcfcf] bg-white px-[26px] py-5">
+    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#f2d98c] bg-[#fff1c9] px-[26px] py-5">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-[19px] font-bold text-[#171a1f]">Top Selling Products</h2>
-          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Best-performing items by quantity sold</p>
+          <h2 className="text-[22px] font-bold text-[#171a1f]">Top Selling Products</h2>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Best-performing items by quantity sold</p>
         </div>
-        <Link href="/reports" className="self-end pb-1 text-[11px] font-semibold text-[#171a1f] underline lg:self-center">
+        <Link href="/reports" className="self-end pb-1 text-[13px] font-bold whitespace-nowrap text-[#171a1f] underline lg:self-center">
           View Report
         </Link>
       </div>
@@ -311,18 +311,18 @@ function TopSelling() {
           <li
             key={p.name}
             className={cn(
-              "grid grid-cols-[minmax(0,1fr)_71px_82px] items-center",
-              i < TOP_PRODUCTS.length - 1 && "border-b border-[#d7d7d7] pb-1.5",
+              "flex items-center justify-between gap-3",
+              i < TOP_PRODUCTS.length - 1 && "border-b border-[#ebd38a] pb-1.5",
             )}
           >
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#faf7f0] text-[20px]" aria-hidden>
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#fffaf0] text-[20px]" aria-hidden>
                 {p.emoji}
               </span>
-              <span className="truncate text-[12px] font-semibold text-[#171a1f]">{p.name}</span>
+              <span className="truncate text-[14px] font-bold text-[#171a1f]">{p.name}</span>
             </span>
-            <span className="text-[11px] font-medium text-[#171a1f]">{p.qty}</span>
-            <span className="grid h-[26px] place-items-center rounded-[13px] bg-[#e5f7e8] text-[10px] font-semibold text-[#1a8547]">
+            <span className="shrink-0 text-[14px] font-semibold whitespace-nowrap text-[#171a1f]">{p.qty}</span>
+            <span className="grid h-[26px] w-[84px] shrink-0 place-items-center rounded-[13px] bg-[#e5f7e8] text-[12px] font-bold text-[#1a8547]">
               ↑ {p.change}
             </span>
           </li>
@@ -336,39 +336,39 @@ function TopSelling() {
 
 function CustomerDues() {
   return (
-    <section className="flex flex-col gap-[30px] rounded-[22px] border border-[#cfcfcf] bg-white px-[18px] py-[10px] pt-3">
+    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#e4ded1] bg-white px-[18px] py-[10px] pt-3">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-[19px] font-bold text-[#1a1c21]">Customer Dues</h2>
-          <p className="mt-1 text-[12px] font-medium text-[#6b707a]">
+          <h2 className="text-[22px] font-bold text-[#1a1c21]">Customer Dues</h2>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">
             {inr(DUES_SUMMARY.outstanding)} outstanding · {inr(DUES_SUMMARY.overdue)} overdue
           </p>
         </div>
-        <Link href="/collections" className="text-[11px] font-semibold text-[#1a1c21] underline">
+        <Link href="/collections" className="text-[13px] font-bold whitespace-nowrap text-[#1a1c21] underline">
           View Dues
         </Link>
       </div>
-      <ul className="flex flex-col gap-[15px]">
+      <ul className="flex flex-col gap-[10px]">
         {DUES.map((d, i) => (
           <li
             key={d.bill}
             className={cn(
-              "grid grid-cols-[96px_minmax(0,1fr)_66px_121px] items-center gap-y-[9px]",
-              i < DUES.length - 1 ? "border-b border-[#c7c7c7] pb-[15px]" : "pb-[10px]",
+              "grid grid-cols-[100px_minmax(0,1fr)_auto_92px] items-center gap-x-3 gap-y-[6px]",
+              i < DUES.length - 1 ? "border-b border-[#c7c7c7] pb-[10px]" : "pb-0",
             )}
           >
-            <span className="text-[11px] font-semibold text-[#1a1c21]">{d.bill}</span>
-            <span className="truncate text-[11px] font-semibold text-[#1a1c21]">{d.customer}</span>
+            <span className="text-[13px] font-bold text-[#1a1c21]">{d.bill}</span>
+            <span className="truncate text-[13px] font-bold text-[#1a1c21]">{d.customer}</span>
             <span
               className={cn(
-                "row-span-2 grid h-[25px] place-items-center rounded-[13px] text-[10px] font-semibold",
+                "row-span-2 grid h-[26px] place-items-center rounded-[13px] px-2.5 text-[12px] font-bold",
                 d.status === "OVERDUE" ? "bg-[#ffedc9] text-[#9e6105]" : "bg-[#e5f7e8] text-[#1f8547]",
               )}
             >
               {d.status}
             </span>
-            <span className="row-span-2 text-right text-[11px] font-bold text-[#1a1c21]">{inr(d.amount)}</span>
-            <span className="col-span-2 text-[9px] font-medium text-[#6b707a]">{d.note}</span>
+            <span className="row-span-2 text-right text-[13px] font-bold text-[#1a1c21]">{inr(d.amount)}</span>
+            <span className="col-span-2 text-[11px] font-normal text-[#4a4f57]">{d.note}</span>
           </li>
         ))}
       </ul>
@@ -380,21 +380,21 @@ function CustomerDues() {
 
 function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
   return (
-    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#cfcfcf] bg-white py-6 pr-6 pl-7">
+    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#e4ded1] bg-white py-6 pr-6 pl-7">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4 px-3">
           <div>
-            <h2 className="text-[19px] font-bold text-[#1a1c21]">Low Stock Alerts</h2>
-            <p className="mt-1 text-[12px] font-medium text-[#6b707a]">Reorder before stock runs out</p>
+            <h2 className="text-[22px] font-bold text-[#1a1c21]">Low Stock Alerts</h2>
+            <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Reorder before stock runs out</p>
           </div>
-          <Link href="/inventory" className="text-[11px] font-semibold text-[#1a1c21] underline">
+          <Link href="/inventory" className="text-[13px] font-bold whitespace-nowrap text-[#1a1c21] underline">
             Reorder Stock
           </Link>
         </div>
-        <div className="grid h-[30px] grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_102px] items-center gap-x-4 rounded-[5px] bg-[#f7f7fa] pr-0.5 pl-3 text-[11px] font-semibold text-[#1a1c21] ">
+        <div className="grid h-[30px] grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_122px] items-center gap-x-4 rounded-[5px] bg-[#f7f7fa] pr-0.5 pl-3 text-[13px] font-bold text-[#1a1c21] ">
           <span>Ingredient</span>
           <span>On hand / Reorder</span>
-          <span className="text-right">Suggested action</span>
+          <span className="text-right whitespace-nowrap">Suggested action</span>
         </div>
       </div>
       <ul className="flex flex-col gap-4">
@@ -402,7 +402,7 @@ function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
           <li
             key={r.name}
             className={cn(
-              "grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_102px] items-center gap-x-4 pl-0 text-[12px] font-semibold text-[#1a1c21] ",
+              "grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_122px] items-center gap-x-4 pl-0 text-[14px] font-bold text-[#1a1c21] ",
               i < LOW_STOCK_ALERTS.length - 1 && "border-b border-[rgba(190,190,190,0.25)] pb-1",
             )}
           >
@@ -412,7 +412,7 @@ function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
               type="button"
               onClick={() => onOrder(r.action)}
               className={cn(
-                "h-7 rounded-[14px] text-[10px] font-semibold text-[#c71f1a] hover:brightness-95",
+                "h-7 rounded-[14px] text-[12px] font-bold text-[#c71f1a] hover:brightness-95",
                 i === LOW_STOCK_ALERTS.length - 1 ? "bg-[#fce0de]" : "bg-[#ffe5e5]",
               )}
             >
