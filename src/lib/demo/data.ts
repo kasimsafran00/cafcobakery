@@ -7,7 +7,7 @@ export const HERO: Record<
   { badge: string; label: string; sales: number; growth: string; vs: string; targetLabel: string; target: number }
 > = {
   today: { badge: "TODAY  /  WHOLESALE", label: "Today's sales", sales: 284650, growth: "+18.6%", vs: "vs yesterday", targetLabel: "Daily target", target: 400000 },
-  week: { badge: "THIS WEEK  /  WHOLESALE", label: "This week's sales", sales: 1642300, growth: "+9.4%", vs: "vs last week", targetLabel: "Weekly target", target: 2400000 },
+  week: { badge: "THIS WEEK  /  WHOLESALE", label: "This week's sales", sales: 1684300, growth: "+9.4%", vs: "vs last week", targetLabel: "Weekly target", target: 2400000 },
   month: { badge: "THIS MONTH  /  WHOLESALE", label: "This month's sales", sales: 284650, growth: "+12.1%", vs: "vs last month", targetLabel: "Monthly target", target: 9000000 },
 };
 // Month to date: 1 December, so month = today.
@@ -15,7 +15,7 @@ HERO.month.sales = HERO.today.sales;
 
 export const KPIS = [
   { title: "Items Sold", value: "1250", sub: "vs last month", change: "+8.2%", changeColor: "#6ad2a0", icon: "/dashboard/items-sold.svg", w: 21.322, h: 31.512, href: "/sales" },
-  { title: "Purchase Spend", value: "₹20500", sub: "vs last month", change: "+6.2%", changeColor: "#6ad2a0", icon: "/dashboard/purchase.svg", w: 21.322, h: 30.893, href: "/purchases" },
+  { title: "Purchase Spend", value: "₹2.04L", sub: "vs last month", change: "+6.2%", changeColor: "#6ad2a0", icon: "/dashboard/purchase.svg", w: 21.322, h: 30.893, href: "/purchases" },
   { title: "Active Customers", value: "43", sub: "This month", change: "+10%", changeColor: "#43be83", icon: "/dashboard/customers.svg", w: 21.425, h: 24.721, href: "/customers" },
   { title: "Gross Profit", value: "₹68,420", sub: "This week", change: "+12.4%", changeColor: "#43be83", icon: "/dashboard/profit.svg", w: 24, h: 24, href: "/reports" },
 ];
@@ -90,14 +90,14 @@ export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
 
 /** Daily sales for the trend chart, oldest first. "Last 7 Days" ends today. */
 export const SALES_TREND = {
-  last7: [38200, 96400, 74800, 108400, 121600, 86300, 148900],
-  prev7: [52600, 71200, 88900, 64300, 97500, 112800, 90400],
+  last7: [198400, 236500, 221800, 212400, 268900, 261650, 284650],
+  prev7: [176200, 204800, 231500, 189300, 247600, 228900, 262400],
 };
 
 export const TOP_PRODUCTS = [
-  { emoji: "🍞", name: "Milk Bread", qty: "720 pcs", change: "+18.5%" },
-  { emoji: "🥯", name: "Bun", qty: "560 pcs", change: "+12.1%" },
-  { emoji: "🍰", name: "Cake (Assorted)", qty: "340 pcs", change: "+9.3%" },
+  { emoji: "🍞", name: "Milk Bread", qty: "420 pcs", change: "+18.5%" },
+  { emoji: "🥯", name: "Bun", qty: "310 pcs", change: "+12.1%" },
+  { emoji: "🍰", name: "Cake (Assorted)", qty: "180 pcs", change: "+9.3%" },
 ];
 
 export const DUES_SUMMARY = { outstanding: 86420, overdue: 32600 };

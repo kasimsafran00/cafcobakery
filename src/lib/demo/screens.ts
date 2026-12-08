@@ -219,22 +219,22 @@ export const LEAVE_REQUESTS = [
 /* ───────── Reports ───────── */
 
 export const REPORT_TILES = [
-  { name: "Sales", value: "₹48.6L", chip: "+12%" },
-  { name: "Profit & loss", value: "₹11.7L", chip: "+9%" },
+  { name: "Sales", value: "₹4.86Cr", chip: "+12%" },
+  { name: "Profit & loss", value: "₹1.17Cr", chip: "+9%" },
   { name: "Stock movement", value: "142 items" },
-  { name: "Purchases", value: "₹12.1L", chip: "+6%" },
+  { name: "Purchases", value: "₹1.21Cr", chip: "+6%" },
   { name: "Customer dues", value: "₹86,420" },
-  { name: "GST summary", value: "₹2.4L" },
+  { name: "GST summary", value: "₹24.3L" },
 ];
 
-/** Monthly revenue, cost and profit in ₹ lakh, Jul to Dec. */
+/** Monthly revenue, cost and profit in ₹ lakh, Jun to Nov (December is still running). */
 export const REVENUE_COST = [
-  { m: "Jul", revenue: 7.1, cost: 5.6, profit: 1.5 },
-  { m: "Aug", revenue: 7.4, cost: 5.7, profit: 1.7 },
-  { m: "Sep", revenue: 7.0, cost: 5.5, profit: 1.5 },
-  { m: "Oct", revenue: 8.2, cost: 6.2, profit: 2.0 },
-  { m: "Nov", revenue: 8.6, cost: 6.5, profit: 2.1 },
-  { m: "Dec", revenue: 10.3, cost: 7.4, profit: 2.9 },
+  { m: "Jun", revenue: 71, cost: 56, profit: 15 },
+  { m: "Jul", revenue: 74, cost: 57, profit: 17 },
+  { m: "Aug", revenue: 70, cost: 55, profit: 15 },
+  { m: "Sep", revenue: 82, cost: 62, profit: 20 },
+  { m: "Oct", revenue: 86, cost: 65, profit: 21 },
+  { m: "Nov", revenue: 103, cost: 74, profit: 29 },
 ];
 
 export const SAVED_REPORTS = [

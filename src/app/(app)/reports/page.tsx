@@ -8,9 +8,9 @@ import { REPORT_TILES, REVENUE_COST, SAVED_REPORTS } from "@/lib/demo/screens";
 
 type Range = "month" | "3m" | "6m" | "year";
 const SUB: Record<Range, string> = {
-  month: "Business performance, December 2026",
-  "3m": "Business performance, Oct – Dec 2026",
-  "6m": "Business performance, Jul – Dec 2026",
+  month: "Business performance, November 2026",
+  "3m": "Business performance, Sep – Nov 2026",
+  "6m": "Business performance, Jun – Nov 2026",
   year: "Business performance, 2026",
 };
 
@@ -19,9 +19,10 @@ export default function ReportsPage() {
   const [range, setRange] = useState<Range>("6m");
   const [tile, setTile] = useState(REPORT_TILES[0].name);
   const data = range === "month" ? REVENUE_COST.slice(-1) : range === "3m" ? REVENUE_COST.slice(-3) : REVENUE_COST;
-  const max = 11;
+  const max = 110;
   const best = data.reduce((a, b) => (b.profit / b.revenue > a.profit / a.revenue ? b : a));
-  const sum = (k: "revenue" | "cost" | "profit") => data.reduce((s, d) => s + d[k], 0).toFixed(1);
+  const lakh = (v: number) => (v >= 100 ? `₹${(v / 100).toFixed(2)}Cr` : `₹${v}L`);
+  const sum = (k: "revenue" | "cost" | "profit") => lakh(data.reduce((s, d) => s + d[k], 0));
 
   return (
     <Page>
@@ -33,7 +34,7 @@ export default function ReportsPage() {
             value={range}
             onChange={setRange}
             items={[
-              { id: "month", label: "This month" },
+              { id: "month", label: "Last month" },
               { id: "3m", label: "Last 3 months" },
               { id: "6m", label: "Last 6 months" },
               { id: "year", label: "This year" },
@@ -113,9 +114,9 @@ export default function ReportsPage() {
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {[
-                ["Revenue", `₹${sum("revenue")}L`],
-                ["Cost", `₹${sum("cost")}L`],
-                ["Profit", `₹${sum("profit")}L`],
+                ["Revenue", sum("revenue")],
+                ["Cost", sum("cost")],
+                ["Profit", sum("profit")],
                 ["Best month", MONTH[best.m]],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-[10px] bg-[#f5f5f5] px-3.5 py-2.5">
@@ -136,7 +137,7 @@ export default function ReportsPage() {
               <div className="h-2 overflow-hidden rounded-full bg-[#e6efe9]">
                 <div className="fx-bar h-full rounded-full bg-[#2fb36b]" style={{ width: "29%" }} />
               </div>
-              <p className="text-[12px] font-medium text-[#6b707a]">Target 25% · best in December (26.2%)</p>
+              <p className="text-[12px] font-medium text-[#6b707a]">Target 25% · best in November (28.2%)</p>
             </Card>
             <Card className="lg:flex-1">
               <CardHeader title="Saved reports" sub="Ready to download" />
@@ -164,4 +165,4 @@ export default function ReportsPage() {
   );
 }
 
-const MONTH: Record<string, string> = { Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December" };
+const MONTH: Record<string, string> = { Jun: "June", Jul: "July", Aug: "August", Sep: "September", Oct: "October", Nov: "November", Dec: "December" };

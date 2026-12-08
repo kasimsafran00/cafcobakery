@@ -142,11 +142,11 @@ function HeroCard() {
 
 /* ───────── Sales trend ───────── */
 
-const Y_TICKS = [150000, 120000, 90000, 60000, 30000];
-const Y_LABEL = ["₹1.5L", "₹1.2L", "₹90K", "₹60K", "₹30K"];
+const Y_TICKS = [300000, 250000, 200000, 150000, 100000];
+const Y_LABEL = ["₹3L", "₹2.5L", "₹2L", "₹1.5L", "₹1L"];
 const W = 578;
 const H = 130;
-const yOf = (v: number) => 1 + ((150000 - v) / 120000) * 128;
+const yOf = (v: number) => 1 + ((300000 - v) / 200000) * 128;
 
 function smoothPath(pts: [number, number][]) {
   let d = `M${pts[0][0]} ${pts[0][1]}`;
@@ -177,7 +177,7 @@ function SalesTrend() {
       return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     });
     const xs = values.map((_, i) => 24 + (i * (W - 48)) / (values.length - 1));
-    const pts = values.map((v, i) => [xs[i], yOf(Math.max(22000, v))] as [number, number]);
+    const pts = values.map((v, i) => [xs[i], yOf(Math.max(100000, v))] as [number, number]);
     const ext: [number, number][] = [[0, pts[0][1] + 10], ...pts, [W, pts[pts.length - 1][1] - 6]];
     const line = smoothPath(ext);
     return { days, xs, line, area: `${line} L${W} ${H} L0 ${H} Z` };
@@ -195,7 +195,7 @@ function SalesTrend() {
   };
 
   const ax = (xs[active] / W) * 100;
-  const ay = yOf(Math.max(22000, values[active]));
+  const ay = yOf(Math.max(100000, values[active]));
 
   return (
     <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ffe5a5] bg-[#fffcf2] px-[23px] pt-[17px] pb-3">
