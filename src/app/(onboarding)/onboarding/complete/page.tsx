@@ -82,7 +82,7 @@ export default function CompletePage() {
       </div>
 
       <Link
-        href="/dashboard"
+        href="/launch"
         className="mt-5 flex h-14 w-full items-center justify-between rounded-full bg-espresso pr-2 pl-6 text-[15px] font-semibold text-white shadow-[0_12px_24px_rgba(46,29,19,0.25)] hover:bg-[#3b2619]"
       >
         Go to dashboard
