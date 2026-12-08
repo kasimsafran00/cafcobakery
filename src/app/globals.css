@@ -363,3 +363,41 @@ body {
 .fx-drive-off { animation: fx-drive-off 1.8s cubic-bezier(0.5, 0, 0.75, 0) 0.2s both; }
 .fx-check { animation: fx-check 0.6s ease-out 0.35s both; }
 @media (prefers-reduced-motion: reduce) { .fx-drive-off, .fx-check { animation: none; } }
+
+/* ───────── Launch screen (after onboarding, before the dashboard) ───────── */
+.ld-night { animation: ld-night 2.4s ease-in-out forwards; }
+.ld-sun { top: 62%; animation: ld-sun 3.6s cubic-bezier(.3,.7,.3,1) forwards; }
+.ld-cloud { left: -10%; animation: ld-cloud 7s linear infinite; }
+.ld-cloud-2 { animation-duration: 9s; animation-delay: -4s; }
+.ld-road { background: repeating-linear-gradient(90deg, #fff7e8 0 40px, transparent 40px 80px); animation: ld-road .6s linear infinite; }
+.ld-van { left: -180px; animation: ld-van 4.4s cubic-bezier(.45,0,.35,1) forwards; }
+.ld-bounce { animation: ld-bounce .35s ease-in-out infinite alternate; }
+.ld-wheel { animation: ld-spin .5s linear infinite; }
+.ld-puff { animation: ld-puff .7s ease-out infinite; }
+.ld-steam { stroke-dasharray: 40; animation: ld-steam 1.6s ease-in-out infinite; }
+.ld-steam-2 { animation-delay: .4s; }
+.ld-steam-3 { animation-delay: .8s; }
+.ld-fire { transform-box: fill-box; transform-origin: center; animation: ld-fire .5s ease-in-out infinite alternate; }
+.ld-fire-2 { animation-duration: .35s; }
+.ld-loaf { opacity: 0; transform: translateY(-6px) scale(.5); transform-box: fill-box; transform-origin: center bottom; animation: ld-loaf 1.1s cubic-bezier(.3,1.5,.5,1) .9s forwards; }
+.ld-sparkle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ld-sparkle 1.2s ease-out 1.6s 2; }
+.ld-msg { animation: ld-msg .45s ease-out; }
+.ld-bar { width: 0; animation: ld-bar 4.2s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes ld-night { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ld-sun { to { top: 9%; } }
+@keyframes ld-cloud { to { left: 110%; } }
+@keyframes ld-road { to { background-position: -80px 0; } }
+@keyframes ld-van { 0% { left: -180px; } 100% { left: calc(100% + 40px); } }
+@keyframes ld-bounce { to { transform: translateY(-2px); } }
+@keyframes ld-spin { to { transform: rotate(360deg); } }
+@keyframes ld-puff { from { opacity: .9; transform: translateX(0) scale(.6); } to { opacity: 0; transform: translateX(-14px) scale(1.3); } }
+@keyframes ld-steam { 0% { stroke-dashoffset: 40; opacity: 0; } 40% { opacity: .9; } 100% { stroke-dashoffset: -40; opacity: 0; transform: translateY(-10px); } }
+@keyframes ld-fire { from { transform: scale(.9, .8); opacity: .8; } to { transform: scale(1.06, 1.15); opacity: 1; } }
+@keyframes ld-loaf { 0% { opacity: 0; transform: translateY(-6px) scale(.5); } 60% { opacity: 1; transform: translateY(0) scale(1.08, .94); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes ld-sparkle { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(.6) translateY(-10px); } }
+@keyframes ld-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes ld-bar { 0% { width: 0; } 30% { width: 34%; } 60% { width: 66%; } 100% { width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .ld-root *, .ld-root { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+  .ld-van { display: none; }
+}
