@@ -174,3 +174,32 @@ select
 from public.profiles p
 left join public.businesses b on b.owner_id = p.id
 order by p.created_at desc;
+
+-- ─────────────────────────────────────────────────────────────
+-- 9. API access: let signed-in users reach these tables
+--    (newer Supabase projects no longer grant this automatically;
+--     without it the app fails with "permission denied for table profiles").
+--    Row Level Security above still limits each owner to their own rows.
+-- ─────────────────────────────────────────────────────────────
+grant usage on schema public to anon, authenticated;
+
+grant select, update                 on public.profiles     to authenticated;
+grant select, insert, update, delete on public.businesses   to authenticated;
+grant select, insert, update, delete on public.products     to authenticated;
+grant select, insert, update, delete on public.team_members to authenticated;
+grant execute on function public.owns_business(uuid) to authenticated;
+
+-- Signed-out visitors and the progress view stay off the API (view is for the SQL Editor).
+revoke all on public.profiles, public.businesses, public.products, public.team_members from anon;
+revoke all on public.onboarding_progress from anon, authenticated;
+revoke execute on function public.handle_new_user() from anon, authenticated, public;
+
+-- ─────────────────────────────────────────────────────────────
+-- 10. Backfill: give a profile to anyone who signed up before this file was run
+-- ─────────────────────────────────────────────────────────────
+insert into public.profiles (id, full_name, contact)
+select u.id,
+       coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', ''),
+       coalesce(u.email, u.phone)
+from auth.users u
+on conflict (id) do nothing;
