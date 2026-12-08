@@ -128,6 +128,9 @@ alter table public.team_members enable row level security;
 -- profiles
 drop policy if exists "Own profile: read"   on public.profiles;
 drop policy if exists "Own profile: update" on public.profiles;
+drop policy if exists "Own profile: insert" on public.profiles;
+create policy "Own profile: insert" on public.profiles for insert to authenticated
+  with check ((select auth.uid()) = id);
 create policy "Own profile: read"   on public.profiles for select to authenticated using ((select auth.uid()) = id);
 create policy "Own profile: update" on public.profiles for update to authenticated
   using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
@@ -183,7 +186,7 @@ order by p.created_at desc;
 -- ─────────────────────────────────────────────────────────────
 grant usage on schema public to anon, authenticated;
 
-grant select, update                 on public.profiles     to authenticated;
+grant select, insert, update         on public.profiles     to authenticated;
 grant select, insert, update, delete on public.businesses   to authenticated;
 grant select, insert, update, delete on public.products     to authenticated;
 grant select, insert, update, delete on public.team_members to authenticated;
