@@ -1,5 +1,9 @@
 "use client";
 
+import { slug } from "@/lib/demo/flows";
+
+import { useRouter } from "next/navigation";
+
 import { useMemo, useState } from "react";
 import {
   Avatar,
@@ -30,6 +34,7 @@ type Filter = "all" | StaffGroup;
 const DOT = { p: "bg-[#2fb36b]", a: "bg-[#e5484d]", n: "bg-[#e6e6e6]" } as const;
 
 export default function StaffPage() {
+  const router = useRouter();
   const say = useToast();
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
@@ -59,10 +64,10 @@ export default function StaffPage() {
             ]}
           />
           <Spacer />
-          <Button icon="calendar" onClick={() => say("Attendance sheet opens here")}>
+          <Button icon="calendar" href="/staff/attendance">
             Attendance
           </Button>
-          <Button icon="plus" variant="primary" onClick={() => say("Invite a staff member by SMS or email")}>
+          <Button icon="plus" variant="primary" href="/staff/new">
             Add staff
           </Button>
         </Toolbar>
@@ -82,7 +87,7 @@ export default function StaffPage() {
               head={[{ label: "Name" }, { label: "Shift" }, { label: "This week" }, { label: "Status", align: "right" }]}
             >
               {rows.map((s, i) => (
-                <Row key={s.name} last={i === rows.length - 1} className="py-[9px]">
+                <Row key={s.name} last={i === rows.length - 1} onClick={() => router.push(`/staff/${slug(s.name)}`)} className="py-[9px]">
                   <span className="flex min-w-0 items-center gap-2.5">
                     <Avatar text={initialsOf(s.name)} size={30} />
                     <span className="flex min-w-0 flex-col gap-0.5">

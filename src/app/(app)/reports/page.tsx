@@ -1,5 +1,11 @@
 "use client";
 
+import { reportSlug } from "@/lib/demo/flows";
+
+import { ExportDialog, ScheduleDialog } from "@/components/app/dialogs";
+
+import { useRouter } from "next/navigation";
+
 import { useState } from "react";
 import { Icon } from "@/components/app/icons";
 import { Body, Button, Card, CardHeader, Chip, Main, Page, PageHeader, Side, Spacer, Tabs, Toolbar, useToast } from "@/components/app/kit";
@@ -15,6 +21,9 @@ const SUB: Record<Range, string> = {
 };
 
 export default function ReportsPage() {
+  const router = useRouter();
+  const [sched, setSched] = useState(false);
+  const [exp, setExp] = useState(false);
   const say = useToast();
   const [range, setRange] = useState<Range>("6m");
   const [tile, setTile] = useState(REPORT_TILES[0].name);
@@ -26,6 +35,8 @@ export default function ReportsPage() {
 
   return (
     <Page>
+      <ScheduleDialog open={sched} onClose={() => setSched(false)} />
+      <ExportDialog open={exp} onClose={() => setExp(false)} what="this report" />
       <PageHeader title="Reports" sub={SUB[range]} search="Search reports..." />
       <Main>
         <Toolbar>
@@ -41,10 +52,10 @@ export default function ReportsPage() {
             ]}
           />
           <Spacer />
-          <Button icon="clock" onClick={() => say("A weekly summary email will go out every Monday")}>
+          <Button icon="clock" onClick={() => setSched(true)}>
             Schedule email
           </Button>
-          <Button icon="download" variant="primary" onClick={() => window.print()}>
+          <Button icon="download" variant="primary" onClick={() => setExp(true)}>
             Download PDF
           </Button>
         </Toolbar>
@@ -56,7 +67,10 @@ export default function ReportsPage() {
               <button
                 key={t.name}
                 type="button"
-                onClick={() => setTile(t.name)}
+                onClick={() => {
+                  setTile(t.name);
+                  router.push(`/reports/${reportSlug(t.name)}`);
+                }}
                 aria-pressed={on}
                 className={cn(
                   "flex flex-col items-start gap-1.5 rounded-[14px] border px-4 py-3 text-left transition",

@@ -1,5 +1,11 @@
 "use client";
 
+import Link from "next/link";
+
+import { slug } from "@/lib/demo/flows";
+
+import { useRouter } from "next/navigation";
+
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
 import {
@@ -34,11 +40,12 @@ const TONE: Record<PoStatus, Tone> = { DRAFT: "gray", SENT: "blue", ARRIVING: "b
 type Filter = "all" | PoStatus;
 
 export default function PurchasesPage() {
+  const router = useRouter();
   const say = useToast();
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
-  const [paid, setPaid] = useState<string[]>([]);
+  const [paid] = useState<string[]>([]);
 
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -75,8 +82,8 @@ export default function PurchasesPage() {
             ]}
           />
           <Spacer />
-          <Button onClick={() => say("5 suppliers · Malabar Mills, Bake Supplies Co., Kerala Sugars, Milma Dairy, PackRight")}>Suppliers</Button>
-          <Button icon="plus" variant="primary" href="/inventory">
+          <Button href="/purchases/suppliers">Suppliers</Button>
+          <Button icon="plus" variant="primary" href="/purchases/new">
             New purchase order
           </Button>
         </Toolbar>
@@ -96,7 +103,7 @@ export default function PurchasesPage() {
               head={[{ label: "PO" }, { label: "Supplier" }, { label: "Items" }, { label: "Amount", align: "right" }, { label: "Expected", align: "right" }, { label: "Status", align: "right" }]}
             >
               {shown.map((p, i) => (
-                <Row key={p.no} last={i === shown.length - 1} onClick={() => say(`${p.no} · ${p.supplier} · ${p.status.toLowerCase()}`)}>
+                <Row key={p.no} last={i === shown.length - 1} onClick={() => router.push(`/purchases/${slug(p.no)}`)}>
                   <span className="font-semibold text-[#171a1f]">{p.no}</span>
                   <span className="truncate">{p.supplier}</span>
                   <span className="truncate">{p.items}</span>
@@ -131,7 +138,7 @@ export default function PurchasesPage() {
                   <li key={d.name} className="flex items-center gap-2.5">
                     <Avatar text={initialsOf(d.name)} />
                     <span className="flex min-w-0 flex-col gap-[3px]">
-                      <span className="truncate text-[13.5px] font-semibold text-[#171a1f]">{d.name}</span>
+                      <Link href={`/purchases/suppliers/${slug(d.name)}`} className="truncate text-[13.5px] font-semibold text-[#171a1f] hover:underline">{d.name}</Link>
                       <span className="truncate text-[11.5px] font-medium text-[#6b707a]">{paid.includes(d.name) ? "Paid today" : d.note}</span>
                     </span>
                     <span className="ml-auto text-[14px] font-bold text-[#04103b]">{inr(paid.includes(d.name) ? 0 : d.amount)}</span>
@@ -156,7 +163,6 @@ export default function PurchasesPage() {
   );
 
   function pay(name: string) {
-    setPaid((p) => [...p, name]);
-    say(`Payment to ${name} recorded`);
+    router.push(`/purchases/pay?supplier=${encodeURIComponent(name)}`);
   }
 }

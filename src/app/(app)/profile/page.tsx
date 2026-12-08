@@ -130,7 +130,7 @@ export default function ProfilePage() {
           {/* Business */}
           <Card className="gap-3">
             <div id="settings-business" />
-            <CardHeader title="Business details" sub="Shown on bills and reports" action={<TextLink onClick={() => say("Business details are editable after setup")}>Edit</TextLink>} />
+            <CardHeader title="Business details" sub="Shown on bills and reports" action={<TextLink href="/profile/business">Edit</TextLink>} />
             <ul className="flex flex-col gap-3">
               <Info icon="store" title={bakery} sub="Wholesale bakery · since 2019" />
               <Info icon="doc" title={`GSTIN ${state.business?.gstin || "32ABCDE1234F1Z5"}`} sub="FSSAI 11319012000456" />
@@ -156,7 +156,7 @@ export default function ProfilePage() {
               <div id="settings-security" />
               <CardHeader title="Security" />
               <ul className="flex flex-col gap-3">
-                <SecRow icon="lock" title="Password" sub="Changed 2 months ago" action={<SmallBtn onClick={() => say("Password change link sent to your phone")}>Change</SmallBtn>} />
+                <SecRow icon="lock" title="Password" sub="Changed 2 months ago" action={<SmallBtn onClick={() => router.push("/profile/password")}>Change</SmallBtn>} />
                 <SecRow icon="shield" title="Two-step verification" sub="OTP to your phone" action={<Toggle on={twoStep} onChange={setTwoStep} label="Two-step verification" />} />
                 <SecRow icon="device" title="Signed-in devices" sub="This laptop, Pixel 8" action={<SmallBtn onClick={() => say("Signed out of other devices")}>Sign out others</SmallBtn>} />
               </ul>
