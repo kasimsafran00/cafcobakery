@@ -5,6 +5,7 @@
  * See /supabase/schema.sql.
  */
 import { supabase } from "@/lib/supabase";
+import type { User } from "@supabase/supabase-js";
 import type { Business, Employee, OnboardingState, Product, ProductsSource } from "./types";
 import { EMPTY_STATE } from "./types";
 
@@ -119,6 +120,18 @@ export async function signOut(): Promise<void> {
   await supabase().auth.signOut().catch(() => undefined);
 }
 
+/** Creates the owner's profile row if it's missing (e.g. they signed up before the database was set up). */
+async function ensureProfile(user: User): Promise<void> {
+  const meta = user.user_metadata ?? {};
+  const { error } = await supabase()
+    .from("profiles")
+    .upsert(
+      { id: user.id, full_name: meta.full_name || meta.name || "", contact: user.email ?? user.phone ?? null },
+      { onConflict: "id", ignoreDuplicates: true },
+    );
+  if (error) friendly(error, "Couldn't set up your account.");
+}
+
 /** Rebuilds the onboarding state from the database for the signed-in owner. */
 export async function loadState(): Promise<OnboardingState> {
   const sb = supabase();
@@ -128,6 +141,7 @@ export async function loadState(): Promise<OnboardingState> {
 
   const { data: profile, error: pe } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   if (pe) friendly(pe, "Couldn't load your account.");
+  if (!profile) await ensureProfile(user);
   const { data: biz, error: be } = await sb.from("businesses").select("*").eq("owner_id", user.id).maybeSingle();
   if (be) friendly(be, "Couldn't load your bakery.");
 
@@ -179,9 +193,17 @@ export async function loadState(): Promise<OnboardingState> {
 
 export async function saveBusiness(b: Business): Promise<void> {
   const uid = await userId();
-  const { error } = await supabase()
-    .from("businesses")
-    .upsert({ owner_id: uid, name: b.name, kind: b.kind, city: b.city, pin: b.pin, gstin: b.gstin || null }, { onConflict: "owner_id" });
+  const save = () =>
+    supabase()
+      .from("businesses")
+      .upsert({ owner_id: uid, name: b.name, kind: b.kind, city: b.city, pin: b.pin, gstin: b.gstin || null }, { onConflict: "owner_id" });
+  let { error } = await save();
+  if (error?.code === "23503") {
+    // No profile row yet: create it, then try once more.
+    const { data } = await supabase().auth.getSession();
+    if (data.session) await ensureProfile(data.session.user);
+    ({ error } = await save());
+  }
   if (error) friendly(error, "Couldn't save your bakery.");
 }
 
