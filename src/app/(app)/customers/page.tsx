@@ -1,5 +1,9 @@
 "use client";
 
+import { slug } from "@/lib/demo/flows";
+
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
 import {
@@ -61,10 +65,10 @@ export default function CustomersPage() {
             ]}
           />
           <Spacer />
-          <Button icon="download" onClick={() => say("Import customers from a spreadsheet: coming soon")}>
+          <Button icon="download" href="/customers/import">
             Import
           </Button>
-          <Button icon="plus" variant="primary" onClick={() => say("Add customer form opens here")}>
+          <Button icon="plus" variant="primary" href="/customers/new">
             Add customer
           </Button>
         </Toolbar>
@@ -110,7 +114,7 @@ export default function CustomersPage() {
             <div className="flex items-start gap-3">
               <Avatar text={initialsOf(c.name)} size={48} />
               <div className="min-w-0">
-                <h2 className="truncate text-[19px] font-bold text-[#171a1f]">{c.name}</h2>
+                <h2 className="truncate text-[19px] font-bold text-[#171a1f]"><Link href={`/customers/${slug(c.name)}`} className="hover:underline">{c.name}</Link></h2>
                 <p className="mt-1 truncate text-[12px] font-medium text-[#6b707a]">
                   {c.type} · {c.area}, Calicut
                 </p>
@@ -158,7 +162,7 @@ export default function CustomersPage() {
               <Button icon="phone" href={`tel:${c.phone.replace(/\s/g, "")}`}>
                 Call
               </Button>
-              <Button icon="plus" variant="primary" onClick={() => say(`New bill for ${c.name}`)}>
+              <Button icon="plus" variant="primary" href={`/sales/new?customer=${encodeURIComponent(c.name)}`}>
                 New bill
               </Button>
             </div>

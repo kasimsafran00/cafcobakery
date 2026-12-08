@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/ui/CountUp";
+import { DateRange } from "./flow";
 import { Icon, type IconName } from "./icons";
 
 /*
@@ -18,7 +20,7 @@ import { Icon, type IconName } from "./icons";
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-full w-full bg-white px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-4 lg:pl-[31px]">
+    <div className="min-h-full w-full bg-[#f4f1ea] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-4 lg:pl-[31px]">
       {children}
     </div>
   );
@@ -36,15 +38,11 @@ export function PageHeader({
   onSearch?: (q: string) => void;
 }) {
   const toast = useToastContext();
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
       <div className="lg:w-[312px] lg:shrink-0">
         <h1 className="text-[26px] leading-[19.5px] font-bold whitespace-nowrap text-[#14171c] lg:text-[30px]">{title}</h1>
-        <p className="mt-px text-[15px] leading-[39px] font-medium whitespace-nowrap text-[#595c66] lg:text-[16px]">{sub}</p>
+        <p className="mt-px text-[15px] leading-[39px] font-medium whitespace-nowrap text-[#4a4f57] lg:text-[16px]">{sub}</p>
       </div>
       <form
         role="search"
@@ -52,7 +50,7 @@ export function PageHeader({
           e.preventDefault();
           if (!onSearch) toast?.("Search is coming soon");
         }}
-        className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] px-[14px] sm:w-[400px] lg:ml-[91px] lg:shrink-0"
+        className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] bg-white/60 px-[14px] sm:w-[400px] lg:ml-[91px] lg:shrink-0"
       >
         <Image src="/dashboard/search.svg" alt="" width={18} height={18} />
         <input
@@ -62,18 +60,25 @@ export function PageHeader({
           className="w-full bg-transparent text-[13px] text-[#424242] outline-none placeholder:text-[#424242]"
         />
       </form>
-      <p className="text-[12px] leading-[16.9px] font-semibold whitespace-pre text-[#1a1c21] lg:ml-auto">
-        {`▣  ${fmt(monthStart)} – ${fmt(monthEnd)}`}
-      </p>
-      <button
-        type="button"
-        aria-label="Notifications"
-        onClick={() => toast?.("No new notifications")}
-        className="grid size-9 place-items-center rounded-[12px] bg-white hover:bg-[#f7f7fa] lg:ml-4"
-      >
-        <Image src="/dashboard/bell.svg" alt="" width={20.091} height={24.486} />
-      </button>
+      <DateRange className="lg:ml-auto" />
+      <Bell className="lg:ml-4" />
     </header>
+  );
+}
+
+/** Bell button: opens Notifications, shows the unread dot while there are unread ones. */
+export function Bell({ className }: { className?: string }) {
+  const pathname = usePathname();
+  const on = pathname === "/notifications";
+  return (
+    <Link
+      href="/notifications"
+      aria-label="Notifications"
+      aria-current={on ? "page" : undefined}
+      className={cn("relative grid size-9 shrink-0 place-items-center rounded-[12px]", on ? "bg-[#fac02e]" : "bg-white hover:bg-[#f7f7fa]", className)}
+    >
+      <Image src="/dashboard/bell.svg" alt="" width={20.091} height={24.486} />
+    </Link>
   );
 }
 

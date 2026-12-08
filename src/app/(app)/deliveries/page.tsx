@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
 import {
@@ -74,10 +76,10 @@ export default function DeliveriesPage() {
             ]}
           />
           <Spacer />
-          <Button icon="pin" onClick={() => say("Route planner opens here")}>
+          <Button icon="pin" href="/deliveries/plan">
             Plan routes
           </Button>
-          <Button icon="plus" variant="primary" onClick={() => say("New delivery form opens here")}>
+          <Button icon="plus" variant="primary" href="/deliveries/new">
             New delivery
           </Button>
         </Toolbar>
@@ -120,7 +122,7 @@ export default function DeliveriesPage() {
                   <Row key={d.stop} highlight={status === "ON ROUTE"} last={i === shown.length - 1} className="py-[9px]">
                     <span className="font-semibold text-[#171a1f]">{d.stop}</span>
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate text-[#171a1f]">{d.customer}</span>
+                      <Link href={`/deliveries/${d.stop}`} className="truncate text-[#171a1f] hover:underline">{d.customer}</Link>
                       <span className="text-[11.5px] text-[#6b707a]">{d.area}</span>
                     </span>
                     <span>{d.driver}</span>

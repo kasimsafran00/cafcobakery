@@ -1,5 +1,11 @@
 "use client";
 
+import { slug } from "@/lib/demo/flows";
+
+import { ExportDialog } from "@/components/app/dialogs";
+
+import { useRouter } from "next/navigation";
+
 import { useMemo, useState } from "react";
 import {
   Avatar,
@@ -35,6 +41,8 @@ type Range = "today" | "week" | "month" | "custom";
 type Filter = "all" | BillStatus;
 
 export default function SalesPage() {
+  const router = useRouter();
+  const [exp, setExp] = useState(false);
   const say = useToast();
   const [range, setRange] = useState<Range>("week");
   const [filter, setFilter] = useState<Filter>("all");
@@ -54,6 +62,7 @@ export default function SalesPage() {
 
   return (
     <Page>
+      <ExportDialog open={exp} onClose={() => setExp(false)} what="this week's bills" format="CSV" onCsv={() => exportCsv(rows)} />
       <PageHeader title="Sales & bills" sub={`${BILLS_WEEK.length} bills this week  ·  ₹16,84,300 billed`} search="Search bill no, customer, product..." onSearch={(v) => { setQ(v); setPage(1); }} />
       <Main>
         <Toolbar>
@@ -72,10 +81,10 @@ export default function SalesPage() {
             ]}
           />
           <Spacer />
-          <Button icon="download" onClick={() => exportCsv(rows)}>
+          <Button icon="download" onClick={() => setExp(true)}>
             Export
           </Button>
-          <Button icon="plus" variant="primary" onClick={() => say("New bill opens here once billing is connected")}>
+          <Button icon="plus" variant="primary" href="/sales/new">
             New bill
           </Button>
         </Toolbar>
@@ -114,7 +123,7 @@ export default function SalesPage() {
               head={[{ label: "Bill" }, { label: "Customer" }, { label: "Date" }, { label: "Items" }, { label: "Amount", align: "right" }, { label: "Status", align: "right" }]}
             >
               {shown.map((b, i) => (
-                <Row key={b.no} highlight={b.status === "DUE" && i === 1} last={i === shown.length - 1} onClick={() => say(`${b.no} · ${b.customer} · ${inr(b.amount)}`)}>
+                <Row key={b.no} highlight={b.status === "DUE" && i === 1} last={i === shown.length - 1} onClick={() => router.push(`/sales/${slug(b.no)}`)}>
                   <span className="font-semibold text-[#171a1f]">{b.no}</span>
                   <span className="truncate">{b.customer}</span>
                   <span className="whitespace-nowrap">{b.date}</span>

@@ -1,5 +1,9 @@
 "use client";
 
+import { ReminderDialog } from "@/components/app/dialogs";
+
+import { useRouter } from "next/navigation";
+
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
 import {
@@ -30,10 +34,12 @@ import { OWING, PROMISED_TODAY, RECENT_PAYMENTS } from "@/lib/demo/screens";
 type Filter = "all" | "overdue" | "week" | "paid";
 
 export default function CollectionsPage() {
+  const router = useRouter();
+  const [remind, setRemind] = useState<{ to: string; amount: string; names: string[] } | null>(null);
   const say = useToast();
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
-  const [paid, setPaid] = useState<string[]>([]);
+  const [paid] = useState<string[]>([]);
   const [reminded, setReminded] = useState<string[]>([]);
 
   const rows = useMemo(() => {
@@ -52,6 +58,7 @@ export default function CollectionsPage() {
 
   return (
     <Page>
+      <ReminderDialog open={!!remind} onClose={() => setRemind(null)} to={remind?.to ?? ""} amount={remind?.amount ?? ""} onSent={() => remind && setReminded((r) => [...r, ...remind.names])} />
       <PageHeader title="Collections" sub="₹86,420 to collect from 18 customers" search="Search customer or bill no..." onSearch={setQ} />
       <Main>
         <Toolbar>
@@ -67,16 +74,10 @@ export default function CollectionsPage() {
             ]}
           />
           <Spacer />
-          <Button
-            icon="chat"
-            onClick={() => {
-              setReminded(OWING.filter((o) => o.overdue).map((o) => o.name));
-              say("WhatsApp reminders sent to customers with overdue bills");
-            }}
-          >
+          <Button icon="chat" onClick={() => setRemind({ to: "overdue customers", amount: "₹32,600", names: OWING.filter((o) => o.overdue).map((o) => o.name) })}>
             Remind all overdue
           </Button>
-          <Button icon="check" variant="primary" onClick={() => say("Pick a customer below and tap Got paid")}>
+          <Button icon="check" variant="primary" href="/collections/record">
             Record payment
           </Button>
         </Toolbar>
@@ -137,20 +138,14 @@ export default function CollectionsPage() {
                       <span className="flex justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => {
-                            setReminded((r) => [...r, o.name]);
-                            say(`Reminder sent to ${o.name}`);
-                          }}
+                          onClick={() => setRemind({ to: o.name, amount: inr(o.amount), names: [o.name] })}
                           className="rounded-[8px] border border-[#cfcfcf] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#171a1f] hover:bg-[#f7f7fa]"
                         >
                           {reminded.includes(o.name) ? "Sent" : "Remind"}
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            setPaid((p) => [...p, o.name]);
-                            say(`${inr(o.amount)} from ${o.name} recorded`);
-                          }}
+                          onClick={() => router.push(`/collections/record?customer=${encodeURIComponent(o.name)}`)}
                           className="rounded-[8px] bg-[#fac02e] px-2.5 py-1.5 text-[12px] font-semibold text-[#171a1f] hover:brightness-[1.03]"
                         >
                           Got paid
@@ -180,7 +175,7 @@ export default function CollectionsPage() {
               </ul>
             </Card>
             <Card className="lg:flex-1">
-              <CardHeader title="Recent payments" sub="Last 3 days" action={<TextLink onClick={() => setFilter("paid")}>See all</TextLink>} />
+              <CardHeader title="Recent payments" sub="Last 3 days" action={<TextLink href="/collections/history">See all</TextLink>} />
               <ul className="flex flex-col gap-3">
                 {payments.map((p, i) => (
                   <li key={p.name + i} className="flex items-center gap-2.5">

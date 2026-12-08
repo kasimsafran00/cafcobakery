@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <span className="absolute top-[30px] bottom-[18px] left-[41px] w-px rounded-[1px] bg-[#35383b]" aria-hidden />
         <ul className="relative flex flex-col gap-10">
           {NAV.map((n) => {
-            const active = pathname === n.href;
+            const active = pathname === n.href || pathname.startsWith(n.href + "/");
             return (
               <li key={n.href}>
                 {active ? (
@@ -76,10 +76,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div
           className={cn(
             "-mt-[3px] h-[116px] rounded-[18px] border bg-white pt-6 pr-3 pb-[22px] pl-[14px]",
-            pathname === "/profile" ? "border-2 border-[#fac02e]" : "border-[#e8ebed]",
+            pathname.startsWith("/profile") ? "border-2 border-[#fac02e]" : "border-[#e8ebed]",
           )}
         >
-          <Link href="/profile" className="group flex items-start gap-2.5" aria-current={pathname === "/profile" ? "page" : undefined}>
+          <Link href="/profile" className="group flex items-start gap-2.5" aria-current={pathname.startsWith("/profile") ? "page" : undefined}>
             <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110">
               {initials(name)}
             </span>

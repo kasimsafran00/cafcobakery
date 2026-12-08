@@ -5,6 +5,8 @@ import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
+import { DateRange } from "@/components/app/flow";
+import { Bell } from "@/components/app/kit";
 import {
   DUES,
   DUES_SUMMARY,
@@ -27,10 +29,6 @@ export default function DashboardPage() {
     setToast(t);
     setTimeout(() => setToast(null), 2600);
   };
-  const now = new Date();
-  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   return (
     <div className="fx-stagger min-h-full w-full bg-[#f4f1ea] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
@@ -57,17 +55,8 @@ export default function DashboardPage() {
             className="w-full bg-transparent text-[14px] font-normal text-[#424242] outline-none placeholder:text-[#424242]"
           />
         </form>
-        <p className="text-[14px] leading-[16.9px] font-medium whitespace-pre text-[#1a1c21] lg:ml-auto">
-          {`▣  ${fmt(monthStart)} – ${fmt(monthEnd)}`}
-        </p>
-        <button
-          type="button"
-          aria-label="Notifications"
-          onClick={() => say("No new notifications")}
-          className="grid size-9 place-items-center rounded-[12px] bg-white hover:bg-[#f7f7fa] lg:ml-4"
-        >
-          <Image src="/dashboard/bell.svg" alt="" width={20.091} height={24.486} />
-        </button>
+        <DateRange className="text-[14px] font-medium lg:ml-auto" />
+        <Bell className="lg:ml-4" />
       </header>
 
       <HeroCard />
