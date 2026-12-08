@@ -54,7 +54,7 @@ export default function SalesPage() {
 
   return (
     <Page>
-      <PageHeader title="Sales & bills" sub={`${BILLS_WEEK.length} bills this week  ·  ₹8,42,300 billed`} search="Search bill no, customer, product..." onSearch={(v) => { setQ(v); setPage(1); }} />
+      <PageHeader title="Sales & bills" sub={`${BILLS_WEEK.length} bills this week  ·  ₹16,84,300 billed`} search="Search bill no, customer, product..." onSearch={(v) => { setQ(v); setPage(1); }} />
       <Main>
         <Toolbar>
           <Tabs
@@ -81,9 +81,9 @@ export default function SalesPage() {
         </Toolbar>
 
         <Kpis>
-          <Kpi label="Sales this week" value="₹8,42,300" chip="+11.2%" sub="vs last week" />
+          <Kpi label="Sales this week" value="₹16,84,300" chip="+11.2%" sub="vs last week" />
           <Kpi label="Bills raised" value="214" chip="+6.0%" sub="46 today" />
-          <Kpi label="Average bill" value="₹3,935" chip="+4.8%" sub="per bill" />
+          <Kpi label="Average bill" value="₹7,870" chip="+4.8%" sub="per bill" />
           <Kpi label="Unpaid bills" value="₹86,420" chip="12 overdue" chipTone="red" sub="26 bills due" />
         </Kpis>
 
