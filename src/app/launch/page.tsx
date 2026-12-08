@@ -5,156 +5,152 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/onboarding/Logo";
 import { useOnboarding } from "@/lib/onboarding/store";
 
-const STEPS = ["Firing up the ovens", "Stocking your shelves", "Loading the delivery van", "Opening your dashboard"];
-const DURATION = 4400;
+const STEPS = ["Kneading your bakery data", "Letting your stock rise", "Baking your reports", "Slicing it into your dashboard"];
+const DURATION = 5600;
+
+/** The four slices of the loaf, each becomes one dashboard tile. */
+const TILES = [
+  { label: "Sales", color: "#F7BE2F", icon: "M4 17l5-5 4 3 7-8M14 7h6v6", bars: [40, 65, 50, 85] },
+  { label: "Stock", color: "#ffd98a", icon: "M4 8l8-4 8 4-8 4-8-4zM4 8v8l8 4 8-4V8M12 12v8", bars: [80, 60, 70, 45] },
+  { label: "Orders", color: "#f3a65a", icon: "M6 4h12v16l-3-2-3 2-3-2-3 2zM9 9h6M9 13h6", bars: [30, 55, 75, 60] },
+  { label: "Deliveries", color: "#e88a4a", icon: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z", bars: [50, 70, 40, 90] },
+];
 
 /**
- * Animated hand-off between finishing onboarding and the dashboard:
- * night turns to morning, the oven bakes a loaf, the van drives off,
- * then we go to the dashboard.
+ * Hand-off from onboarding to the dashboard: a ball of dough drops in and
+ * rises, bakes into a golden loaf, the loaf is sliced and every slice flies
+ * into place as a tile of a mini dashboard, which then zooms open.
  */
 export default function LaunchPage() {
   const router = useRouter();
   const { state, hydrated } = useOnboarding();
   const [step, setStep] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  const name = state.business?.name;
+  const name = hydrated ? state.business?.name : undefined;
 
   useEffect(() => {
     router.prefetch("/dashboard");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = reduced ? 1200 : DURATION;
-    const timers = STEPS.slice(1).map((_, i) => setTimeout(() => setStep(i + 1), ((i + 1) * total) / STEPS.length));
-    timers.push(setTimeout(() => setLeaving(true), total - 350));
+    const total = reduced ? 1400 : DURATION;
+    const marks = [0.22, 0.42, 0.62].map((f) => f * total);
+    const timers = marks.map((t, i) => setTimeout(() => setStep(i + 1), t));
     timers.push(setTimeout(() => router.replace("/dashboard"), total));
     return () => timers.forEach(clearTimeout);
   }, [router]);
 
   return (
-    <main
-      className={`ld-root relative flex h-dvh flex-col items-center justify-center overflow-hidden transition-opacity duration-300 ${leaving ? "opacity-0" : "opacity-100"}`}
-      aria-busy="true"
-      aria-live="polite"
-    >
-      {/* Sky: evening fades to morning while we load */}
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#fdf3e1] to-[#f8e4c0]" />
-      <div aria-hidden className="ld-night absolute inset-0 bg-gradient-to-b from-[#3d2d4a] via-[#6e4a55] to-[#a9725e]" />
-      <div aria-hidden className="ld-sun absolute left-1/2 size-[110px] -translate-x-1/2 rounded-full bg-[#fde3a0] shadow-[0_0_90px_30px_rgba(253,227,160,0.55)]" />
-      <div aria-hidden className="ld-cloud absolute top-[16%] h-8 w-36 rounded-full bg-white/70" />
-      <div aria-hidden className="ld-cloud ld-cloud-2 absolute top-[26%] h-6 w-24 rounded-full bg-white/60" />
-
-      {/* Ground and road */}
-      <svg aria-hidden className="absolute inset-x-0 bottom-[22%] h-[20%] w-full" viewBox="0 0 1440 200" preserveAspectRatio="none">
-        <path d="M0 120 C 240 40, 420 40, 640 100 S 1100 20, 1440 70 L1440 200 L0 200 Z" fill="#f4d9a6" />
-      </svg>
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[23%] bg-[#e3c695]">
-        <div className="h-3 bg-[#d4b380]" />
-        <div className="ld-road mt-[4%] h-1.5 w-full opacity-60" />
+    <main className="lx-root relative flex h-dvh flex-col items-center justify-center overflow-hidden bg-[#1f140d]" aria-busy="true">
+      {/* warm oven glow and drifting flour */}
+      <div aria-hidden className="lx-glow absolute top-[calc(50%-450px)] left-[calc(50%-450px)] size-[900px] rounded-full bg-[radial-gradient(circle,rgba(247,190,47,0.28)_0%,rgba(217,138,31,0.12)_35%,transparent_65%)]" />
+      <div aria-hidden className="absolute inset-0">
+        {Array.from({ length: 22 }, (_, i) => (
+          <span
+            key={i}
+            className="lx-flour absolute bottom-[-10px] rounded-full bg-[#fff2d6]"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              width: 3 + (i % 3) * 2,
+              height: 3 + (i % 3) * 2,
+              animationDelay: `${(i * 0.31) % 3}s`,
+              animationDuration: `${4 + (i % 4)}s`,
+            }}
+          />
+        ))}
       </div>
 
-      {/* The van drives across the road */}
-      <div aria-hidden className="ld-van absolute bottom-[calc(23%-118px)] z-20 w-[190px] drop-shadow-[0_10px_14px_rgba(46,29,19,0.35)] sm:w-[240px] lg:bottom-[calc(23%-140px)] lg:w-[260px]">
-        <Van label={name ?? "CAFCO"} />
-      </div>
+      <div className="lx-zoom relative z-10 flex flex-col items-center">
+        <div className="lx-logo mb-6">
+          <Logo tone="light" size="sm" />
+        </div>
 
-      {/* Oven bakes a loaf */}
-      <div aria-hidden className="relative z-10 mb-6 w-[min(220px,50vw)]">
-        <Oven />
-      </div>
+        {/* Stage */}
+        <div aria-hidden className="relative h-[300px] w-[min(520px,88vw)]">
+          {/* mini dashboard frame that the slices land in */}
+          <div className="lx-frame absolute inset-0 overflow-hidden rounded-[22px] border border-[#f7be2f]/30 bg-[#2b1c12]/80 shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
+            <div className="absolute inset-y-0 left-0 flex w-[18%] flex-col gap-2 bg-[#20150e] p-3">
+              <span className="mb-2 h-3 w-10 rounded-full bg-[#f7be2f]" />
+              {[0, 1, 2, 3, 4].map((i) => (
+                <span key={i} className="lx-nav h-2.5 rounded-full bg-[#fff2d6]/15" style={{ animationDelay: `${2.6 + i * 0.07}s` }} />
+              ))}
+            </div>
+            <div className="absolute top-3 right-4 left-[calc(18%+16px)] flex items-center justify-between">
+              <span className="truncate text-[13px] font-semibold text-[#fff2d6]">{name ?? "Your bakery"}</span>
+              <span className="size-6 rounded-full bg-[#f7be2f]/80" />
+            </div>
+            {/* trend line along the bottom */}
+            <svg className="absolute right-4 bottom-4 left-[calc(18%+16px)] h-[70px]" viewBox="0 0 300 70" preserveAspectRatio="none">
+              <path className="lx-area" d="M0 60 C 40 55, 60 30, 100 38 S 170 50, 200 26 S 260 12, 300 8 L300 70 L0 70 Z" fill="rgba(247,190,47,0.14)" />
+              <path className="lx-line" pathLength={1} d="M0 60 C 40 55, 60 30, 100 38 S 170 50, 200 26 S 260 12, 300 8" fill="none" stroke="#F7BE2F" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          </div>
 
-      <div className="relative z-10 mx-6 flex flex-col items-center rounded-[28px] bg-card/90 px-10 py-7 text-center shadow-[0_20px_50px_rgba(46,29,19,0.18)] backdrop-blur-sm">
-        <Logo />
-        <h1 className="h-display mt-5 text-[clamp(28px,3vw,42px)] leading-tight text-espresso">
-          {hydrated && name ? (
-            <>
-              Opening <span className="text-honey">{name}</span>
-            </>
-          ) : (
-            <>
-              Opening your <span className="text-honey">bakery</span>
-            </>
-          )}
+          {/* dough → loaf */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+            <span className="lx-puff absolute top-1/2 left-1/2 -mt-[90px] -ml-[90px] size-[180px] rounded-full border-[6px] border-[#fff2d6]/60" />
+            <div className="lx-dough size-[140px] rounded-[50%_50%_46%_46%] bg-[radial-gradient(circle_at_35%_30%,#fffaf0,#f1dfbd_60%,#dcc39a)] shadow-[inset_-8px_-10px_20px_rgba(160,120,70,0.35)]" />
+            <svg className="lx-loaf absolute top-[calc(50%-66px)] left-[calc(50%-120px)] w-[240px] overflow-visible" viewBox="0 0 220 120">
+              <defs>
+                <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#f2b35a" />
+                  <stop offset="1" stopColor="#b8621f" />
+                </linearGradient>
+              </defs>
+              <path d="M14 96 C 6 40, 70 12, 110 12 S 214 40, 206 96 C 200 110, 20 110, 14 96 Z" fill="url(#crust)" />
+              {[60, 98, 136].map((x, i) => (
+                <path key={x} className="lx-score" style={{ animationDelay: `${1.75 + i * 0.12}s` }} pathLength={1} d={`M${x} 64 q 14 -22 30 -28`} stroke="#ffe4b0" strokeWidth="6" strokeLinecap="round" fill="none" />
+              ))}
+              <g className="lx-steam" fill="none" stroke="#fff2d6" strokeWidth="4" strokeLinecap="round" opacity="0.8">
+                <path d="M80 4 c-8 -10 8 -14 0 -26" />
+                <path d="M110 0 c-8 -10 8 -14 0 -26" style={{ animationDelay: ".3s" }} />
+                <path d="M140 4 c-8 -10 8 -14 0 -26" style={{ animationDelay: ".6s" }} />
+              </g>
+            </svg>
+          </div>
+
+          {/* slices fly out and become tiles */}
+          <div className="absolute top-[44px] right-4 left-[calc(18%+16px)] grid grid-cols-4 gap-2.5">
+            {TILES.map((t, i) => (
+              <div
+                key={t.label}
+                className="lx-tile rounded-xl bg-[#fff7e8] p-2.5"
+                style={{ "--d": `${2.75 + i * 0.12}s`, "--fx": `${(1.5 - i) * 95}px`, "--r": `${(i - 1.5) * 18}deg` } as React.CSSProperties}
+              >
+                <span className="grid size-6 place-items-center rounded-lg" style={{ background: t.color }}>
+                  <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="#2E1D13" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={t.icon} />
+                  </svg>
+                </span>
+                <p className="mt-1.5 truncate text-[10px] font-semibold text-[#2E1D13]">{t.label}</p>
+                <div className="mt-1.5 flex h-7 items-end gap-[3px]">
+                  {t.bars.map((h, j) => (
+                    <span key={j} className="lx-bar w-full rounded-sm" style={{ height: `${h}%`, background: t.color, animationDelay: `${3.2 + i * 0.12 + j * 0.06}s` }} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* words + bun progress */}
+        <h1 className="h-display mt-9 px-6 text-center text-[clamp(26px,3vw,40px)] leading-tight text-[#fff6e6]">
+          Baking {name ? <span className="text-brand">{name}</span> : "your bakery"}
         </h1>
-        <p key={step} className="ld-msg mt-2 h-6 text-sm font-medium text-cocoa">
+        <p key={step} className="lx-msg mt-2 h-6 text-sm font-medium text-[#e9d4b8]" aria-live="polite">
           {STEPS[step]}…
         </p>
-        <div className="mt-5 h-2 w-[min(320px,70vw)] overflow-hidden rounded-full bg-[#ecdcbf]">
-          <div className="ld-bar h-full rounded-full bg-gradient-to-r from-brand to-honey" />
+        <div aria-hidden className="mt-5 flex gap-3">
+          {STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={`h-3.5 w-6 rounded-[50%_50%_40%_40%] transition-all duration-500 ${
+                i <= step ? "scale-110 bg-gradient-to-b from-[#f7c56a] to-[#c46f25] shadow-[0_0_14px_rgba(247,190,47,0.6)]" : "bg-[#fff2d6]/15"
+              }`}
+            />
+          ))}
         </div>
       </div>
+
+      {/* wash to the dashboard's light canvas */}
+      <div aria-hidden className="lx-wash pointer-events-none absolute inset-0 z-20 bg-canvas" />
     </main>
-  );
-}
-
-function Oven() {
-  return (
-    <svg viewBox="0 0 220 200" className="w-full overflow-visible">
-      {/* chimney with steam */}
-      <rect x="140" y="22" width="24" height="60" rx="3" fill="#8A4A28" />
-      <rect x="136" y="16" width="32" height="10" rx="3" fill="#5A3524" />
-      <g fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.9">
-        <path className="ld-steam" d="M146 12 c-10 -12 10 -18 0 -32" />
-        <path className="ld-steam ld-steam-2" d="M158 10 c-10 -12 10 -18 0 -32" />
-      </g>
-      {/* dome */}
-      <path d="M18 168 C 18 30, 202 30, 202 168 Z" fill="#c8693c" stroke="#8A4A28" strokeWidth="6" strokeLinejoin="round" />
-      <g stroke="#a9542d" strokeWidth="4" strokeLinecap="round" opacity="0.75">
-        <path d="M52 92 h24 M96 72 h30 M146 90 h22 M40 126 h22 M162 124 h22 M80 104 h18" />
-      </g>
-      {/* mouth with fire glow */}
-      <path d="M62 168 C 62 108, 158 108, 158 168 Z" fill="#2E1D13" />
-      <ellipse className="ld-fire" cx="110" cy="162" rx="36" ry="12" fill="#F7BE2F" />
-      <ellipse className="ld-fire ld-fire-2" cx="110" cy="162" rx="20" ry="8" fill="#ffe7a3" />
-      {/* base */}
-      <rect x="6" y="166" width="208" height="20" rx="6" fill="#5A3524" />
-      {/* loaf comes out onto the ledge */}
-      <g className="ld-loaf">
-        <path d="M78 168 C 78 140, 142 140, 142 168 Z" fill="#e3a052" stroke="#b9702c" strokeWidth="3" />
-        <path d="M94 152 l8 -7 M108 149 l8 -7 M122 152 l8 -7" stroke="#fff4dd" strokeWidth="3.5" strokeLinecap="round" />
-      </g>
-      <g className="ld-sparkle" fill="#F7BE2F">
-        <circle cx="70" cy="140" r="3" />
-        <circle cx="152" cy="136" r="3.5" />
-        <circle cx="160" cy="154" r="2.5" />
-      </g>
-    </svg>
-  );
-}
-
-function Van({ label }: { label: string }) {
-  const text = label.length > 14 ? label.slice(0, 13).trim() + "…" : label;
-  return (
-    <svg viewBox="0 0 150 78" className="w-full overflow-visible">
-      {/* shadow on the road */}
-      <ellipse cx="74" cy="70" rx="70" ry="5" fill="#2E1D13" opacity="0.25" />
-      <g className="ld-bounce">
-        {/* cargo box in brand yellow */}
-        <rect x="2" y="4" width="98" height="50" rx="8" fill="#F7BE2F" stroke="#2E1D13" strokeWidth="3.5" />
-        <rect x="10" y="12" width="82" height="22" rx="5" fill="#FFF7E8" />
-        <text x="51" y="27.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2E1D13" fontFamily="var(--font-inter)">
-          {text}
-        </text>
-        <path d="M14 42 c6 -6 14 -6 20 0 M24 42 v-6" stroke="#2E1D13" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-        {/* cab */}
-        <path d="M100 18 h24 l22 20 v16 h-46 z" fill="#2E1D13" stroke="#2E1D13" strokeWidth="3.5" strokeLinejoin="round" />
-        <path d="M106 23 h16 l15 14 h-31 z" fill="#bfe3f5" />
-        <rect x="140" y="44" width="7" height="5" rx="1.5" fill="#ffe7a3" className="ld-light" />
-        <rect x="104" y="42" width="8" height="2.5" rx="1" fill="#F7BE2F" />
-      </g>
-      <g className="ld-wheel" style={{ transformOrigin: "32px 58px" }}>
-        <circle cx="32" cy="58" r="12" fill="#2E1D13" />
-        <circle cx="32" cy="58" r="5" fill="#FFF7E8" />
-        <path d="M32 48 v20 M22 58 h20" stroke="#F7BE2F" strokeWidth="2.5" />
-      </g>
-      <g className="ld-wheel" style={{ transformOrigin: "120px 58px" }}>
-        <circle cx="120" cy="58" r="12" fill="#2E1D13" />
-        <circle cx="120" cy="58" r="5" fill="#FFF7E8" />
-        <path d="M120 48 v20 M110 58 h20" stroke="#F7BE2F" strokeWidth="2.5" />
-      </g>
-      <g className="ld-puff" fill="#fff">
-        <circle cx="-6" cy="50" r="6" />
-        <circle cx="-18" cy="45" r="4.5" />
-      </g>
-    </svg>
   );
 }
