@@ -198,7 +198,7 @@ function SalesTrend() {
   const ay = yOf(Math.max(22000, values[active]));
 
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#cfe5d5] bg-[#ecf5ee] px-[23px] pt-[17px] pb-3">
+    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ffe5a5] bg-[#fffcf2] px-[23px] pt-[17px] pb-3">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-[22px] font-bold text-[#171a1f]">Sales Trend</h2>
@@ -254,7 +254,7 @@ function SalesTrend() {
             </svg>
             {/* Active point */}
             <span
-              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#b9cfc0]"
+              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#d8d8d8]"
               style={{ left: `${ax}%` }}
             />
             <span
@@ -296,7 +296,7 @@ function SalesTrend() {
 
 function TopSelling() {
   return (
-    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#f2d98c] bg-[#fff1c9] px-[26px] py-5">
+    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#fff3cf] bg-white px-[26px] py-5">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-bold text-[#171a1f]">Top Selling Products</h2>
@@ -312,11 +312,11 @@ function TopSelling() {
             key={p.name}
             className={cn(
               "flex items-center justify-between gap-3",
-              i < TOP_PRODUCTS.length - 1 && "border-b border-[#ebd38a] pb-1.5",
+              i < TOP_PRODUCTS.length - 1 && "border-b border-[#d7d7d7] pb-1.5",
             )}
           >
             <span className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#fffaf0] text-[20px]" aria-hidden>
+              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#faf7f0] text-[20px]" aria-hidden>
                 {p.emoji}
               </span>
               <span className="truncate text-[14px] font-bold text-[#171a1f]">{p.name}</span>
@@ -336,7 +336,7 @@ function TopSelling() {
 
 function CustomerDues() {
   return (
-    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#e4ded1] bg-white px-[18px] py-[10px] pt-3">
+    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#fff9ed] bg-white px-[18px] py-[10px] pt-3">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-bold text-[#1a1c21]">Customer Dues</h2>
@@ -380,7 +380,7 @@ function CustomerDues() {
 
 function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
   return (
-    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#e4ded1] bg-white py-6 pr-6 pl-7">
+    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#ffd966]/90 bg-[#fffcf2] py-6 pr-6 pl-7">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4 px-3">
           <div>
