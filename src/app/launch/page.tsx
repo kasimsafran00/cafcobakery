@@ -53,7 +53,7 @@ export default function LaunchPage() {
       </div>
 
       {/* The van drives across the road */}
-      <div aria-hidden className="ld-van absolute bottom-[calc(23%-62px)] w-[150px]">
+      <div aria-hidden className="ld-van absolute bottom-[calc(23%-118px)] z-20 w-[190px] drop-shadow-[0_10px_14px_rgba(46,29,19,0.35)] sm:w-[240px] lg:bottom-[calc(23%-140px)] lg:w-[260px]">
         <Van label={name ?? "CAFCO"} />
       </div>
 
@@ -122,28 +122,38 @@ function Oven() {
 }
 
 function Van({ label }: { label: string }) {
+  const text = label.length > 14 ? label.slice(0, 13).trim() + "…" : label;
   return (
-    <svg viewBox="0 0 150 70" className="w-full overflow-visible">
+    <svg viewBox="0 0 150 78" className="w-full overflow-visible">
+      {/* shadow on the road */}
+      <ellipse cx="74" cy="70" rx="70" ry="5" fill="#2E1D13" opacity="0.25" />
       <g className="ld-bounce">
-        <rect x="2" y="6" width="98" height="46" rx="8" fill="#FFF7E8" stroke="#2E1D13" strokeWidth="3" />
-        <path d="M100 20 h24 l20 18 v14 h-44 z" fill="#FFF7E8" stroke="#2E1D13" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M106 25 h16 l13 12 h-29 z" fill="#9cc8e0" />
-        <rect x="2" y="38" width="142" height="6" fill="#F7BE2F" />
-        <text x="51" y="30" textAnchor="middle" fontSize="11" fontWeight="800" fill="#2E1D13" fontFamily="var(--font-inter)">
-          {label.length > 12 ? label.slice(0, 11).trim() + "…" : label}
+        {/* cargo box in brand yellow */}
+        <rect x="2" y="4" width="98" height="50" rx="8" fill="#F7BE2F" stroke="#2E1D13" strokeWidth="3.5" />
+        <rect x="10" y="12" width="82" height="22" rx="5" fill="#FFF7E8" />
+        <text x="51" y="27.5" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#2E1D13" fontFamily="var(--font-inter)">
+          {text}
         </text>
+        <path d="M14 42 c6 -6 14 -6 20 0 M24 42 v-6" stroke="#2E1D13" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        {/* cab */}
+        <path d="M100 18 h24 l22 20 v16 h-46 z" fill="#2E1D13" stroke="#2E1D13" strokeWidth="3.5" strokeLinejoin="round" />
+        <path d="M106 23 h16 l15 14 h-31 z" fill="#bfe3f5" />
+        <rect x="140" y="44" width="7" height="5" rx="1.5" fill="#ffe7a3" className="ld-light" />
+        <rect x="104" y="42" width="8" height="2.5" rx="1" fill="#F7BE2F" />
       </g>
-      <g className="ld-wheel" style={{ transformOrigin: "32px 56px" }}>
-        <circle cx="32" cy="56" r="11" fill="#2E1D13" />
-        <path d="M32 47 v18 M23 56 h18" stroke="#F7BE2F" strokeWidth="3" />
+      <g className="ld-wheel" style={{ transformOrigin: "32px 58px" }}>
+        <circle cx="32" cy="58" r="12" fill="#2E1D13" />
+        <circle cx="32" cy="58" r="5" fill="#FFF7E8" />
+        <path d="M32 48 v20 M22 58 h20" stroke="#F7BE2F" strokeWidth="2.5" />
       </g>
-      <g className="ld-wheel" style={{ transformOrigin: "118px 56px" }}>
-        <circle cx="118" cy="56" r="11" fill="#2E1D13" />
-        <path d="M118 47 v18 M109 56 h18" stroke="#F7BE2F" strokeWidth="3" />
+      <g className="ld-wheel" style={{ transformOrigin: "120px 58px" }}>
+        <circle cx="120" cy="58" r="12" fill="#2E1D13" />
+        <circle cx="120" cy="58" r="5" fill="#FFF7E8" />
+        <path d="M120 48 v20 M110 58 h20" stroke="#F7BE2F" strokeWidth="2.5" />
       </g>
       <g className="ld-puff" fill="#fff">
-        <circle cx="-6" cy="48" r="5" />
-        <circle cx="-16" cy="44" r="4" />
+        <circle cx="-6" cy="50" r="6" />
+        <circle cx="-18" cy="45" r="4.5" />
       </g>
     </svg>
   );
