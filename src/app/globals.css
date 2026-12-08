@@ -370,7 +370,8 @@ body {
 .ld-cloud { left: -10%; animation: ld-cloud 7s linear infinite; }
 .ld-cloud-2 { animation-duration: 9s; animation-delay: -4s; }
 .ld-road { background: repeating-linear-gradient(90deg, #fff7e8 0 40px, transparent 40px 80px); animation: ld-road .6s linear infinite; }
-.ld-van { left: -180px; animation: ld-van 4.4s cubic-bezier(.45,0,.35,1) forwards; }
+.ld-van { left: -280px; animation: ld-van 4.4s linear forwards; }
+.ld-light { animation: ld-light .6s ease-in-out infinite alternate; }
 .ld-bounce { animation: ld-bounce .35s ease-in-out infinite alternate; }
 .ld-wheel { animation: ld-spin .5s linear infinite; }
 .ld-puff { animation: ld-puff .7s ease-out infinite; }
@@ -387,7 +388,8 @@ body {
 @keyframes ld-sun { to { top: 9%; } }
 @keyframes ld-cloud { to { left: 110%; } }
 @keyframes ld-road { to { background-position: -80px 0; } }
-@keyframes ld-van { 0% { left: -180px; } 100% { left: calc(100% + 40px); } }
+@keyframes ld-van { 0% { left: -280px; } 14% { left: 6%; } 84% { left: calc(94% - 260px); } 100% { left: calc(100% + 40px); } }
+@keyframes ld-light { to { opacity: .45; } }
 @keyframes ld-bounce { to { transform: translateY(-2px); } }
 @keyframes ld-spin { to { transform: rotate(360deg); } }
 @keyframes ld-puff { from { opacity: .9; transform: translateX(0) scale(.6); } to { opacity: 0; transform: translateX(-14px) scale(1.3); } }
