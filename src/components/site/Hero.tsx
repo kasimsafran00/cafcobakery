@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StartLink } from "./StartLink";
 import { Magnetic, scrollToId } from "./motion";
 
 /** Full-bleed clay video with the static copy on top (Figma: Website • Home B, hero). */
@@ -41,12 +41,12 @@ export function Hero() {
         </p>
         <div className="fx-intro mt-8 flex flex-wrap justify-center gap-[19px]" style={{ "--i": 4 } as React.CSSProperties}>
           <Magnetic>
-            <Link
+            <StartLink
               href="/sign-up"
               className="fx-shine flex h-[54px] w-[186px] items-center justify-center gap-1.5 rounded-[34px] bg-[#fac02e] text-[16px] font-extrabold text-[#11110d] shadow-[0_12px_24px_rgba(227,162,26,0.28)] hover:shadow-[0_16px_32px_rgba(227,162,26,0.42)]"
             >
               Get Started <span className="fx-arrow" aria-hidden>→</span>
-            </Link>
+            </StartLink>
           </Magnetic>
           <button
             type="button"

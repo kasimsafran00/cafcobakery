@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { StartLink } from "./StartLink";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/onboarding/Logo";
 import { cn } from "@/components/ui/cn";
@@ -100,12 +101,12 @@ export function Nav() {
           <Link href="/sign-in" className="rounded-[22px] px-4 py-3 text-[15px] leading-[18px] font-semibold text-[#22150e] hover:bg-[#fbf3e6] lg:px-5">
             Log in
           </Link>
-          <Link
+          <StartLink
             href="/sign-up"
             className="fx-shine hidden rounded-[22px] bg-[#22150e] px-[22px] py-3 text-[15px] leading-[18px] font-semibold text-[#fff7e8] hover:bg-[#3a2619] hover:shadow-[0_8px_18px_rgba(34,21,14,0.3)] sm:block"
           >
             Get started
-          </Link>
+          </StartLink>
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}

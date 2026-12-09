@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StartLink } from "./StartLink";
 import { useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/ui/CountUp";
@@ -141,9 +141,9 @@ function PlanCard({ p, yearly, i }: { p: Plan; yearly: boolean; i: number }) {
         </div>
         <div className="mt-[17px]">
           {p.href ? (
-            <Link href={p.href} className={btnCls}>
+            <StartLink href={p.href} className={btnCls}>
               {p.cta} {p.dark && <span className="fx-arrow" aria-hidden>→</span>}
-            </Link>
+            </StartLink>
           ) : (
             <button type="button" onClick={() => scrollToId("contact")} className={btnCls}>
               {p.cta}
