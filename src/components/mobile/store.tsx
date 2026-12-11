@@ -13,6 +13,8 @@ type Ctx = {
   addBill: (customerId: string, amount: number) => string;
   toast: (text: string) => void;
   toasts: Toast[];
+  menuOpen: boolean;
+  setMenuOpen: (v: boolean) => void;
   newBillOpen: boolean;
   setNewBillOpen: (v: boolean) => void;
   reset: () => void;
@@ -27,6 +29,7 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
   const [paid, setPaid] = useState<Paid[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [newBillOpen, setNewBillOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -88,8 +91,8 @@ export function MobileProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ customers, today, paid, recordPayment, addBill, toast, toasts, newBillOpen, setNewBillOpen, reset }),
-    [customers, today, paid, recordPayment, addBill, toast, toasts, newBillOpen, reset],
+    () => ({ customers, today, paid, recordPayment, addBill, toast, toasts, menuOpen, setMenuOpen, newBillOpen, setNewBillOpen, reset }),
+    [customers, today, paid, recordPayment, addBill, toast, toasts, menuOpen, newBillOpen, reset],
   );
   return <MobileCtx.Provider value={value}>{children}</MobileCtx.Provider>;
 }

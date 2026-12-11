@@ -44,6 +44,7 @@ const P: Record<string, React.ReactNode> = {
   cash: (<><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></>),
   card: (<><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></>),
   minus: (<path d="M5 12h14" />),
+  send: (<><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>),
 };
 export type IconName = keyof typeof P;
 
