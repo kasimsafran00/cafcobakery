@@ -6,17 +6,20 @@ import { Magnetic, scrollToId } from "./motion";
 /** Full-bleed clay video with the static copy on top (Figma: Website • Home B, hero). */
 export function Hero() {
   return (
-    <section id="home" className="relative isolate flex min-h-[760px] flex-col items-center overflow-hidden bg-[#f7efe2] lg:h-[1024px] lg:min-h-0">
+    <section id="home" className="relative isolate flex min-h-[760px] flex-col items-center overflow-hidden bg-[#f7efe2] lg:h-[clamp(840px,100svh,1024px)] lg:min-h-0">
       <video
         className="fx-hero-video absolute inset-0 -z-10 h-full w-full object-cover object-bottom"
-        src="/hero/cafco-hero-v3.mp4"
         poster="/hero/cafco-hero-v3-poster.jpg"
         autoPlay
         muted
         loop
         playsInline
         aria-hidden
-      />
+      >
+        {/* 16:9 clay video: 2880x1620 for wide screens, 1080p otherwise. */}
+        <source src="/hero/cafco-hero-v3-hd.mp4" type="video/mp4" media="(min-width: 1600px)" />
+        <source src="/hero/cafco-hero-v3-1080p.mp4" type="video/mp4" />
+      </video>
       <div className="flex w-full max-w-[721px] flex-col items-center px-5 pt-[120px] text-center lg:px-0 lg:pt-[161px]">
         <span className="fx-intro flex h-[35px] items-center gap-2 rounded-[20px] border border-[#ead9be] bg-white/80 pr-4 pl-3 text-[14px] font-semibold text-[#7a4b1e]" style={{ "--i": 0 } as React.CSSProperties}>
           <span className="relative flex size-2">
