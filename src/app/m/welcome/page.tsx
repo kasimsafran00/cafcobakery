@@ -16,7 +16,7 @@ export default function Splash() {
 
   useEffect(() => {
     router.prefetch("/m/login");
-    const t = setTimeout(leave, 2300);
+    const t = setTimeout(leave, 2750);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
