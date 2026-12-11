@@ -59,7 +59,7 @@ export default function Account() {
         </Tap>
       </Card>
 
-      <BigButton kind="white" icon="logout" href="/">Log out</BigButton>
+      <BigButton kind="white" icon="logout" href="/m/login">Log out</BigButton>
     </Screen>
   );
 }

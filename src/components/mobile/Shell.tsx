@@ -15,6 +15,9 @@ const NAV: { key: string; href: string; icon: IconName; label: string }[] = [
   { key: "dues", href: "/m/dues", icon: "wallet", label: "Dues" },
 ];
 
+/** Screens without the floating nav: quick-action forms, splash and login. */
+export const bare = (p: string) => p.startsWith("/m/new") || p === "/m/welcome" || p === "/m/login";
+
 function activeKey(path: string) {
   if (path === "/m") return "home";
   if (path.startsWith("/m/sales")) return "sales";
@@ -28,7 +31,7 @@ function NavBar() {
   const { menuOpen, setMenuOpen } = useMobile();
   useEffect(() => setMenuOpen(false), [path, setMenuOpen]);
   const act = activeKey(path);
-  if (path.startsWith("/m/new")) return null;
+  if (bare(path)) return null;
   const idx = NAV.findIndex((n) => n.key === act);
   return (
     <nav aria-label="Main" className="fixed bottom-[max(22px,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2">
@@ -119,13 +122,14 @@ function Toasts() {
 }
 
 export function MobileShell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
   return (
     <MobileProvider>
       <div className="m-app min-h-dvh bg-[#E9E6E0] text-[#171A1F]">
         <div className="relative mx-auto min-h-dvh w-full max-w-[420px] overflow-x-clip bg-[#F5F3EF] md:my-6 md:min-h-[912px] md:overflow-hidden md:rounded-[44px] md:shadow-[0_30px_80px_rgba(0,0,0,0.18)]">
           {children}
           {/* Bottom fade under the floating nav */}
-          <div aria-hidden className="pointer-events-none fixed bottom-0 left-1/2 z-30 h-[150px] w-full max-w-[420px] -translate-x-1/2 bg-[linear-gradient(to_bottom,rgba(245,243,239,0),rgba(245,243,239,0.92)_55%,#F5F3EF)]" />
+          {!bare(path) && <div aria-hidden className="pointer-events-none fixed bottom-0 left-1/2 z-30 h-[150px] w-full max-w-[420px] -translate-x-1/2 bg-[linear-gradient(to_bottom,rgba(245,243,239,0),rgba(245,243,239,0.92)_55%,#F5F3EF)]" />}
         </div>
         <QuickActions />
         <NavBar />
