@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Screen, SearchButton, TopBar } from "@/components/mobile/parts";
 import { useMobile } from "@/components/mobile/store";
-import { Avatar, Card, CardHead, Chip, Circle, FilterChip, Pills, Row, Tile } from "@/components/mobile/ui";
+import { Avatar, BigButton, Card, CardHead, Chip, Circle, FilterChip, Pills, Row, Sheet, Tile } from "@/components/mobile/ui";
+import { Choices, Label } from "@/components/mobile/forms";
 import { CUSTOMERS, OTHER_DUES, ageBucket, dueOf, inr, isOverdue } from "@/lib/mobile/data";
 
 const TABS = ["Overdue", "Due soon", "Paid"] as const;
@@ -11,7 +12,9 @@ const TABS = ["Overdue", "Due soon", "Paid"] as const;
 export default function Dues() {
   const { customers, today, paid } = useMobile();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Overdue");
-  const [chips, setChips] = useState(["Overdue", "This month"]);
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<"All types" | "Café" | "Retail" | "Hotel">("All types");
+  const [sort, setSort] = useState<"Biggest due" | "Oldest first" | "A to Z">("Biggest due");
 
   const aging = [0, 1, 2].map((i) => OTHER_DUES.aging[i] + customers.flatMap((c) => c.bills).filter((b) => ageBucket(b) === i).reduce((s, b) => s + b.amount, 0));
   const total = aging[0] + aging[1] + aging[2];
@@ -20,18 +23,23 @@ export default function Dues() {
   const billCount = OTHER_DUES.bills + customers.reduce((s, c) => s + c.bills.length, 0);
   const promised = customers.reduce((s, c) => s + (c.bills.length ? c.promised ?? 0 : 0), 0);
 
-  const list =
+  const oldest = (c: (typeof customers)[number]) => Math.max(...c.bills.map((b) => b.daysOld));
+  const list = (
     tab === "Overdue" ? withDues.filter((c) => c.bills.some(isOverdue))
     : tab === "Due soon" ? withDues.filter((c) => !c.bills.some(isOverdue))
-    : [];
+    : []
+  )
+    .filter((c) => kind === "All types" || c.kind === kind)
+    .sort((a, b) => (sort === "Biggest due" ? dueOf(b) - dueOf(a) : sort === "Oldest first" ? oldest(b) - oldest(a) : a.name.localeCompare(b.name)));
+  const chips = [kind !== "All types" && kind, sort !== "Biggest due" && sort].filter(Boolean) as string[];
 
   return (
     <Screen>
-      <TopBar title="Collections" actions={<><SearchButton /><Circle icon="sliders" label="Filters" onClick={() => setChips(["Overdue", "This month"])} size={46} /></>} />
+      <TopBar title="Collections" actions={<><SearchButton /><Circle icon="sliders" label="Filters" onClick={() => setOpen(true)} size={46} badge={chips.length || undefined} /></>} />
 
       {chips.length > 0 && (
         <div className="flex gap-2">
-          {chips.map((c) => <FilterChip key={c} label={c} onRemove={() => setChips((x) => x.filter((y) => y !== c))} />)}
+          {chips.map((c) => <FilterChip key={c} label={c} onRemove={() => (c === kind ? setKind("All types") : setSort("Biggest due"))} />)}
         </div>
       )}
 
@@ -76,10 +84,21 @@ export default function Dues() {
         })}
         {((tab === "Paid" && !paid.length) || (tab !== "Paid" && !list.length)) && (
           <p className="py-6 text-center text-[14px] font-semibold text-[#4A4E57]">
-            {tab === "Paid" ? "No payments recorded yet today. Open a customer and tap Record payment." : "Nobody here. Nice work!"}
+            {tab === "Paid" ? "No payments recorded yet today. Open a customer and tap Record payment." : chips.length ? "No customers match these filters." : "Nobody here. Nice work!"}
           </p>
         )}
       </Card>
+
+      <Sheet open={open} onClose={() => setOpen(false)} title="Filters" sub="Narrow down the customer list">
+        <Label>Customer type</Label>
+        <Choices items={["All types", "Café", "Retail", "Hotel"] as const} value={kind} onChange={setKind} />
+        <Label>Sort by</Label>
+        <Choices items={["Biggest due", "Oldest first", "A to Z"] as const} value={sort} onChange={setSort} />
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <BigButton kind="white" onClick={() => { setKind("All types"); setSort("Biggest due"); }}>Clear</BigButton>
+          <BigButton kind="dark" icon="check" onClick={() => setOpen(false)}>Show {list.length} customer{list.length === 1 ? "" : "s"}</BigButton>
+        </div>
+      </Sheet>
     </Screen>
   );
 }

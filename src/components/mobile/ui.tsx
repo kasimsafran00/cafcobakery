@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/components/ui/cn";
 import type { Tone } from "@/lib/mobile/data";
 
@@ -223,8 +225,12 @@ export function Progress({ value, color = "#FAC02E", track = "#ECE6DA", h = 8 }:
   );
 }
 
+/** Bottom sheet. Rendered into <body> so animated (transformed) parents can't trap it. */
 export function Sheet({ open, onClose, title, sub, children }: { open: boolean; onClose: () => void; title: string; sub?: string; children: React.ReactNode }) {
-  return (
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setHost(document.querySelector<HTMLElement>(".m-app") ?? document.body), []);
+  if (!host) return null;
+  return createPortal(
     <div className={cn("fixed inset-0 z-50 transition-[visibility] duration-300", open ? "visible" : "invisible")} aria-hidden={!open}>
       <button type="button" aria-label="Close" onClick={onClose} className={cn("absolute inset-0 bg-[#171A1F]/45 transition-opacity duration-300", open ? "opacity-100" : "opacity-0")} />
       <div role="dialog" aria-modal="true" aria-label={title}
@@ -240,7 +246,8 @@ export function Sheet({ open, onClose, title, sub, children }: { open: boolean; 
         </div>
         <div className="mt-4 space-y-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    host,
   );
 }
 

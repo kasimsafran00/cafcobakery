@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Screen, SearchButton, TopBar } from "@/components/mobile/parts";
 import { useMobile } from "@/components/mobile/store";
-import { BigButton, Card, Chip, Circle, Icon, IconSq, Pills, Progress, Sheet } from "@/components/mobile/ui";
+import { BigButton, Card, Chip, Circle, FilterChip, Icon, IconSq, Pills, Progress, Sheet } from "@/components/mobile/ui";
+import { Choices, Label } from "@/components/mobile/forms";
 import { cn } from "@/components/ui/cn";
 import { STOCK, inr, type StockTab } from "@/lib/mobile/data";
 
@@ -16,14 +17,20 @@ export default function Stock() {
   const [basket, setBasket] = useState<string[]>(low.map((s) => s.name));
   const [review, setReview] = useState(false);
   const [sent, setSent] = useState(false);
-  const rows = STOCK.filter((s) => s.tag === tab);
+  const [filters, setFilters] = useState(false);
+  const [cat, setCat] = useState<"All" | "Breads" | "Cakes" | "Snacks">("All");
+  const [sort, setSort] = useState<"Least left" | "Most left" | "A to Z">("Least left");
+  const catOf = (i: string) => (i === "cake" ? "Cakes" : i === "cookie" ? "Snacks" : "Breads");
+  const rows = STOCK.filter((s) => s.tag === tab && (cat === "All" || catOf(s.icon) === cat))
+    .sort((a, b) => (sort === "Least left" ? a.left - b.left : sort === "Most left" ? b.left - a.left : a.name.localeCompare(b.name)));
+  const chips = [cat !== "All" && cat, sort !== "Least left" && sort].filter(Boolean) as string[];
   const picked = low.filter((s) => basket.includes(s.name));
   const cost = picked.reduce((a, s) => a + (s.need - s.left) * s.unitPrice, 0);
   const toggle = (n: string) => setBasket((b) => (b.includes(n) ? b.filter((x) => x !== n) : [...b, n]));
 
   return (
     <Screen>
-      <TopBar title="Stock" actions={<><SearchButton /><Circle icon="sliders" label="Sort" onClick={() => setTab(TABS[(TABS.indexOf(tab) + 1) % 3])} size={46} /></>} />
+      <TopBar title="Stock" actions={<><SearchButton /><Circle icon="sliders" label="Filters" onClick={() => setFilters(true)} size={46} badge={chips.length || undefined} /></>} />
 
       <Card className="space-y-4">
         <div className="flex items-center justify-between">
@@ -46,6 +53,11 @@ export default function Stock() {
       </Card>
 
       <Pills items={TABS} value={tab} onChange={setTab} />
+      {chips.length > 0 && (
+        <div className="flex gap-2">
+          {chips.map((c) => <FilterChip key={c} label={c} onRemove={() => (c === cat ? setCat("All") : setSort("Least left"))} />)}
+        </div>
+      )}
 
       <div className="space-y-2.5">
         {rows.map((s) => {
@@ -76,6 +88,19 @@ export default function Stock() {
           );
         })}
       </div>
+
+      {!rows.length && <Card><p className="py-4 text-center text-[14px] font-semibold text-[#4A4E57]">Nothing here for these filters.</p></Card>}
+
+      <Sheet open={filters} onClose={() => setFilters(false)} title="Filters" sub="Choose what the stock list shows">
+        <Label>Category</Label>
+        <Choices items={["All", "Breads", "Cakes", "Snacks"] as const} value={cat} onChange={setCat} />
+        <Label>Sort by</Label>
+        <Choices items={["Least left", "Most left", "A to Z"] as const} value={sort} onChange={setSort} />
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <BigButton kind="white" onClick={() => { setCat("All"); setSort("Least left"); }}>Clear</BigButton>
+          <BigButton kind="dark" icon="check" onClick={() => setFilters(false)}>Show {rows.length} item{rows.length === 1 ? "" : "s"}</BigButton>
+        </div>
+      </Sheet>
 
       {tab === "Low stock" && (
         <BigButton kind="dark" icon="cart" disabled={!picked.length} onClick={() => setReview(true)}>
