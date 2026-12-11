@@ -69,7 +69,7 @@ export default function InventoryPage() {
       <PageHeader title="Inventory" sub={`${INVENTORY.length} products  ·  Last stock count 30 Nov, 6:30 PM`} search="Search product name or SKU" onSearch={(v) => { setQ(v); setPage(1); }} />
       <Main>
         {/* Stock health */}
-        <section className="flex flex-col gap-3 rounded-[18px] border border-[#ededed] bg-white px-[22px] py-3.5 shadow-[0px_3px_10px_0px_rgba(31,38,51,0.05)] lg:h-[120px] lg:shrink-0">
+        <section className="flex flex-col gap-3 rounded-[18px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] px-[22px] py-3.5 lg:h-[120px] lg:shrink-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h2 className="text-[17px] font-bold text-[#171a1f]">Stock health</h2>
             <span className="text-[12.5px] font-medium text-[#6b707a]">
@@ -143,7 +143,7 @@ export default function InventoryPage() {
                 ))}
               </div>
             ) : (
-              <div className="min-h-0 flex-1 overflow-hidden rounded-[18px] border border-[#cfcfcf] bg-white px-4 py-3">
+              <div className="min-h-0 flex-1 overflow-hidden rounded-[18px] border border-[#ece8e0] bg-white px-4 py-3">
                 <Table cols="minmax(0,1fr) 110px 90px 90px 110px" head={[{ label: "Product" }, { label: "In stock", align: "right" }, { label: "Reorder at", align: "right" }, { label: "Status", align: "right" }, { label: "", align: "right" }]}>
                   {shown.map((i, n) => {
                     const st = stockStatus(i);

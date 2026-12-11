@@ -31,7 +31,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="fx-stagger min-h-full w-full bg-[#f4f1ea] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
+    <div className="fx-stagger min-h-full w-full bg-[#f5f3ef] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
       {/* Header */}
       <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
         <div className="lg:w-[400px] lg:shrink-0">
@@ -85,8 +85,8 @@ function HeroCard() {
   const h = HERO.today;
   const pct = Math.min(100, Math.round((h.sales / h.target) * 100));
   return (
-    <section className="mt-5 flex flex-col lg:mt-[13px] overflow-hidden rounded-[26px] border border-[#f0e0ba] bg-[#fffcf2] lg:h-[340px] lg:flex-row">
-      <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[#fffcf2] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
+    <section className="mt-5 flex flex-col lg:mt-[13px] overflow-hidden rounded-[26px] border border-[#ece8e0] bg-white lg:h-[340px] lg:flex-row">
+      <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
         <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[12px] font-bold whitespace-pre text-[#ffe4b4]">TODAY</p>
         <p className="text-[16px] font-medium text-[#292b2e]">{h.label}</p>
         <p className="text-[48px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e] tabular-nums"><CountUp text={`₹ ${h.sales.toLocaleString("en-IN")}`} duration={1200} /></p>
@@ -102,9 +102,9 @@ function HeroCard() {
           {`${pct}% achieved   ·   ${"₹" + Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go`}
         </p>
       </div>
-      <div className="fx-stagger grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-[#fff0cc] p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
+      <div className="fx-stagger grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-white p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
         {KPIS.map((k) => (
-          <div key={k.title} className="fx-wiggle-hover flex min-h-[139px] items-center rounded-[16px] bg-white px-[16.324px] py-3 font-kpi transition-[translate,filter] duration-300 hover:-translate-y-1 hover:drop-shadow-[0px_10px_14px_rgba(31,38,51,0.12)] lg:py-0 drop-shadow-[0px_3px_5px_rgba(31,38,51,0.07)]">
+          <div key={k.title} className="fx-wiggle-hover flex min-h-[139px] items-center rounded-[16px] bg-[#f5f3ef] px-[16.324px] py-3 font-kpi transition-[translate,filter] duration-300 hover:-translate-y-1 hover:drop-shadow-[0px_10px_14px_rgba(31,38,51,0.12)] lg:py-0 shadow-[0px_4px_12px_rgba(31,38,51,0.05)]">
             <div className="flex w-full items-center justify-between gap-[30.607px]">
               <div className="flex min-w-0 flex-col gap-[10.202px]">
                 <p className="text-[15px] font-medium whitespace-nowrap text-[#4a4f57]">{k.title}</p>
@@ -187,7 +187,7 @@ function SalesTrend() {
   const ay = yOf(Math.max(100000, values[active]));
 
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ffe5a5] bg-[#fffcf2] px-[23px] pt-[17px] pb-3">
+    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ece8e0] bg-white px-[23px] pt-[17px] pb-3">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-[22px] font-bold text-[#171a1f]">Sales Trend</h2>
@@ -285,7 +285,7 @@ function SalesTrend() {
 
 function TopSelling() {
   return (
-    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#fff3cf] bg-white px-[26px] py-5">
+    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#ece8e0] bg-[#fffbed] px-[26px] py-5">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-bold text-[#171a1f]">Top Selling Products</h2>
@@ -325,7 +325,7 @@ function TopSelling() {
 
 function CustomerDues() {
   return (
-    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#fff9ed] bg-white px-[18px] py-[10px] pt-3">
+    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#ece8e0] bg-[#fffbed] px-[18px] py-[10px] pt-3">
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-bold text-[#1a1c21]">Customer Dues</h2>
@@ -369,7 +369,7 @@ function CustomerDues() {
 
 function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
   return (
-    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#ffd966]/90 bg-[#fffcf2] py-6 pr-6 pl-7">
+    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#ece8e0] bg-white py-6 pr-6 pl-7">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4 px-3">
           <div>

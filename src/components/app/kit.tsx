@@ -20,7 +20,7 @@ import { Icon, type IconName } from "./icons";
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-full w-full bg-[#f4f1ea] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-4 lg:pl-[31px]">
+    <div className="min-h-full w-full bg-[#f5f3ef] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-4 lg:pl-[31px]">
       {children}
     </div>
   );
@@ -219,7 +219,7 @@ export function Kpi({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col justify-center gap-2 rounded-[16px] border border-[#ededed] bg-white p-[18px] shadow-[0px_3px_10px_0px_rgba(31,38,51,0.07)] transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-[#f3d98a] hover:shadow-[0px_10px_24px_0px_rgba(31,38,51,0.10)]",
+        "flex min-w-0 flex-col justify-center gap-2 rounded-[16px] border border-[#ece8e0] bg-white p-[18px] transition-[box-shadow,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-[#f3d98a] hover:shadow-[0px_10px_24px_0px_rgba(31,38,51,0.10)]",
         className,
       )}
     >
@@ -269,13 +269,13 @@ export function Card({
 }: {
   children: React.ReactNode;
   className?: string;
-  tone?: "white" | "cream";
+  tone?: "white" | "cream" | "highlight";
 }) {
   return (
     <section
       className={cn(
         "flex min-h-0 flex-col gap-3 overflow-hidden rounded-[18px] border px-[22px] py-5",
-        tone === "white" ? "border-[#cfcfcf] bg-white" : "border-[#f0e0ba] bg-[#fffcf2]",
+        tone === "cream" ? "border-[#f0e0ba] bg-[#fffcf2]" : tone === "highlight" ? "border-transparent bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)]" : "border-[#ece8e0] bg-white",
         className,
       )}
     >

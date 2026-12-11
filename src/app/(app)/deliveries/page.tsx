@@ -152,7 +152,7 @@ export default function DeliveriesPage() {
           </Card>
 
           <Side>
-            <Card tone="cream" className="gap-3.5">
+            <Card className="gap-3.5">
               <CardHeader title="Drivers on route" icon="truck" />
               <ul className="flex flex-col gap-3.5">
                 {DRIVERS_ON_ROUTE.map((d) => (
