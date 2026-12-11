@@ -437,6 +437,22 @@ body {
 .m-splash-badge { animation: m-badge 0.7s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
 @keyframes m-text { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .m-splash-text { animation: m-text 0.5s ease-out 0.45s both; }
+@keyframes m-splash-pop {
+  0% { opacity: 0; transform: scale(0.25) rotate(-20deg); }
+  55% { opacity: 1; transform: scale(1.08) rotate(6deg); }
+  75% { transform: scale(0.97) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+.m-splash-pop { animation: m-splash-pop 0.95s cubic-bezier(0.3, 0.7, 0.3, 1) 0.25s both; }
+@keyframes m-shine { from { left: -50%; } to { left: 130%; } }
+.m-shine { animation: m-shine 0.9s ease-in-out 1.05s both; }
+@keyframes m-ripple { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.9; } to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+.m-ripple { animation: m-ripple 2.1s cubic-bezier(0.2, 0.6, 0.3, 1) infinite both; }
+@keyframes m-halo { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.m-halo { animation: m-halo 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s both; }
+@keyframes m-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.m-rise { animation: m-rise 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+[data-from-splash] .m-splash-badge { animation: none; }
 @keyframes m-ring { 0%, 100% { scale: 0.92; } 50% { scale: 1.04; } }
 .m-ring { animation: m-ring 2.4s ease-in-out infinite; }
 @keyframes m-dot { 0%, 100% { opacity: 0.3; transform: none; } 50% { opacity: 1; transform: translateY(-4px); } }
@@ -446,6 +462,6 @@ body {
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .m-grow, .m-bar, .m-pop, .m-in > *, .m-splash-badge, .m-splash-text, .m-ring, .m-load-dot { animation: none; }
+  .m-grow, .m-bar, .m-pop, .m-in > *, .m-splash-badge, .m-splash-text, .m-ring, .m-load-dot, .m-splash-pop, .m-shine, .m-ripple, .m-halo, .m-rise { animation: none; }
   .m-press:not(:disabled):active { scale: none; }
 }

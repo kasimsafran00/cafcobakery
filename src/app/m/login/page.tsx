@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/onboarding/Logo";
 import { useMobile } from "@/components/mobile/store";
 import { Icon } from "@/components/mobile/ui";
@@ -16,6 +16,11 @@ export default function MobileLogin() {
   const [show, setShow] = useState(false);
   const [keep, setKeep] = useState(true);
   const [busy, setBusy] = useState<null | "login" | "google" | "demo">(null);
+  // The splash flies its logo here; skip the badge pop for that hand-off, then clear the flag.
+  useEffect(() => {
+    const t = setTimeout(() => delete document.documentElement.dataset.fromSplash, 800);
+    return () => clearTimeout(t);
+  }, []);
   const ok = id.trim().length >= 5 && pw.length >= 4;
   const go = (k: "login" | "google" | "demo") => {
     setBusy(k);
