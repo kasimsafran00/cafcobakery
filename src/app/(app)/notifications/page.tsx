@@ -33,7 +33,7 @@ export default function Notifications() {
     <Page>
       <PageHeader title="Notifications" sub="Stay on top of your bakery's activity" search="Search products, bills, customers..." />
       <div className="fx-stagger mt-6 flex flex-col gap-4 lg:mt-[22px]">
-        <section className="flex flex-wrap items-center gap-6 rounded-[18px] bg-[#fff4d2] p-6">
+        <section className="flex flex-wrap items-center gap-6 rounded-[18px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] p-6">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-[6px] bg-[#fac02e] px-2.5 py-1.5 text-[14px] font-bold text-[#202326]">{unread.length} unread</span>
@@ -50,7 +50,7 @@ export default function Notifications() {
             Back to dashboard
           </FlowButton>
         </section>
-        <section className="flex flex-col gap-2 rounded-[18px] border border-[#e0e3e8] bg-white py-4">
+        <section className="flex flex-col gap-2 rounded-[18px] border border-[#ece8e0] bg-white py-4">
           <div className="flex items-center gap-3 px-6">
             <h2 className="text-[16px] font-bold text-[#202326]">All notifications</h2>
             <span className="text-[12px] text-[#4a4f57]">{NOTIFICATIONS.length} total</span>

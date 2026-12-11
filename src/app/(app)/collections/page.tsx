@@ -83,7 +83,7 @@ export default function CollectionsPage() {
         </Toolbar>
 
         <div className="grid gap-[14px] lg:h-[143px] lg:grid-cols-[530fr_281fr_281fr]">
-          <div className="flex flex-col justify-center gap-2 rounded-[16px] border border-[#f0e0ba] bg-[#fffcf2] px-5 py-[18px]">
+          <div className="flex flex-col justify-center gap-2 rounded-[16px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] px-5 py-[18px]">
             <div className="flex items-center justify-between">
               <p className="text-[14px] font-medium text-[#797d8c]">Total outstanding</p>
               <Chip tone="red" size="md">₹32,600 overdue</Chip>

@@ -119,7 +119,7 @@ export default function PurchasesPage() {
           </Card>
 
           <Side>
-            <Card tone="cream" className="gap-3.5">
+            <Card className="gap-3.5">
               <CardHeader title="Arriving this week" icon="truck" />
               <ul className="flex flex-col gap-3">
                 {ARRIVING.map((a) => (

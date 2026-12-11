@@ -115,7 +115,7 @@ export default function StaffPage() {
           </Card>
 
           <Side>
-            <Card tone="cream" className="gap-3.5">
+            <Card className="gap-3.5">
               <CardHeader title="Today’s shifts" />
               <ul className="flex flex-col gap-3.5">
                 {SHIFTS.map((s) => (

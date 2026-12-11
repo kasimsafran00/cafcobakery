@@ -69,7 +69,7 @@ export default function ProfilePage() {
 
         <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[358fr_746fr] lg:grid-rows-[322px_minmax(0,1fr)]">
           {/* Person */}
-          <Card tone="cream" className="items-center justify-center gap-2 text-center" >
+          <Card className="items-center justify-center gap-2 text-center" >
             <div className="relative">
               <span className="grid size-[88px] place-items-center rounded-full bg-[#fac02e] text-[30px] font-bold text-[#171a1f]">{initials(name)}</span>
               <button type="button" aria-label="Change photo" onClick={() => say("Photo upload opens here")} className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border-2 border-[#fffcf2] bg-[#22252a] text-white">

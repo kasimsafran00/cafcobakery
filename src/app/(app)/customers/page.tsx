@@ -110,7 +110,7 @@ export default function CustomersPage() {
             <Pagination page={1} pages={6} onPage={(p) => p !== 1 && say("Sample data shows the top 8 customers")} label={`Showing 1–${rows.length} of ${filter === "all" ? 43 : TOTALS[filter]} customers`} />
           </Card>
 
-          <Card tone="cream" className="gap-4">
+          <Card className="gap-4">
             <div className="flex items-start gap-3">
               <Avatar text={initialsOf(c.name)} size={48} />
               <div className="min-w-0">

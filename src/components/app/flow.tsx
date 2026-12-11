@@ -113,7 +113,7 @@ export function Workspace({ children, full }: { children: React.ReactNode; full?
 
 export function FlowCard({ title, children, className }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4 rounded-[18px] border border-[#e0e3e8] bg-white p-6", className)}>
+    <section className={cn("flex min-w-0 flex-col gap-4 rounded-[18px] border border-[#ece8e0] bg-white p-6", className)}>
       {title && <h2 className="text-[16px] font-bold text-[#202326]">{title}</h2>}
       {children}
     </section>
@@ -131,7 +131,7 @@ export function ReviewCard({
   note?: React.ReactNode;
 }) {
   return (
-    <aside className="flex flex-col gap-4 rounded-[18px] border border-[#e0e3e8] bg-[#fff4d2] p-6">
+    <aside className={cn("flex flex-col gap-4 rounded-[18px] p-6", title === "Review" ? "border border-[#ece8e0] bg-white" : "bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)]")}>
       <h2 className="text-[16px] font-bold text-[#202326]">{title}</h2>
       {items.map(([k, v]) => (
         <div key={k} className="flex flex-col gap-4">
@@ -243,7 +243,7 @@ export function DetailCard({
   totals: { label: string; value: React.ReactNode; big?: boolean }[];
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-[18px] border border-[#e0e3e8] bg-white p-6">
+    <section className="flex min-w-0 flex-col gap-4 rounded-[18px] border border-[#ece8e0] bg-white p-6">
       <h2 className="truncate text-[32px] font-bold text-[#202326]">{title}</h2>
       <p className="text-[14px] font-bold text-[#747474]">{section}</p>
       <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
@@ -287,7 +287,7 @@ export function DetailCard({
 
 export function OverviewCard({ status, label, value }: { status: string; label: string; value: string }) {
   return (
-    <aside className="flex flex-col gap-6 rounded-[18px] border border-[#e0e3e8] bg-[#fff4d2] p-6">
+    <aside className="flex flex-col gap-6 rounded-[18px] border border-[#ece8e0] bg-white p-6">
       <h2 className="text-[16px] font-bold text-[#202326]">Overview</h2>
       <div>
         <p className="text-[12px] text-[#747474]">Status</p>
