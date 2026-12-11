@@ -25,7 +25,7 @@ export function ScaleToWidth({ width = 1440, children, className }: { width?: nu
     return () => window.removeEventListener("resize", fit);
   }, [width]);
   return (
-    <div className={cn("lg:mx-auto lg:w-[1440px]", className)} style={zoom ? { width, zoom } : undefined}>
+    <div className={cn("lg:mx-auto lg:w-[1440px]", className)} style={zoom ? ({ width, zoom, "--site-zoom": zoom } as React.CSSProperties) : undefined}>
       {children}
     </div>
   );

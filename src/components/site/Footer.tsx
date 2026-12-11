@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StartLink } from "./StartLink";
 import { Logo } from "@/components/onboarding/Logo";
 import { Magnetic, scrollToId } from "./motion";
 
@@ -25,12 +25,12 @@ export function Footer() {
           <p className="mt-[7px] text-[16px] leading-[19px] font-medium text-[#5a3a12]">Start your free 14-day trial today. No card needed.</p>
         </div>
         <Magnetic className="relative lg:mr-0">
-          <Link
+          <StartLink
             href="/sign-up"
             className="fx-shine flex h-[55px] items-center gap-2 rounded-[34px] bg-[#22150e] px-[30px] text-[16px] font-bold text-[#fff7e8] hover:shadow-[0_12px_26px_rgba(34,21,14,0.35)]"
           >
             Get Started <span className="fx-arrow" aria-hidden>→</span>
-          </Link>
+          </StartLink>
         </Magnetic>
       </div>
 
