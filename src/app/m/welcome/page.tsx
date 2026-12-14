@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/onboarding/Logo";
+import { readOnboard } from "@/components/mobile/onboard";
 
 /**
  * Splash intro (matches Figma 00a → 00b → 00c → Login):
@@ -14,8 +15,11 @@ export default function Splash() {
   const badge = useRef<HTMLSpanElement>(null);
   const [exit, setExit] = useState<{ x: number; y: number; s: number } | null>(null);
 
+  // First visit goes to the intro + setup; owners who finished it go to login.
+  const target = () => (readOnboard().done ? "/m/login" : "/m/start");
+
   useEffect(() => {
-    router.prefetch("/m/login");
+    router.prefetch(target());
     const t = setTimeout(leave, 2750);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -24,7 +28,7 @@ export default function Splash() {
   function leave() {
     const el = badge.current;
     const host = el?.closest(".m-app > div") as HTMLElement | null;
-    if (!el || !host || exit) return router.replace("/m/login");
+    if (!el || !host || exit) return router.replace(target());
     const r = el.getBoundingClientRect();
     const h = host.getBoundingClientRect();
     const safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0;
@@ -33,7 +37,7 @@ export default function Splash() {
     const ty = Math.max(h.top, 0) + Math.max(70, safeTop + 40) + size / 2 - (r.top + r.height / 2);
     setExit({ x: tx, y: ty, s: size / r.width });
     document.documentElement.dataset.fromSplash = "1";
-    setTimeout(() => router.replace("/m/login"), 520);
+    setTimeout(() => router.replace(target()), 520);
   }
 
   return (

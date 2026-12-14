@@ -83,7 +83,7 @@ export default function MobileLogin() {
           Try the demo bakery
         </button>
         <p className="pt-3 text-center text-[13.5px] font-semibold text-[#4A4E57]">
-          New to CAFCO? <button type="button" onClick={() => router.push("/sign-up")} className="m-press font-bold text-[#9E6105]">Create account</button>
+          New to CAFCO? <button type="button" onClick={() => router.push("/m/start")} className="m-press font-bold text-[#9E6105]">Create account</button>
         </p>
       </form>
     </main>

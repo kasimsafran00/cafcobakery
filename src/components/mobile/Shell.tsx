@@ -15,8 +15,8 @@ const NAV: { key: string; href: string; icon: IconName; label: string }[] = [
   { key: "dues", href: "/m/dues", icon: "wallet", label: "Dues" },
 ];
 
-/** Screens without the floating nav: quick-action forms, splash and login. */
-export const bare = (p: string) => p.startsWith("/m/new") || p === "/m/welcome" || p === "/m/login";
+/** Screens without the floating nav: quick-action forms, onboarding, splash and login. */
+export const bare = (p: string) => p.startsWith("/m/new") || p.startsWith("/m/start") || p === "/m/welcome" || p === "/m/login";
 
 function activeKey(path: string) {
   if (path === "/m") return "home";
