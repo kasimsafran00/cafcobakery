@@ -56,8 +56,8 @@ export function Cta({ children, onClick, disabled, type = "button" }: { children
 }
 
 /** White rounded card that floats over the scene, pinned to the bottom. */
-export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("m-in absolute inset-x-3 bottom-3 flex flex-col rounded-[40px] bg-white", className)}>{children}</div>;
+export function Card({ className, children, ref }: { className?: string; children: React.ReactNode; ref?: React.Ref<HTMLDivElement> }) {
+  return <div ref={ref} className={cn("m-in absolute inset-x-3 bottom-3 flex flex-col rounded-[40px] bg-white", className)}>{children}</div>;
 }
 
 /**
