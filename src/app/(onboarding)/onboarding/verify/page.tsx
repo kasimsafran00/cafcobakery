@@ -92,7 +92,7 @@ export default function VerifyPage() {
       <Heading
         before="Check your"
         accent={isEmail ? "email." : "phone."}
-        sub={`We sent a confirmation email to ${target}. Tap the link in it, or type the 6-digit code here.`}
+        sub={isEmail ? `We sent a confirmation email to ${target}. Tap the link in it, or type the 6-digit code here.` : `We sent a 6-digit code by SMS to ${target}. Type it here to confirm your number.`}
       />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset>
@@ -145,7 +145,7 @@ export default function VerifyPage() {
                   setSeconds(30);
                   try {
                     await api.resendCode(acc.contact);
-                    setInfo("We sent a new email.");
+                    setInfo(isEmail ? "We sent a new email." : "We sent a new code by SMS.");
                   } catch (err) {
                     setError(api.errorText(err));
                   }
@@ -157,9 +157,15 @@ export default function VerifyPage() {
             <button
               type="button"
               className="font-semibold text-link hover:underline"
-              onClick={() => setInfo("Can't find it? Check Spam or Promotions, or wait a minute and tap Resend.")}
+              onClick={() =>
+                setInfo(
+                  isEmail
+                    ? "Can't find it? Check Spam or Promotions, or wait a minute and tap Resend."
+                    : `SMS can take a minute. Check the number is right (${target}), or go back and change it.`,
+                )
+              }
             >
-              No email?
+              {isEmail ? "No email?" : "No SMS?"}
             </button>
           </div>
         </fieldset>
