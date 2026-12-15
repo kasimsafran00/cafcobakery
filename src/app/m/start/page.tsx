@@ -53,12 +53,12 @@ export default function Intro() {
         </div>
         <Link href="/m/start/account" className="m-press text-[14px] font-medium text-white">Skip</Link>
       </header>
-      <Card ref={card} className="z-10 px-6 pt-10 pb-6">
+      <Card ref={card} className="z-10 px-6 pt-12 pb-7">
         <div key={i} className="m-in">
           <h1 className="text-center text-[30px] leading-[1.15] font-bold tracking-[-0.02em] whitespace-pre-line text-[#171A1F]">{SLIDES[i].title}</h1>
           <p className="mt-3 text-center text-[15px] leading-[1.45] whitespace-pre-line text-[#6B6F76]">{SLIDES[i].text}</p>
         </div>
-        <div className="mt-7"><Cta onClick={() => (last ? router.push("/m/start/account") : go(i + 1))}>{last ? "Let's get started" : "Continue"}</Cta></div>
+        <div className="mt-12"><Cta onClick={() => (last ? router.push("/m/start/account") : go(i + 1))}>{last ? "Let's get started" : "Continue"}</Cta></div>
       </Card>
     </main>
   );
