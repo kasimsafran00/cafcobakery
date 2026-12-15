@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BackLink, Heading, OnboardingShell, PrimaryButton, StepPills } from "@/components/onboarding/kit";
-import { Notice } from "@/components/onboarding/Notice";
+import { CodeDelivery } from "@/components/onboarding/CodeDelivery";
 import { useGuard } from "@/components/onboarding/useGuard";
 import { cn } from "@/components/ui/cn";
 import * as api from "@/lib/onboarding/api";
@@ -18,8 +18,6 @@ export default function VerifyPage() {
   const { state, update } = useOnboarding();
   const [digits, setDigits] = useState<string[]>(Array(LEN).fill(""));
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
-  const [seconds, setSeconds] = useState(30);
   const [loading, setLoading] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -41,12 +39,6 @@ export default function VerifyPage() {
       window.removeEventListener("focus", onFocus);
     };
   }, [ready, verifiedAcc, update, router]);
-
-  useEffect(() => {
-    if (seconds <= 0) return;
-    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [seconds]);
 
   if (!ready) return null;
   const acc = state.account!;
@@ -92,7 +84,7 @@ export default function VerifyPage() {
       <Heading
         before="Check your"
         accent={isEmail ? "email." : "phone."}
-        sub={isEmail ? `We sent a confirmation email to ${target}. Tap the link in it, or type the 6-digit code here.` : `We sent a 6-digit code by SMS to ${target}. Type it here to confirm your number.`}
+        sub={isEmail ? `We sent a confirmation email to ${target}. Tap the link in it, or type the 6-digit code here.` : "Type the 6-digit code from the SMS to confirm your number."}
       />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <fieldset>
@@ -134,42 +126,16 @@ export default function VerifyPage() {
               {error}
             </p>
           )}
-          <div className="mt-3 flex items-center justify-between text-xs">
-            {seconds > 0 ? (
-              <span className="text-cocoa">Didn’t get it? Resend in 0:{String(seconds).padStart(2, "0")}</span>
-            ) : (
-              <button
-                type="button"
-                className="font-semibold text-link hover:underline"
-                onClick={async () => {
-                  setSeconds(30);
-                  try {
-                    await api.resendCode(acc.contact);
-                    setInfo(isEmail ? "We sent a new email." : "We sent a new code by SMS.");
-                  } catch (err) {
-                    setError(api.errorText(err));
-                  }
-                }}
-              >
-                Resend code
-              </button>
-            )}
-            <button
-              type="button"
-              className="font-semibold text-link hover:underline"
-              onClick={() =>
-                setInfo(
-                  isEmail
-                    ? "Can't find it? Check Spam or Promotions, or wait a minute and tap Resend."
-                    : `SMS can take a minute. Check the number is right (${target}), or go back and change it.`,
-                )
-              }
-            >
-              {isEmail ? "No email?" : "No SMS?"}
-            </button>
+          <div className="mt-3">
+            <CodeDelivery
+              channel={isEmail ? "email" : "sms"}
+              target={target}
+              resend={() => api.resendCode(acc.contact)}
+              fallbackHref="/sign-up?use=email"
+              onResent={() => setDigits(Array(LEN).fill(""))}
+            />
           </div>
         </fieldset>
-        {info && <Notice tone="success">{info}</Notice>}
         <PrimaryButton loading={loading}>Verify and continue</PrimaryButton>
       </form>
     </OnboardingShell>

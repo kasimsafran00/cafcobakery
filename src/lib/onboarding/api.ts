@@ -11,9 +11,12 @@ import { EMPTY_STATE } from "./types";
 
 export class ApiError extends Error {
   code?: string;
-  constructor(message: string, code?: string) {
+  /** Seconds until Supabase allows another code to be sent (rate limits). */
+  retryAfter?: number;
+  constructor(message: string, code?: string, retryAfter?: number) {
     super(message);
     this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -28,15 +31,19 @@ function friendly(e: { message?: string; code?: string; status?: number } | null
   const m = (e?.message ?? "").toLowerCase();
   if (m.includes("phone") && (m.includes("disabled") || m.includes("provider") || m.includes("not enabled") || m.includes("unsupported")))
     throw new ApiError("Sign-up by mobile number needs SMS, which CAFCO hasn't switched on yet. Please use your email or Google for now.", "phone");
+  const wait = m.match(/after (\d+) seconds?/);
+  if (wait) throw new ApiError(`For security, a new code can be sent in ${wait[1]} seconds.`, "rate", Number(wait[1]));
   if (m.includes("error sending") && (m.includes("sms") || m.includes("otp") || m.includes("phone")))
-    throw new ApiError("We couldn't send the SMS code. Check the number and try again in a minute.", "sms");
+    throw new ApiError("The SMS didn't go through. This is usually the phone network or our SMS service, not you. Try again, or use your email instead.", "sms");
+  if (m.includes("error sending") && m.includes("email"))
+    throw new ApiError("The email didn't go through. Check the address, then try again in a minute.", "email-send");
   if (m.includes("phone not confirmed")) throw new ApiError("Confirm your number first: sign up again with it and type the SMS code.", "unconfirmed");
   if (m.includes("already registered") && m.includes("phone")) throw new ApiError("An account with this mobile number already exists. Sign in instead.", "exists");
   if (m.includes("already registered") || m.includes("already been registered")) throw new ApiError("An account with this email already exists. Sign in instead.", "exists");
   if (m.includes("invalid login")) throw new ApiError("Those sign-in details and password don't match. Check them, or use Forgot password.", "invalid");
   if (m.includes("email not confirmed")) throw new ApiError("Confirm your email first: open the link we sent you, then sign in.", "unconfirmed");
   if (m.includes("expired") || m.includes("invalid") && m.includes("otp")) throw new ApiError("That code is wrong or has expired. Check it, or send a new one.", "otp");
-  if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many tries. Wait a minute and try again.", "rate");
+  if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many codes asked for. Wait a minute, then try again.", "rate", 60);
   if (m.includes("password")) throw new ApiError(e?.message ?? fallback, "password");
   if (e?.code === "42501" || m.includes("permission denied") || m.includes("row-level security"))
     throw new ApiError("CAFCO's database isn't set up to let you in yet. Please tell the CAFCO team (database permissions are missing).", "setup");
@@ -284,4 +291,6 @@ export async function completeOnboarding(): Promise<void> {
   if (error) friendly(error, "Couldn't finish setup.");
 }
 
+export const retryAfter = (e: unknown) => (e instanceof ApiError ? e.retryAfter : undefined);
+export const errorCode = (e: unknown) => (e instanceof ApiError ? e.code : undefined);
 export const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Try again.");

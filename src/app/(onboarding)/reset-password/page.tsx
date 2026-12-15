@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Field, Heading, OnboardingShell, PrimaryButton } from "@/components/onboarding/kit";
+import { CodeDelivery } from "@/components/onboarding/CodeDelivery";
 import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
 import { nextRoute, useOnboarding } from "@/lib/onboarding/store";
@@ -39,16 +40,6 @@ export default function ResetPasswordPage() {
     }
   }
 
-  async function resend() {
-    try {
-      await api.sendPasswordReset(phone!);
-      setError(null);
-      setCode("");
-    } catch (err) {
-      setError(api.errorText(err));
-    }
-  }
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password.length < 8) return setError("Use at least 8 characters");
@@ -76,10 +67,9 @@ export default function ResetPasswordPage() {
         caption: { title: "A fresh key for the shop.", text: "Pick a new password and you’re back in." },
       }}
     >
-      <Heading before="Choose a new" accent="password." sub="Use at least 8 characters." />
+      <Heading before="Choose a new" accent="password." sub={phone && !signedIn ? "Type the 6-digit code from the SMS, then pick your new password." : "Use at least 8 characters."} />
       {phone && !signedIn ? (
         <form onSubmit={onCode} noValidate className="flex flex-col gap-4">
-          <Notice tone="info">{`We sent a 6-digit code by SMS to +91 ${phone.slice(0, 5)} ${phone.slice(5)}. Type it here, then choose your new password.`}</Notice>
           <Field
             label="SMS code"
             inputMode="numeric"
@@ -92,10 +82,14 @@ export default function ResetPasswordPage() {
             }}
             error={error ?? undefined}
           />
+          <CodeDelivery
+            channel="sms"
+            target={`+91 ${phone.slice(0, 5)} ${phone.slice(5)}`}
+            resend={() => api.sendPasswordReset(phone)}
+            fallbackHref="/sign-in?use=email"
+            onResent={() => setCode("")}
+          />
           <PrimaryButton loading={loading}>Check code</PrimaryButton>
-          <button type="button" onClick={resend} className="self-start text-xs font-semibold text-link hover:underline">
-            Send a new code
-          </button>
         </form>
       ) : signedIn === false ? (
         <Notice tone="error">This reset link has expired. Go to Sign in and tap Forgot password again.</Notice>

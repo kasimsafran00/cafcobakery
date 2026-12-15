@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorSummary, Field, Heading, OnboardingShell, PrimaryButton, SocialButtons, StepPills } from "@/components/onboarding/kit";
 import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
@@ -15,10 +15,19 @@ const LABELS = { name: "Your name", contact: "Email or mobile number", password:
 
 export default function SignUpPage() {
   const router = useRouter();
-  const { update } = useOnboarding();
+  const { state, update } = useOnboarding();
   const [values, setValues] = useState<Values>({ name: "", contact: "", password: "" });
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
+
+  // Came back from "Use your email instead" on the SMS code screen: keep the name, ask for an email.
+  const prevName = state.account?.name ?? "";
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("use") !== "email") return;
+    setValues((v) => ({ ...v, name: v.name || prevName, contact: "" }));
+    setHint("No problem. Enter your email address this time and we’ll send the code there.");
+  }, [prevName]);
   const [loading, setLoading] = useState(false);
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -89,6 +98,7 @@ export default function SignUpPage() {
       />
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <ErrorSummary errors={errors} labels={LABELS} />
+        {hint && !notice && <Notice tone="info">{hint}</Notice>}
         {notice && <Notice tone="error">{notice}</Notice>}
         <SocialButtons onPick={(p) => (p === "google" ? google() : setNotice("Apple sign-up is coming soon. Use Google or your email for now."))} />
         <Field

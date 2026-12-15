@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Divider, Field, Heading, OnboardingShell, PrimaryButton, SocialButtons } from "@/components/onboarding/kit";
 import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
@@ -18,6 +18,12 @@ export default function SignInPage() {
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [notice, setNotice] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Came back from "Use your email instead" on the SMS reset screen.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("use") === "email")
+      setNotice({ tone: "info", text: "Enter your email above and tap Forgot password: we’ll email you a reset link instead." });
+  }, []);
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
