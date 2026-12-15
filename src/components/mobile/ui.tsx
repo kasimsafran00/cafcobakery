@@ -16,6 +16,7 @@ const P: Record<string, React.ReactNode> = {
   x: (<><path d="M18 6 6 18M6 6l12 12" /></>),
   arrow: (<><path d="M7 17 17 7M7 7h10v10" /></>),
   back: (<path d="m15 18-6-6 6-6" />),
+  next: (<path d="M5 12h14m-6-6 6 6-6 6" />),
   more: (<><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></>),
   grid: (<><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /></>),
   chart: (<><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M8 17V10M13 17V6M18 17v-4" /></>),
