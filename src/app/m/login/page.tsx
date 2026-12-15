@@ -6,6 +6,7 @@ import { Logo } from "@/components/onboarding/Logo";
 import { useMobile } from "@/components/mobile/store";
 import { Icon } from "@/components/mobile/ui";
 import { cn } from "@/components/ui/cn";
+import { EveningScene, ShopArt } from "@/components/mobile/scene";
 
 /** Mobile login (demo: any phone/email + password opens the owner app). */
 export default function MobileLogin() {
@@ -26,18 +27,19 @@ export default function MobileLogin() {
     setBusy(k);
     setTimeout(() => router.replace("/m"), 650);
   };
-  const input = "flex items-center gap-2.5 rounded-[18px] border border-[#ECE8E0] bg-white px-4 py-3.5 transition-[border-color,box-shadow] focus-within:border-[#FAC02E] focus-within:shadow-[0_0_0_1px_#FAC02E]";
+  const input = "flex items-center gap-2.5 rounded-[16px] border border-transparent bg-[#F5F3EF] px-4 py-3.5 transition-[border-color,box-shadow] focus-within:border-[#FAC02E] focus-within:bg-white focus-within:shadow-[0_0_0_1px_#FAC02E]";
   return (
-    <main className="min-h-dvh pb-8 md:min-h-[912px]">
-      <section className="relative overflow-hidden rounded-b-[40px] bg-[linear-gradient(180deg,#FFD45C,#FFE9A6)] px-5 pt-[max(70px,calc(env(safe-area-inset-top)+40px))] pb-8">
-        <span aria-hidden className="absolute -top-20 -right-8 size-[300px] rounded-full bg-white/25" />
-        <span aria-hidden className="absolute top-[150px] -left-16 size-[180px] rounded-full bg-white/20" />
-        <span className="m-splash-badge relative grid size-24 place-items-center rounded-[30px] bg-white shadow-[0_12px_28px_rgba(153,97,0,0.2)]"><Logo size={0.62} /></span>
-        <h1 className="relative mt-6 text-[30px] font-bold tracking-[-0.02em] text-[#171A1F]">Welcome back</h1>
-        <p className="relative mt-1 text-[14px] font-semibold text-[#4F3F12]">Log in to see today&apos;s sales, stock and dues.</p>
-      </section>
-
-      <form className="m-in space-y-3.5 px-5 pt-6" onSubmit={(e) => { e.preventDefault(); if (ok) go("login"); }}>
+    <main className="relative min-h-dvh overflow-hidden pb-3 md:min-h-[912px]">
+      <EveningScene ground={300} moon="right-[150px] top-[84px] size-11">
+        <ShopArt name="Sunrise Wholesale" width={190} className="!left-auto right-[-6px] !translate-x-0" />
+      </EveningScene>
+      <div className="relative h-[300px] px-5 pt-[max(70px,calc(env(safe-area-inset-top)+40px))]">
+        <span className="m-splash-badge relative grid size-24 place-items-center rounded-[30px] bg-white shadow-[0_12px_28px_rgba(0,0,0,0.3)]"><Logo size={0.62} /></span>
+      </div>
+      <div className="m-in relative mx-3 rounded-[40px] bg-white px-3 pt-8 pb-4">
+        <h1 className="text-center text-[28px] font-bold tracking-[-0.02em] text-[#171A1F]">Welcome back</h1>
+        <p className="mt-1 text-center text-[14px] text-[#6B6F76]">Log in to see today&apos;s sales, stock and dues.</p>
+      <form className="space-y-3.5 px-3 pt-6" onSubmit={(e) => { e.preventDefault(); if (ok) go("login"); }}>
         <label className="block space-y-1.5">
           <span className="text-[12.5px] font-semibold text-[#4A4E57]">Phone or email</span>
           <span className={input}>
@@ -80,12 +82,13 @@ export default function MobileLogin() {
         <button type="button" onClick={() => go("demo")} disabled={!!busy}
           className="m-press flex w-full items-center justify-center gap-2 rounded-full bg-[#22252A] py-4 text-[15px] font-semibold text-white">
           {busy === "demo" ? <span className="m-spin size-[18px] rounded-full border-2 border-white border-t-transparent" /> : <Icon name="star" size={16} className="text-[#FAC02E]" />}
-          Try the demo bakery
+          Try the demo business
         </button>
         <p className="pt-3 text-center text-[13.5px] font-semibold text-[#4A4E57]">
           New to CAFCO? <button type="button" onClick={() => router.push("/m/start")} className="m-press font-bold text-[#9E6105]">Create account</button>
         </p>
       </form>
+      </div>
     </main>
   );
 }

@@ -465,9 +465,11 @@ body {
 .m-confetti { animation: m-confetti 2.4s cubic-bezier(0.3, 0.4, 0.6, 1) both; }
 @keyframes m-sign { 0% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 60% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
 .m-sign { animation: m-sign 0.9s 0.7s ease-in-out both; transform-origin: 50% 0; }
+@keyframes m-twinkle { 50% { opacity: 0.25; } }
+.m-twinkle { animation: m-twinkle 3s ease-in-out infinite; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .m-grow, .m-bar, .m-pop, .m-in > *, .m-splash-badge, .m-splash-text, .m-ring, .m-load-dot, .m-splash-pop, .m-shine, .m-ripple, .m-halo, .m-rise, .m-caret, .m-confetti, .m-sign { animation: none; }
+  .m-grow, .m-bar, .m-pop, .m-in > *, .m-splash-badge, .m-splash-text, .m-ring, .m-load-dot, .m-splash-pop, .m-shine, .m-ripple, .m-halo, .m-rise, .m-caret, .m-confetti, .m-sign, .m-twinkle { animation: none; }
   .m-press:not(:disabled):active { scale: none; }
 }

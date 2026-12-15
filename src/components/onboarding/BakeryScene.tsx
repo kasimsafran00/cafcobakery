@@ -94,7 +94,7 @@ export function BakeryScene(props: SceneProps) {
   );
 }
 
-function EmptyPlot({ reservedFor }: { reservedFor?: string | null }) {
+export function EmptyPlot({ reservedFor }: { reservedFor?: string | null }) {
   return (
     <div className="relative flex items-end">
       <div className="anim-pop grid aspect-square w-[62%] place-items-center rounded-sm border-2 border-dashed border-[#a07a55]">
@@ -132,13 +132,13 @@ function useBuildClock() {
   return (ms: number) => Math.max(0, ms - since);
 }
 
-function Shop({ signTop = "EST. 2026", signName, address, stocked, open, van, crew = [], night }: SceneProps) {
+export function Shop({ signTop = "EST. 2026", signName, address, stocked, open, van, crew = [], night, crop }: SceneProps & { crop?: boolean }) {
   const lit = night || open;
   const at = useBuildClock();
   const b = (ms: number) => d(at(ms));
   return (
     <div className="relative">
-      <svg viewBox="0 0 640 520" className="w-full overflow-visible">
+      <svg viewBox={crop ? "-4 -4 478 516" : "0 0 640 520"} className="w-full overflow-visible">
         {/* Base, then walls rise from the ground */}
         <rect className="anim-rise" style={b(0)} x="0" y="470" width="470" height="40" fill={WOOD} />
         <rect
@@ -268,7 +268,7 @@ function Shop({ signTop = "EST. 2026", signName, address, stocked, open, van, cr
   );
 }
 
-function ShelfGoods({ base }: { base: number }) {
+export function ShelfGoods({ base }: { base: number }) {
   const tag = (x: number, y: number, t: string, delay: number) => (
     <g key={t + x} className="anim-pop" style={d(base + delay)}>
       <rect x={x} y={y} width="34" height="15" rx="2" fill={CREAM} />
@@ -311,7 +311,7 @@ function Plant({ x }: { x: number }) {
   );
 }
 
-function Van({ label, base }: { label: string; base: number }) {
+export function Van({ label, base }: { label: string; base: number }) {
   const wheel = (cx: number) => (
     <g className="anim-wheel" style={{ transformOrigin: `${cx}px 488px` }}>
       <circle cx={cx} cy="488" r="13" fill={ESPRESSO} />

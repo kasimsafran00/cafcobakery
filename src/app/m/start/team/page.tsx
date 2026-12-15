@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { Avatar, Icon, Sheet } from "@/components/mobile/ui";
-import { ROLES, StepShell, inputBox, inputText, useOnboard, type Member } from "@/components/mobile/onboard";
+import { CrewArt } from "@/components/mobile/scene";
+import { ROLES, StepShell, field, fieldText, useOnboard, type Member } from "@/components/mobile/onboard";
 
 const initials = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 const TINT = ["#FFE9A8", "#E5F5EC", "#E9EEFF", "#F2EAFD", "#FDEDE3"];
@@ -22,7 +23,8 @@ export default function Team() {
   const add = () => { setTeam((t) => [...t, { ...draft, name: draft.name.trim(), phone: draft.phone.replace(/\D/g, "") }]); setDraft({ name: "", phone: "", role: draft.role }); setOpen(false); };
 
   return (
-    <StepShell step={4} back="/m/start/products" title="Who works with you?" sub="Add your staff now, or later from Account. They get an SMS invite."
+    <StepShell step={4} back="/m/start/items" title="Who works with you?" sub="Sales staff, billing, stock keepers and drivers each get their own login by SMS."
+      art={<CrewArt crew={[{ initials: initials(data.name || "You"), name: (data.name || "You").split(" ")[0], role: "Owner" }, ...(team.length ? team : [{ name: "Rahul", phone: "", role: "Driver" }]).map((m) => ({ initials: initials(m.name), name: m.name.split(" ")[0], role: m.role }))]} />}
       skip={() => done([])} cta={team.length ? `Invite ${team.length} ${team.length > 1 ? "people" : "person"}` : "I'll do this later"} onNext={() => done(team)}>
       <div className="space-y-2.5">
         <div className="flex items-center gap-3 rounded-[22px] border border-[#ECE8E0] bg-white p-3">
@@ -43,24 +45,15 @@ export default function Team() {
           <span className="text-[14.5px] font-bold">Add a person</span>
         </button>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {([["receipt", "Sales & Billing", "Make bills"], ["box", "Stock", "Update stock"], ["truck", "Driver", "Deliver orders"]] as const).map(([i, a, b]) => (
-          <div key={a} className="rounded-[18px] bg-[#F7F5F1] p-2.5">
-            <Icon name={i} size={18} className="mx-auto text-[#9E6105]" />
-            <p className="mt-1.5 text-[12px] font-bold">{a}</p><p className="text-[11px] font-semibold text-[#4A4E57]">{b}</p>
-          </div>
-        ))}
-      </div>
-
-      <Sheet open={open} onClose={() => setOpen(false)} title="Add a person" sub="They'll get an SMS to join your bakery.">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Add a person" sub="They'll get an SMS to join your business.">
         <label className="block space-y-1.5">
           <span className="text-[12.5px] font-semibold text-[#4A4E57]">Name</span>
-          <span className={inputBox}><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Rahul M" className={inputText} /></span>
+          <span className={field}><input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Rahul M" className={fieldText} /></span>
         </label>
         <label className="block space-y-1.5">
           <span className="text-[12.5px] font-semibold text-[#4A4E57]">Mobile number</span>
-          <span className={inputBox}><span className="border-r border-[#ECE8E0] pr-3 text-[15px] font-semibold">+91</span>
-            <input value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value.replace(/[^\d ]/g, "").slice(0, 11) })} placeholder="98470 12002" inputMode="numeric" className={inputText} /></span>
+          <span className={field}><span className="border-r border-[#ECE8E0] pr-3 text-[15px] font-semibold">+91</span>
+            <input value={draft.phone} onChange={(e) => setDraft({ ...draft, phone: e.target.value.replace(/[^\d ]/g, "").slice(0, 11) })} placeholder="98470 12002" inputMode="numeric" className={fieldText} /></span>
         </label>
         <div className="space-y-2">
           <p className="text-[12.5px] font-semibold text-[#4A4E57]">Role</p>
