@@ -470,9 +470,12 @@ export function DateRange({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn("rounded-[8px] px-1.5 py-1 text-[12px] leading-[16.9px] font-semibold whitespace-pre text-[#1a1c21] hover:bg-white", className)}
+        aria-label={`Date range: ${range}. Change`}
+        className={cn("inline-flex items-center gap-1.5 rounded-[8px] px-1.5 py-1 text-[12px] leading-[16.9px] font-semibold whitespace-pre text-[#1a1c21] hover:bg-white", className)}
       >
-        {`▣  ${range}`}
+        <Icon name="calendar" className="size-4 shrink-0" />
+        <span>{range}</span>
+        <Icon name="chevron" className="size-3.5 shrink-0 opacity-70" />
       </button>
       <OptionsDialog
         open={open}

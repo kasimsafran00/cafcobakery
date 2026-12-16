@@ -54,7 +54,7 @@ export default function DashboardPage() {
             <Icon name="filter" className="size-4" />
           </span>
         </form>
-        <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41]">
+        <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!gap-2 [&_svg]:text-[#fac02e] [&_svg:last-child]:!text-white [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41]">
           <DateRange />
         </span>
         <span className="[&>a]:!size-[40px] [&>a]:!rounded-full [&>a]:!border [&>a]:!border-[#3a3e45] [&>a]:!bg-[#2c3036] [&_img]:[filter:brightness(0)_invert(1)] relative after:pointer-events-none after:absolute after:top-[9px] after:right-[10px] after:size-[8px] after:rounded-full after:bg-[#fac02e] [&>a:hover]:!bg-[#353a41]">
