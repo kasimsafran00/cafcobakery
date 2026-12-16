@@ -11,7 +11,6 @@ import { CATEGORIES, INCOMING, INVENTORY, inr, stockStatus, type Category, type 
  * desktop shell. Items below their reorder level start in the reorder basket.
  */
 
-const PAGE = 9;
 const ORDER: Record<StockStatus, number> = { "Out of stock": 0, Critical: 1, Low: 2, "In stock": 3 };
 const LABEL: Record<StockStatus, string> = { "Out of stock": "Out of stock", Critical: "Critical", Low: "Low", "In stock": "Healthy" };
 const CHIP: Record<StockStatus, string> = {
@@ -31,7 +30,6 @@ export default function InventoryPage() {
   const [tab, setTab] = useState<Category | "All">("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
   const [basket, setBasket] = useState<Record<string, number>>(() =>
     Object.fromEntries(INVENTORY.filter((i) => i.category !== "Finished goods" && stockStatus(i) !== "In stock").map((i) => [i.sku, suggest(i)])),
   );
@@ -49,9 +47,8 @@ export default function InventoryPage() {
       (a, b) => ORDER[stockStatus(a)] - ORDER[stockStatus(b)] || a.qty / a.reorderAt - b.qty / b.reorderAt,
     );
   }, [tab, q]);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  const cur = Math.min(page, pages);
-  const shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
+  // Every matching product, scrolled inside the card area (kasim: scroll, no 1/3 pager).
+  const shown = rows;
 
   const inBasket = INVENTORY.filter((i) => basket[i.sku]);
   const groups = Array.from(new Set(inBasket.map((i) => i.supplier))).map((s) => ({ supplier: s, items: inBasket.filter((i) => i.supplier === s) }));
@@ -66,7 +63,7 @@ export default function InventoryPage() {
 
   return (
     <Page>
-      <PageHeader title="Inventory" sub={`${INVENTORY.length} products  ·  Last stock count 30 Nov, 6:30 PM`} search="Search product name or SKU" onSearch={(v) => { setQ(v); setPage(1); }} />
+      <PageHeader title="Inventory" sub={`${INVENTORY.length} products  ·  Last stock count 30 Nov, 6:30 PM`} search="Search product name or SKU" onSearch={setQ} />
       <Main>
         {/* Stock health */}
         <section className="flex flex-col gap-3 rounded-[18px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] px-[22px] py-3.5 lg:h-[120px] lg:shrink-0">
@@ -103,23 +100,16 @@ export default function InventoryPage() {
               <Tabs
                 label="Category"
                 value={tab}
-                onChange={(t) => {
-                  setTab(t);
-                  setPage(1);
-                }}
+                onChange={setTab}
                 items={[
                   { id: "All", label: "All", count: INVENTORY.length },
                   ...CATEGORIES.map((c) => ({ id: c, label: SHORT[c], count: INVENTORY.filter((i) => i.category === c).length })),
                 ]}
               />
               <Spacer />
-              {pages > 1 && (
-                <span className="flex items-center gap-1 text-[12px] font-medium text-[#6b707a]">
-                  <button type="button" aria-label="Previous page" disabled={cur === 1} onClick={() => setPage(cur - 1)} className="rounded-[8px] border border-[#cfcfcf] px-2 py-1 disabled:opacity-40">‹</button>
-                  <span className="px-1">{cur} / {pages}</span>
-                  <button type="button" aria-label="Next page" disabled={cur === pages} onClick={() => setPage(cur + 1)} className="rounded-[8px] border border-[#cfcfcf] px-2 py-1 disabled:opacity-40">›</button>
-                </span>
-              )}
+              <span className="text-[12px] font-medium text-[#6b707a]">
+                {rows.length} {rows.length === 1 ? "product" : "products"}
+              </span>
               <div className="flex rounded-[10px] border border-[#e6e6e6] bg-white p-0.5">
                 {(["grid", "list"] as const).map((v) => (
                   <button
@@ -137,13 +127,13 @@ export default function InventoryPage() {
             </div>
 
             {view === "grid" ? (
-              <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-3">
+              <div className="-mr-2 grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-2 pb-1 sm:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[224px]">
                 {shown.map((i) => (
                   <StockCard key={i.sku} item={i} qty={basket[i.sku]} onAdd={() => setQty(i.sku, suggest(i))} onRemove={() => setQty(i.sku, 0)} />
                 ))}
               </div>
             ) : (
-              <div className="min-h-0 flex-1 overflow-hidden rounded-[18px] border border-[#ece8e0] bg-white px-4 py-3">
+              <div className="min-h-0 flex-1 overflow-y-auto rounded-[18px] border border-[#ece8e0] bg-white px-4 py-3">
                 <Table cols="minmax(0,1fr) 110px 90px 90px 110px" head={[{ label: "Product" }, { label: "In stock", align: "right" }, { label: "Reorder at", align: "right" }, { label: "Status", align: "right" }, { label: "", align: "right" }]}>
                   {shown.map((i, n) => {
                     const st = stockStatus(i);

@@ -21,6 +21,16 @@ export const PRICE_LIST: PriceItem[] = [
   { name: "Sandwich loaf", unit: "pcs", rate: 45 },
   { name: "Cake (Assorted)", unit: "kg", rate: 500 },
   { name: "Rusk", unit: "packs", rate: 50 },
+  { name: "Brown Bread", unit: "pcs", rate: 50 },
+  { name: "Fruit Bread", unit: "pcs", rate: 55 },
+  { name: "Cream Bun", unit: "pcs", rate: 20 },
+  { name: "Croissant", unit: "pcs", rate: 35 },
+  { name: "Veg Puff", unit: "pcs", rate: 18 },
+  { name: "Egg Puff", unit: "pcs", rate: 22 },
+  { name: "Donut", unit: "pcs", rate: 30 },
+  { name: "Butter Cookies", unit: "packs", rate: 80 },
+  { name: "Plum Cake", unit: "kg", rate: 450 },
+  { name: "Pizza Base", unit: "pcs", rate: 25 },
 ];
 
 /* ───────── Bills ───────── */
