@@ -21,7 +21,7 @@ import { Icon, type IconName } from "./icons";
 export function Page({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-full w-full bg-[#22252a] leading-[normal] lg:flex lg:h-full lg:flex-col lg:pt-[64px]">
-      <div className="min-h-full bg-[#f5f3ef] px-5 pb-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
+      <div className="fx-panel min-h-full bg-[#f5f3ef] px-5 pb-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
         {children}
       </div>
     </div>
@@ -84,7 +84,7 @@ export function PageHeader({
 }) {
   return (
     <>
-      <TopBar search={search} onSearch={onSearch} className="-mx-5 sm:-mx-8 lg:absolute lg:inset-x-0 lg:top-0 lg:mx-0" />
+      <TopBar search={search} onSearch={onSearch} className="fx-keep -mx-5 sm:-mx-8 lg:absolute lg:inset-x-0 lg:top-0 lg:mx-0" />
       <header className="mt-6 lg:mt-0 lg:h-[48px] lg:shrink-0">
         <h1 className="text-[26px] leading-none font-bold whitespace-nowrap text-[#14171c] lg:text-[28px]">{title}</h1>
         <p className="mt-1.5 text-[15px] font-medium whitespace-nowrap text-[#4a4f57]">{sub}</p>

@@ -36,7 +36,7 @@ export default function DashboardPage() {
       <TopBar search="Search products, bills, customers..." className="px-5 sm:px-8" />
 
       {/* Light panel with the page */}
-      <div className="fx-stagger flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
+      <div className="fx-panel flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
         <div className="flex flex-wrap items-end justify-between gap-3 lg:h-[48px]">
           <div>
             <h1 className="text-[26px] leading-none font-bold text-[#14171c] lg:text-[28px]">Manager Dashboard</h1>
