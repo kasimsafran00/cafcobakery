@@ -63,7 +63,7 @@ export default function DashboardPage() {
       </header>
 
       {/* Light panel with the page */}
-      <div className="fx-stagger flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:rounded-t-[28px] lg:pt-[20px] lg:pr-[28px] lg:pb-[14px] lg:pl-[24px]">
+      <div className="fx-stagger flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
         <div className="flex flex-wrap items-end justify-between gap-3 lg:h-[48px]">
           <div>
             <h1 className="text-[26px] leading-none font-bold text-[#14171c] lg:text-[28px]">Manager Dashboard</h1>
@@ -79,11 +79,11 @@ export default function DashboardPage() {
 
       <HeroCard />
 
-      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[250px] lg:grid-cols-[690fr_417fr]">
+      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[244px] lg:grid-cols-[690fr_417fr]">
         <SalesTrend />
         <TopSelling />
       </div>
-      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[256px] lg:grid-cols-[417fr_690fr]">
+      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[248px] lg:grid-cols-[417fr_690fr]">
         <CustomerDues />
         <LowStock onOrder={(a) => say(`${a} added to your purchase list`)} />
       </div>
