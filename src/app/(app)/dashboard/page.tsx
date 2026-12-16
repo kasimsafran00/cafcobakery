@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { DateRange } from "@/components/app/flow";
 import { Bell } from "@/components/app/kit";
+import { Icon } from "@/components/app/icons";
 import {
   DUES,
   DUES_SUMMARY,
@@ -31,43 +32,61 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="fx-stagger min-h-full w-full bg-[#f5f3ef] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-[17px] lg:pl-[31px]">
-      {/* Header */}
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
-        <div className="lg:w-[400px] lg:shrink-0">
-          <h1 className="text-[26px] leading-[19.5px] font-bold text-[#14171c] lg:text-[30px]">Manager Dashboard</h1>
-          <p className="mt-px text-[16px] leading-[39px] font-medium text-[#4a4f57] lg:text-[17px]">
-            Overview of today&apos;s business operations
-          </p>
-        </div>
+    <div className="min-h-full w-full bg-[#22252a] leading-[normal] lg:flex lg:h-full lg:flex-col">
+      {/* Dark top bar, continuous with the sidebar (Quantro reference) */}
+      <header className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-8 lg:h-[64px] lg:flex-nowrap lg:py-0 lg:pr-[30px] lg:pl-[8px]">
         <form
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
             say("Search opens with the Sales & bills module");
           }}
-          className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] px-[14px] sm:w-[400px] lg:ml-[32px] lg:shrink-0"
+          className="flex h-[42px] w-full items-center gap-2.5 rounded-full border border-[#3a3e45] bg-[#2c3036] pr-1.5 pl-4 sm:w-[420px]"
         >
-          <Image src="/dashboard/search.svg" alt="" width={18} height={18} />
+          <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70 invert" />
           <input
             aria-label="Search products, bills, customers"
             placeholder="Search products, bills, customers..."
-            className="w-full bg-transparent text-[14px] font-normal text-[#424242] outline-none placeholder:text-[#424242]"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
+            style={{ outline: "none" }}
           />
+          <span className="grid size-[30px] place-items-center rounded-full bg-[#3a3e45] text-white/80" aria-hidden>
+            <Icon name="filter" className="size-4" />
+          </span>
         </form>
-        <DateRange className="text-[14px] font-medium lg:ml-auto" />
-        <Bell className="lg:ml-4" />
+        <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41]">
+          <DateRange />
+        </span>
+        <span className="[&>a]:!size-[40px] [&>a]:!rounded-full [&>a]:!border [&>a]:!border-[#3a3e45] [&>a]:!bg-[#2c3036] [&_img]:[filter:brightness(0)_invert(1)] relative after:pointer-events-none after:absolute after:top-[9px] after:right-[10px] after:size-[8px] after:rounded-full after:bg-[#fac02e] [&>a:hover]:!bg-[#353a41]">
+          <Bell />
+        </span>
       </header>
+
+      {/* Light panel with the page */}
+      <div className="fx-stagger flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:rounded-t-[28px] lg:pt-[20px] lg:pr-[28px] lg:pb-[14px] lg:pl-[24px]">
+        <div className="flex flex-wrap items-end justify-between gap-3 lg:h-[48px]">
+          <div>
+            <h1 className="text-[26px] leading-none font-bold text-[#14171c] lg:text-[28px]">Manager Dashboard</h1>
+            <p className="mt-1.5 text-[15px] font-medium text-[#4a4f57]">Overview of today&apos;s business operations</p>
+          </div>
+          <Link href="/sales/new" className="flex items-center gap-2 rounded-full bg-[#22252a] py-2.5 pr-4 pl-3.5 text-[13.5px] font-semibold text-white hover:bg-[#33373d]">
+            <span className="grid size-5 place-items-center rounded-full bg-[#fac02e] text-[#171a1f]">
+              <Icon name="plus" className="size-3.5" />
+            </span>
+            New bill
+          </Link>
+        </div>
 
       <HeroCard />
 
-      <div className="fx-stagger mt-[13px] grid gap-[13px] lg:h-[260px] lg:grid-cols-[690fr_417fr]">
+      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[250px] lg:grid-cols-[690fr_417fr]">
         <SalesTrend />
         <TopSelling />
       </div>
-      <div className="fx-stagger mt-[13px] grid gap-[13px] lg:h-[266px] lg:grid-cols-[417fr_690fr]">
+      <div className="fx-stagger mt-[12px] grid gap-[12px] lg:h-[256px] lg:grid-cols-[417fr_690fr]">
         <CustomerDues />
         <LowStock onOrder={(a) => say(`${a} added to your purchase list`)} />
+      </div>
       </div>
 
       {toast && (
@@ -97,7 +116,7 @@ function HeroCard() {
   const pct = Math.min(100, Math.round((h.sales / h.target) * 100));
   const filled = Math.round(pct / 10);
   return (
-    <section className="mt-5 flex flex-col overflow-hidden rounded-[26px] border border-[#ece8e0] bg-white lg:mt-[13px] lg:h-[340px] lg:flex-row">
+    <section className="mt-5 flex flex-col overflow-hidden rounded-[26px] border border-[#ece8e0] bg-white lg:mt-[12px] lg:h-[324px] lg:flex-row">
       <div className="relative flex min-w-0 flex-col items-start rounded-[26px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] pt-[30px] pr-[28px] pb-[26px] pl-[34px] lg:flex-[506]">
         <div className="flex w-full items-center justify-between">
           <p className="flex items-center gap-2 rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[12px] font-bold text-[#ffe4b4]">

@@ -12,6 +12,7 @@ const P = {
   search: "M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4",
   bell: "M6 16V11a6 6 0 1112 0v5l2 2H4zM10 21h4",
   plus: "M12 5v14M5 12h14",
+  filter: "M4 6h16M7 12h10M10 18h4",
   export: "M12 3v12M7 8l5-5 5 5M4 15v5h16v-5",
   cart: "M3 4h2l2.4 11h11l2-8H6.2M9 20a1 1 0 100-2 1 1 0 000 2zM18 20a1 1 0 100-2 1 1 0 000 2z",
   rupee: "M7 4h10M7 8h10M7 4h3a4 4 0 010 8H7l8 8",
