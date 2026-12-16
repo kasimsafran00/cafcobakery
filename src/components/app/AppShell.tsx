@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className="min-h-dvh min-w-0 flex-1 bg-canvas lg:h-full lg:min-h-0 lg:overflow-y-auto">
+      <main className="min-h-dvh min-w-0 flex-1 bg-[#22252a] lg:h-full lg:min-h-0 lg:overflow-y-auto">
         <ToastProvider>{children}</ToastProvider>
       </main>
     </div>
