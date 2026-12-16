@@ -5,8 +5,7 @@ import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
-import { DateRange } from "@/components/app/flow";
-import { Bell } from "@/components/app/kit";
+import { TopBar } from "@/components/app/kit";
 import { Icon } from "@/components/app/icons";
 import {
   DUES,
@@ -34,33 +33,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-full w-full bg-[#22252a] leading-[normal] lg:flex lg:h-full lg:flex-col">
       {/* Dark top bar, continuous with the sidebar (Quantro reference) */}
-      <header className="flex flex-wrap items-center gap-3 px-5 py-3 sm:px-8 lg:h-[64px] lg:flex-nowrap lg:py-0 lg:pr-[30px] lg:pl-[8px]">
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            say("Search opens with the Sales & bills module");
-          }}
-          className="flex h-[42px] w-full items-center gap-2.5 rounded-full border border-[#3a3e45] bg-[#2c3036] pr-1.5 pl-4 sm:w-[420px]"
-        >
-          <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70 invert" />
-          <input
-            aria-label="Search products, bills, customers"
-            placeholder="Search products, bills, customers..."
-            className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
-            style={{ outline: "none" }}
-          />
-          <span className="grid size-[30px] place-items-center rounded-full bg-[#3a3e45] text-white/80" aria-hidden>
-            <Icon name="filter" className="size-4" />
-          </span>
-        </form>
-        <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!gap-2 [&_svg]:text-[#fac02e] [&_svg:last-child]:!text-white [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41]">
-          <DateRange />
-        </span>
-        <span className="[&>a]:!size-[40px] [&>a]:!rounded-full [&>a]:!border [&>a]:!border-[#3a3e45] [&>a]:!bg-[#2c3036] [&_img]:[filter:brightness(0)_invert(1)] relative after:pointer-events-none after:absolute after:top-[9px] after:right-[10px] after:size-[8px] after:rounded-full after:bg-[#fac02e] [&>a:hover]:!bg-[#353a41]">
-          <Bell />
-        </span>
-      </header>
+      <TopBar search="Search products, bills, customers..." className="px-5 sm:px-8" />
 
       {/* Light panel with the page */}
       <div className="fx-stagger flex-1 bg-[#f5f3ef] px-5 py-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">

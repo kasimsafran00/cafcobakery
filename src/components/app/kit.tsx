@@ -12,16 +12,61 @@ import { Icon, type IconName } from "./icons";
 /*
  * Shared pieces for the owner screens, measured from the final desktop designs
  * (Figma 1048:4946 and the "Desktop screens • final style" section 1086:3105).
- * On desktop every screen is a 1440 x 1024 canvas: header at 42px, main
- * content 884px tall from 124px, 16px bottom margin. AppShell scales it to fit.
+ * On desktop every screen is a 1440 x 1024 canvas: dark 64px top bar, then a
+ * rounded light panel (12px gap right and bottom). AppShell scales it to fit.
  */
 
 /* ───────── Page frame ───────── */
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-full w-full bg-[#f5f3ef] px-5 py-8 leading-[normal] sm:px-8 lg:pt-[42px] lg:pr-[42px] lg:pb-4 lg:pl-[31px]">
-      {children}
+    <div className="relative min-h-full w-full bg-[#22252a] leading-[normal] lg:flex lg:h-full lg:flex-col lg:pt-[64px]">
+      <div className="min-h-full bg-[#f5f3ef] px-5 pb-6 sm:px-8 lg:mr-[12px] lg:mb-[12px] lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:rounded-[28px] lg:pt-[18px] lg:pr-[24px] lg:pb-[14px] lg:pl-[24px]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Dark top bar (search, date range, bell) shared by every owner screen. */
+export function TopBar({
+  search,
+  onSearch,
+  className,
+}: {
+  search: string;
+  onSearch?: (q: string) => void;
+  className?: string;
+}) {
+  const toast = useToastContext();
+  return (
+    <div className={cn("flex flex-wrap items-center gap-3 bg-[#22252a] py-3 lg:h-[64px] lg:flex-nowrap lg:py-0 lg:pr-[30px] lg:pl-[8px]", className)}>
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!onSearch) toast?.("Search is coming soon");
+        }}
+        className="flex h-[42px] w-full items-center gap-2.5 rounded-full border border-[#3a3e45] bg-[#2c3036] pr-1.5 pl-4 sm:w-[420px]"
+      >
+        <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70 invert" />
+        <input
+          aria-label={search}
+          placeholder={search}
+          onChange={onSearch ? (e) => onSearch(e.target.value) : undefined}
+          className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
+          style={{ outline: "none" }}
+        />
+        <span className="grid size-[30px] place-items-center rounded-full bg-[#3a3e45] text-white/80" aria-hidden>
+          <Icon name="filter" className="size-4" />
+        </span>
+      </form>
+      <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!gap-2 [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41] [&_svg]:text-[#fac02e] [&_svg:last-child]:!text-white">
+        <DateRange />
+      </span>
+      <span className="relative after:pointer-events-none after:absolute after:top-[9px] after:right-[10px] after:size-[8px] after:rounded-full after:bg-[#fac02e] [&_img]:[filter:brightness(0)_invert(1)] [&>a]:!size-[40px] [&>a]:!rounded-full [&>a]:!border [&>a]:!border-[#3a3e45] [&>a]:!bg-[#2c3036] [&>a:hover]:!bg-[#353a41] [&>a[aria-current=page]]:!border-[#fac02e]">
+        <Bell />
+      </span>
     </div>
   );
 }
@@ -37,32 +82,14 @@ export function PageHeader({
   search: string;
   onSearch?: (q: string) => void;
 }) {
-  const toast = useToastContext();
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-4 lg:h-[60px] lg:flex-nowrap lg:gap-0">
-      <div className="lg:w-[312px] lg:shrink-0">
-        <h1 className="text-[26px] leading-[19.5px] font-bold whitespace-nowrap text-[#14171c] lg:text-[30px]">{title}</h1>
-        <p className="mt-px text-[15px] leading-[39px] font-medium whitespace-nowrap text-[#4a4f57] lg:text-[16px]">{sub}</p>
-      </div>
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!onSearch) toast?.("Search is coming soon");
-        }}
-        className="flex h-11 w-full items-center gap-2.5 rounded-[12px] border border-[#e0dbcf] bg-white/60 px-[14px] sm:w-[400px] lg:ml-[91px] lg:shrink-0"
-      >
-        <Image src="/dashboard/search.svg" alt="" width={18} height={18} />
-        <input
-          aria-label={search}
-          placeholder={search}
-          onChange={onSearch ? (e) => onSearch(e.target.value) : undefined}
-          className="w-full bg-transparent text-[13px] text-[#424242] outline-none placeholder:text-[#424242]"
-        />
-      </form>
-      <DateRange className="lg:ml-auto" />
-      <Bell className="lg:ml-4" />
-    </header>
+    <>
+      <TopBar search={search} onSearch={onSearch} className="-mx-5 sm:-mx-8 lg:absolute lg:inset-x-0 lg:top-0 lg:mx-0" />
+      <header className="mt-6 lg:mt-0 lg:h-[48px] lg:shrink-0">
+        <h1 className="text-[26px] leading-none font-bold whitespace-nowrap text-[#14171c] lg:text-[28px]">{title}</h1>
+        <p className="mt-1.5 text-[15px] font-medium whitespace-nowrap text-[#4a4f57]">{sub}</p>
+      </header>
+    </>
   );
 }
 
@@ -84,7 +111,7 @@ export function Bell({ className }: { className?: string }) {
 
 /** The 884px main area under the header: toolbar, KPI row and body. */
 export function Main({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("fx-stagger mt-6 flex flex-col gap-4 lg:mt-[22px] lg:h-[884px]", className)}>{children}</div>;
+  return <div className={cn("fx-stagger mt-6 flex flex-col gap-4 lg:mt-[14px] lg:min-h-0 lg:flex-1", className)}>{children}</div>;
 }
 
 export function Toolbar({ children }: { children: React.ReactNode }) {

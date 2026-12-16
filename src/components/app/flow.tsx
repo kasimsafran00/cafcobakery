@@ -91,7 +91,7 @@ export function FlowPage({
       <PageHeader title={title} sub={sub} search={search} />
       {onSubmit ? (
         <form
-          className="fx-stagger mt-6 flex flex-col gap-6 lg:mt-[22px]"
+          className="fx-stagger mt-6 flex flex-col gap-6 lg:mt-[14px]"
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit();
@@ -100,7 +100,7 @@ export function FlowPage({
           {body}
         </form>
       ) : (
-        <div className="fx-stagger mt-6 flex flex-col gap-6 lg:mt-[22px]">{body}</div>
+        <div className="fx-stagger mt-6 flex flex-col gap-6 lg:mt-[14px]">{body}</div>
       )}
     </Page>
   );
