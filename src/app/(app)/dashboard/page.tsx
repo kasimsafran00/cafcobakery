@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { CountUp } from "@/components/ui/CountUp";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/components/ui/cn";
 import { DateRange } from "@/components/app/flow";
 import { Bell } from "@/components/app/kit";
@@ -79,285 +79,271 @@ export default function DashboardPage() {
   );
 }
 
-/* ───────── Hero card: kasim's original design, as in the final dashboard (Figma 1048:4946) ───────── */
+/* ───────── Version B: bento pastel. Hero = target gauge, pastel KPI tiles, bar trend, donut top sellers ───────── */
+
+function Gauge({ pct }: { pct: number }) {
+  return (
+    <svg viewBox="0 0 220 120" className="w-[310px]" aria-hidden>
+      <defs>
+        <linearGradient id="g-amber" x1="0" x2="1">
+          <stop offset="0" stopColor="#ffd25e" />
+          <stop offset="1" stopColor="#f59e0b" />
+        </linearGradient>
+      </defs>
+      <path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="#f1ece1" strokeWidth="18" strokeLinecap="round" />
+      <path pathLength={1} d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="url(#g-amber)" strokeWidth="18" strokeLinecap="round" strokeDasharray={`${pct / 100} 1`} />
+    </svg>
+  );
+}
 
 function HeroCard() {
   const h = HERO.today;
   const pct = Math.min(100, Math.round((h.sales / h.target) * 100));
   return (
-    <section className="mt-5 flex flex-col lg:mt-[13px] overflow-hidden rounded-[26px] border border-[#ece8e0] bg-white lg:h-[340px] lg:flex-row">
-      <div className="flex min-w-0 flex-col items-start gap-[13px] rounded-[26px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] pt-[42px] pr-[32px] pb-[28px] pl-[36px] lg:flex-[506]">
-        <p className="rounded-[20px] bg-[#333b40] px-3 py-[7px] text-[12px] font-bold whitespace-pre text-[#ffe4b4]">TODAY</p>
-        <p className="text-[16px] font-medium text-[#292b2e]">{h.label}</p>
-        <p className="text-[48px] leading-[normal] font-bold whitespace-nowrap text-[#292b2e] tabular-nums"><CountUp text={`₹ ${h.sales.toLocaleString("en-IN")}`} duration={1200} /></p>
-        <p className="flex items-center rounded-[10px] bg-[#e8f7eb] px-3 py-2">
-          <span className="text-[14px] font-bold text-[#1f8c5e]">{h.growth}</span>
-          <span className="text-[14px] font-medium whitespace-pre text-[#4a4f57]">{`  ${h.vs}`}</span>
-        </p>
-        <p className="text-[14px] font-medium whitespace-pre text-[#292b2e]">{`${h.targetLabel}  ·  ${"₹" + h.target.toLocaleString("en-IN")}`}</p>
-        <div className="h-[10px] w-full shrink-0 overflow-hidden rounded-[6px] bg-[#ede3c9]">
-          <div className="fx-bar h-[10px] rounded-[6px] bg-[#fabf2e] transition-[width] duration-500" style={{ width: `${pct}%` }} />
-        </div>
-        <p className="text-[14px] font-bold whitespace-pre text-[#292b2e]">
-          {`${pct}% achieved   ·   ${"₹" + Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go`}
-        </p>
-      </div>
-      <div className="fx-stagger grid flex-1 grid-cols-1 gap-x-6 gap-y-5 rounded-[26px] bg-white p-[21px] sm:grid-cols-2 lg:min-w-0 lg:flex-[614] lg:grid-rows-2">
-        {KPIS.map((k) => (
-          <div key={k.title} className="fx-wiggle-hover flex min-h-[139px] items-center rounded-[16px] bg-[#f5f3ef] px-[16.324px] py-3 font-kpi transition-[translate,filter] duration-300 hover:-translate-y-1 hover:drop-shadow-[0px_10px_14px_rgba(31,38,51,0.12)] lg:py-0 shadow-[0px_4px_12px_rgba(31,38,51,0.05)]">
-            <div className="flex w-full items-center justify-between gap-[30.607px]">
-              <div className="flex min-w-0 flex-col gap-[10.202px]">
-                <p className="text-[15px] font-medium whitespace-nowrap text-[#4a4f57]">{k.title}</p>
-                <p className="text-[32.648px] leading-[normal] font-bold whitespace-nowrap text-[#04103b] tabular-nums"><CountUp text={k.value} /></p>
-                <p className="text-[14px] font-medium text-[#4a4f57]">{k.sub}</p>
-              </div>
-              <div className="flex h-[102px] w-[79.579px] shrink-0 flex-col items-end justify-between">
-                <Image src={k.icon} alt="" width={k.w} height={k.h} className="fx-wiggle" />
-                <p className="flex items-center gap-[13.263px]">
-                  <Image src="/dashboard/trend-up.svg" alt="" width={20.782} height={21.032} />
-                  <span className="text-[15px] font-bold whitespace-nowrap " style={{ color: k.changeColor }}>{k.change}</span>
-                </p>
-                <Link href={k.href} className="text-right text-[14px] font-bold whitespace-nowrap text-[#141414] underline">
-                  View Report
-                </Link>
-              </div>
-            </div>
+    <section className="mt-5 grid gap-[13px] lg:mt-[13px] lg:h-[340px] lg:grid-cols-[506fr_614fr]">
+      <div className="relative flex flex-col overflow-hidden rounded-[26px] border border-[#ece8e0] bg-white px-[28px] pt-[22px] pb-[20px]">
+        <span aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-[200px] rounded-full bg-[radial-gradient(circle,#ffe18c_0%,rgba(255,225,140,0)_70%)]" />
+        <div className="relative flex items-center justify-between">
+          <div>
+            <p className="text-[13px] font-semibold tracking-[0.08em] text-[#9e6105]">TODAY&apos;S SALES</p>
+            <p className="mt-0.5 text-[13px] font-medium text-[#4a4f57]">Target ₹{h.target.toLocaleString("en-IN")}</p>
           </div>
+          <span className="rounded-full bg-[#e8f7eb] px-3 py-1.5 text-[13px] font-bold text-[#1f8c5e]">↑ {h.growth.replace("+", "")} vs yesterday</span>
+        </div>
+        <div className="relative mt-1 flex flex-1 flex-col items-center justify-center">
+          <Gauge pct={pct} />
+          <div className="-mt-[78px] flex flex-col items-center">
+            <p className="text-[40px] leading-none font-bold text-[#171a1f] tabular-nums">
+              <CountUp text={`₹${h.sales.toLocaleString("en-IN")}`} duration={1200} />
+            </p>
+            <p className="mt-1.5 text-[13px] font-semibold text-[#4a4f57]">
+              {pct}% of target · ₹{Math.max(0, h.target - h.sales).toLocaleString("en-IN")} to go
+            </p>
+          </div>
+        </div>
+        <div className="relative mt-3 grid grid-cols-3 divide-x divide-[#ece8e0] rounded-[16px] bg-[#f7f5f1] py-2.5">
+          {[
+            ["46", "Bills today"],
+            ["₹6,188", "Avg bill"],
+            ["38", "Shops served"],
+          ].map(([v, l]) => (
+            <div key={l} className="text-center">
+              <p className="text-[17px] font-bold text-[#171a1f]">{v}</p>
+              <p className="text-[11.5px] font-medium text-[#4a4f57]">{l}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="fx-stagger grid grid-cols-1 gap-[13px] sm:grid-cols-2 lg:grid-rows-2">
+        {KPIS.map((k, i) => (
+          <Link
+            key={k.title}
+            href={k.href}
+            className="fx-wiggle-hover group relative flex flex-col justify-between overflow-hidden rounded-[22px] p-[18px] transition-[translate] duration-300 hover:-translate-y-1"
+            style={{ background: PASTELS[i].bg }}
+          >
+            <span aria-hidden className="pointer-events-none absolute -right-8 -bottom-10 size-[120px] rounded-full opacity-60" style={{ background: PASTELS[i].blob }} />
+            <div className="relative flex items-start justify-between">
+              <p className="text-[14.5px] font-semibold text-[#292b2e]">{k.title}</p>
+              <span className="grid size-[30px] place-items-center rounded-full bg-white text-[14px] text-[#171a1f] transition-transform group-hover:rotate-45">↗</span>
+            </div>
+            <div className="relative flex items-end justify-between gap-2">
+              <div>
+                <p className="text-[32px] leading-none font-bold text-[#171a1f] tabular-nums">
+                  <CountUp text={k.value} />
+                </p>
+                <p className="mt-2 text-[12.5px] font-medium text-[#4a4f57]">
+                  <span className="rounded-full bg-white/80 px-2 py-[2px] font-bold" style={{ color: PASTELS[i].ink }}>
+                    ↑ {k.change.replace("+", "")}
+                  </span>{" "}
+                  {k.sub}
+                </p>
+              </div>
+              <span className="grid size-[44px] shrink-0 place-items-center rounded-[14px] bg-white/90">
+                <Image src={k.icon} alt="" width={18} height={20} className="fx-wiggle h-[20px] w-auto" />
+              </span>
+            </div>
+          </Link>
         ))}
       </div>
     </section>
   );
 }
 
-/* ───────── Sales trend ───────── */
+const PASTELS = [
+  { bg: "#fff1c4", blob: "#ffe08a", ink: "#9e6105" },
+  { bg: "#dff3e7", blob: "#bfe6cf", ink: "#1f8c5e" },
+  { bg: "#ebe7fb", blob: "#d6cff6", ink: "#5b47b8" },
+  { bg: "#ffe6d6", blob: "#ffcfb3", ink: "#b4541a" },
+];
 
-const Y_TICKS = [300000, 250000, 200000, 150000, 100000];
-const Y_LABEL = ["₹3L", "₹2.5L", "₹2L", "₹1.5L", "₹1L"];
-const W = 578;
-const H = 130;
-const yOf = (v: number) => 1 + ((300000 - v) / 200000) * 128;
-
-function smoothPath(pts: [number, number][]) {
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] ?? p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${p2[0]} ${p2[1]}`;
-  }
-  return d;
-}
+/* ───────── Sales trend as rounded bars, today highlighted ───────── */
 
 function SalesTrend() {
   const [range, setRange] = useState<"last7" | "prev7">("last7");
-  const [active, setActive] = useState(3);
-  const box = useRef<HTMLDivElement>(null);
   const values = SALES_TREND[range];
-
-  const { days, xs, line, area } = useMemo(() => {
+  const [active, setActive] = useState(values.length - 1);
+  const lo = 100000;
+  const hi = 300000;
+  const pctOf = (v: number) => Math.max(6, ((v - lo) / (hi - lo)) * 100);
+  const avg = values.reduce((a, b) => a + b, 0) / values.length;
+  const days = useMemo(() => {
     const end = new Date();
     if (range === "prev7") end.setDate(end.getDate() - 7);
-    const days = values.map((_, i) => {
+    return values.map((_, i) => {
       const d = new Date(end);
       d.setDate(end.getDate() - (values.length - 1 - i));
-      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return d.toLocaleDateString("en-US", { weekday: "short" });
     });
-    const xs = values.map((_, i) => 24 + (i * (W - 48)) / (values.length - 1));
-    const pts = values.map((v, i) => [xs[i], yOf(Math.max(100000, v))] as [number, number]);
-    const ext: [number, number][] = [[0, pts[0][1] + 10], ...pts, [W, pts[pts.length - 1][1] - 6]];
-    const line = smoothPath(ext);
-    return { days, xs, line, area: `${line} L${W} ${H} L0 ${H} Z` };
   }, [range, values]);
 
-  const pick = (clientX: number) => {
-    const r = box.current?.getBoundingClientRect();
-    if (!r) return;
-    const x = ((clientX - r.left) / r.width) * W;
-    let best = 0;
-    xs.forEach((px, i) => {
-      if (Math.abs(px - x) < Math.abs(xs[best] - x)) best = i;
-    });
-    setActive(best);
-  };
-
-  const ax = (xs[active] / W) * 100;
-  const ay = yOf(Math.max(100000, values[active]));
-
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-[18px] border border-[#ece8e0] bg-white px-[23px] pt-[17px] pb-3">
+    <section className="flex flex-col rounded-[22px] border border-[#ece8e0] bg-white px-[23px] pt-[17px] pb-3">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-[22px] font-bold text-[#171a1f]">Sales Trend</h2>
-          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Daily sales for this period</p>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">
+            Daily average <b className="text-[#171a1f]">{inr(Math.round(avg))}</b>
+          </p>
         </div>
-        <label className="relative mt-0.5 flex h-[34px] w-[112px] items-center rounded-[10px] border border-[#cfe5d5] bg-white pl-[13px] text-[13px] font-bold text-[#171a1f]">
-          <select
-            aria-label="Period"
-            value={range}
-            onChange={(e) => {
-              setRange(e.target.value as "last7" | "prev7");
-              setActive(3);
-            }}
-            className="w-full cursor-pointer appearance-none bg-transparent pr-5 outline-none"
-          >
-            <option value="last7">Last 7 Days</option>
-            <option value="prev7">Previous 7 Days</option>
-          </select>
-          <span aria-hidden className="pointer-events-none absolute right-[14px] text-[11px] text-[#171a1f]">
-            ▾
-          </span>
-        </label>
-      </div>
-
-      <div className="relative mt-[26px] h-[150px] lg:h-auto lg:flex-1">
-        {/* Y axis and grid */}
-        <div className="absolute inset-y-0 left-0 w-[50px]">
-          {Y_LABEL.map((l, i) => (
-            <span key={l} className="absolute text-[11px] font-normal text-[#4a4f57]" style={{ top: `${(i * 32) - 5}px` }}>
-              {l}
-            </span>
-          ))}
-        </div>
-        <div className="absolute top-px right-[16px] left-[50px] h-[130px]">
-          {Y_TICKS.map((t, i) => (
-            <span key={t} className="absolute inset-x-0 h-px bg-[#d3e6d8]" style={{ top: i * 32 }} />
-          ))}
-          <div
-            ref={box}
-            className="absolute inset-0 cursor-crosshair"
-            onMouseMove={(e) => pick(e.clientX)}
-            onClick={(e) => pick(e.clientX)}
-          >
-            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-              <defs>
-                <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#fac02e" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#fac02e" stopOpacity="0.02" />
-                </linearGradient>
-              </defs>
-              <path key={`a${area}`} className="fx-fade" d={area} fill="url(#trend-fill)" />
-              <path key={`l${line}`} className="fx-draw" pathLength={1} d={line} fill="none" stroke="#f5b51b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            </svg>
-            {/* Active point */}
-            <span
-              className="pointer-events-none absolute inset-y-0 border-l border-dashed border-[#d8d8d8]"
-              style={{ left: `${ax}%` }}
-            />
-            <span
-              className="pointer-events-none absolute size-[14px] -translate-1/2 rounded-full border-2 border-white bg-[#f5b51b] shadow-[0_1px_4px_rgba(0,0,0,0.15)]"
-              style={{ left: `${ax}%`, top: ay }}
-            />
-            <span
-              className={cn(
-                "pointer-events-none absolute rounded-[8px] border border-[#e5e5e5] bg-white px-3 py-1.5 text-[17px] font-semibold whitespace-nowrap text-[#303030] shadow-[0_2px_8px_rgba(0,0,0,0.06)]",
-                ax > 70 ? "-translate-x-[calc(100%+18px)]" : "translate-x-[18px]",
-              )}
-              style={{ left: `${ax}%`, top: Math.max(0, ay - 18) }}
+        <div role="tablist" aria-label="Period" className="flex rounded-full border border-[#ece8e0] p-1">
+          {(
+            [
+              ["last7", "This week"],
+              ["prev7", "Last week"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={range === id}
+              onClick={() => {
+                setRange(id);
+                setActive(6);
+              }}
+              className={cn("rounded-full px-3.5 py-[5px] text-[12.5px] font-semibold", range === id ? "bg-[#fac02e] text-[#171a1f]" : "text-[#4a4f57] hover:text-[#171a1f]")}
             >
-              {inr(values[active])}
-            </span>
-          </div>
-          {/* X axis */}
-          <div className="absolute inset-x-0 top-[136px]">
-            {days.map((d, i) => (
-              <span
-                key={d}
-                className={cn(
-                  "absolute -translate-x-1/2 text-[11px] font-normal whitespace-nowrap",
-                  i === active ? "text-[#171a1f]" : "text-[#4a4f57]",
-                )}
-                style={{ left: `${(xs[i] / W) * 100}%` }}
-              >
-                {d}
-              </span>
-            ))}
-          </div>
+              {label}
+            </button>
+          ))}
         </div>
+      </div>
+      <div className="relative mt-3 flex min-h-[150px] flex-1 items-end gap-3 px-1 pt-3 pb-6">
+        <span className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[#e0d8c6]" style={{ bottom: `calc(24px + (100% - 36px) * ${pctOf(avg) / 100})` }} />
+        {values.map((v, i) => {
+          const on = i === active;
+          return (
+            <button key={i} type="button" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)} className="relative flex h-full flex-1 flex-col items-center justify-end" aria-label={`${days[i]}: ${inr(v)}`}>
+              {on && <span className="absolute z-10 -translate-y-1 rounded-[8px] bg-[#171a1f] px-2 py-1 text-[12px] font-semibold whitespace-nowrap text-white" style={{ bottom: `calc(${pctOf(v)}% + 8px)` }}>{inr(v)}</span>}
+              <span
+                className={cn("fx-col w-full max-w-[54px] rounded-[12px] transition-colors", on ? "bg-[linear-gradient(180deg,#ffd25e,#f59e0b)]" : "bg-[#f3eee3] hover:bg-[#ece3cf]")}
+                style={{ height: `${pctOf(v)}%`, animationDelay: `${i * 50}ms` }}
+              />
+              <span className={cn("absolute -bottom-5 text-[11.5px]", on ? "font-bold text-[#171a1f]" : "text-[#4a4f57]")}>{days[i]}</span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-/* ───────── Top selling products ───────── */
+/* ───────── Top selling: donut of share + legend ───────── */
+
+const DONUT = ["#f59e0b", "#34b77a", "#8b7cf0", "#e3ddd0"];
 
 function TopSelling() {
+  const qty = TOP_PRODUCTS.map((p) => parseInt(p.qty));
+  const others = 290;
+  const all = [...qty, others];
+  const total = all.reduce((a, b) => a + b, 0);
+  const C = 2 * Math.PI * 40;
+  let acc = 0;
   return (
-    <section className="flex flex-col justify-center gap-[15px] rounded-[18px] border border-[#ece8e0] bg-[#fffbed] px-[26px] py-5">
-      <div className="flex items-center justify-between gap-4">
+    <section className="flex flex-col gap-3 rounded-[22px] border border-[#ece8e0] bg-[#fffbed] px-[22px] py-[17px]">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-[22px] font-bold text-[#171a1f]">Top Selling Products</h2>
-          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Best-performing items by quantity sold</p>
+          <h2 className="text-[22px] font-bold text-[#171a1f]">Top Selling</h2>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Share of pieces sold</p>
         </div>
-        <Link href="/reports" className="self-end pb-1 text-[13px] font-bold whitespace-nowrap text-[#171a1f] underline lg:self-center">
-          View Report
+        <Link href="/reports" className="mt-1 text-[13px] font-bold text-[#171a1f] underline">
+          Report
         </Link>
       </div>
-      <ul className="flex flex-col gap-[7px]">
-        {TOP_PRODUCTS.map((p, i) => (
-          <li
-            key={p.name}
-            className={cn(
-              "flex items-center justify-between gap-3",
-              i < TOP_PRODUCTS.length - 1 && "border-b border-[#d7d7d7] pb-1.5",
-            )}
-          >
-            <span className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="grid h-[42px] w-[54px] shrink-0 place-items-center rounded-[10px] bg-[#faf7f0] text-[20px]" aria-hidden>
-                {p.emoji}
-              </span>
-              <span className="truncate text-[14px] font-bold text-[#171a1f]">{p.name}</span>
-            </span>
-            <span className="shrink-0 text-[14px] font-semibold whitespace-nowrap text-[#171a1f]">{p.qty}</span>
-            <span className="grid h-[26px] w-[84px] shrink-0 place-items-center rounded-[13px] bg-[#e5f7e8] text-[12px] font-bold text-[#1a8547]">
-              ↑ {p.change}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-1 items-center gap-5">
+        <div className="relative size-[132px] shrink-0">
+          <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+            {all.map((q, i) => {
+              const len = (q / total) * C;
+              const el = <circle key={i} cx="50" cy="50" r="40" fill="none" stroke={DONUT[i]} strokeWidth="14" strokeDasharray={`${Math.max(0, len - 1.5)} ${C}`} strokeDashoffset={-acc} />;
+              acc += len;
+              return el;
+            })}
+          </svg>
+          <div className="absolute inset-0 grid place-items-center text-center">
+            <div>
+              <p className="text-[20px] leading-none font-bold text-[#171a1f]">{total.toLocaleString("en-IN")}</p>
+              <p className="text-[11px] font-medium text-[#4a4f57]">pcs sold</p>
+            </div>
+          </div>
+        </div>
+        <ul className="flex min-w-0 flex-1 flex-col gap-2.5">
+          {[...TOP_PRODUCTS.map((p) => ({ name: p.name, n: parseInt(p.qty), change: p.change })), { name: "Others", n: others, change: "" }].map((p, i) => (
+            <li key={p.name} className="flex items-center gap-2 text-[13.5px]">
+              <span className="size-[10px] shrink-0 rounded-[3px]" style={{ background: DONUT[i] }} />
+              <span className="min-w-0 flex-1 truncate font-semibold text-[#171a1f]">{p.name}</span>
+              <span className="font-bold text-[#171a1f]">{Math.round((p.n / total) * 100)}%</span>
+              {p.change && <span className="w-[48px] text-right text-[11.5px] font-bold text-[#1a8547]">↑{p.change.replace("+", "")}</span>}
+              {!p.change && <span className="w-[48px]" />}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
 
-/* ───────── Customer dues ───────── */
+/* ───────── Customer dues: aging bar + compact list ───────── */
 
 function CustomerDues() {
+  const total = DUES.reduce((a, d) => a + d.amount, 0);
+  const tone = (d: (typeof DUES)[number]) => (d.note.startsWith("12") ? "#e0533f" : d.status === "OVERDUE" ? "#f5a524" : "#34b77a");
   return (
-    <section className="flex flex-col gap-[14px] rounded-[22px] border border-[#ece8e0] bg-[#fffbed] px-[18px] py-[10px] pt-3">
-      <div className="flex items-center justify-between gap-4">
+    <section className="flex flex-col gap-3 rounded-[22px] border border-[#ece8e0] bg-white px-[20px] py-[15px]">
+      <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-[22px] font-bold text-[#1a1c21]">Customer Dues</h2>
           <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">
-            {inr(DUES_SUMMARY.outstanding)} outstanding · {inr(DUES_SUMMARY.overdue)} overdue
+            <b className="text-[#1a1c21]">{inr(DUES_SUMMARY.outstanding)}</b> outstanding
           </p>
         </div>
-        <Link href="/collections" className="text-[13px] font-bold whitespace-nowrap text-[#1a1c21] underline">
-          View Dues
+        <Link href="/collections" className="mt-1 text-[13px] font-bold text-[#1a1c21] underline">
+          View dues
         </Link>
       </div>
-      <ul className="flex flex-col gap-[10px]">
+      <div>
+        <div className="flex h-[12px] gap-1 overflow-hidden rounded-full" aria-hidden>
+          {DUES.map((d) => (
+            <span key={d.bill} className="fx-bar h-full rounded-full" style={{ width: `${(d.amount / total) * 100}%`, background: tone(d) }} />
+          ))}
+        </div>
+        <p className="mt-1.5 flex justify-between text-[11px] font-medium text-[#4a4f57]">
+          <span>Oldest first</span>
+          <span className="text-[#c0392b]">{inr(DUES_SUMMARY.overdue)} overdue</span>
+        </p>
+      </div>
+      <ul className="flex flex-1 flex-col justify-between">
         {DUES.map((d, i) => (
-          <li
-            key={d.bill}
-            className={cn(
-              "grid grid-cols-[100px_minmax(0,1fr)_auto_92px] items-center gap-x-3 gap-y-[6px]",
-              i < DUES.length - 1 ? "border-b border-[#c7c7c7] pb-[10px]" : "pb-0",
-            )}
-          >
-            <span className="text-[13px] font-bold text-[#1a1c21]">{d.bill}</span>
-            <span className="truncate text-[13px] font-bold text-[#1a1c21]">{d.customer}</span>
-            <span
-              className={cn(
-                "row-span-2 grid h-[26px] place-items-center rounded-[13px] px-2.5 text-[12px] font-bold",
-                d.status === "OVERDUE" ? "bg-[#ffedc9] text-[#9e6105]" : "bg-[#e5f7e8] text-[#1f8547]",
-              )}
-            >
-              {d.status}
+          <li key={d.bill} className={cn("flex items-center gap-3 py-1.5", i < DUES.length - 1 && "border-b border-dashed border-[#ece8e0]")}>
+            <span className="h-[30px] w-[4px] rounded-full" style={{ background: tone(d) }} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[14px] font-bold text-[#1a1c21]">{d.customer}</span>
+              <span className="text-[11.5px] font-medium text-[#4a4f57]">
+                {d.bill} · {d.note}
+              </span>
             </span>
-            <span className="row-span-2 text-right text-[13px] font-bold text-[#1a1c21]">{inr(d.amount)}</span>
-            <span className="col-span-2 text-[11px] font-normal text-[#4a4f57]">{d.note}</span>
+            <span className="text-[14px] font-bold text-[#1a1c21] tabular-nums">{inr(d.amount)}</span>
           </li>
         ))}
       </ul>
@@ -365,50 +351,42 @@ function CustomerDues() {
   );
 }
 
-/* ───────── Low stock alerts ───────── */
+/* ───────── Low stock: meters with round + order buttons ───────── */
 
 function LowStock({ onOrder }: { onOrder: (action: string) => void }) {
   return (
-    <section className="flex flex-col justify-center gap-[14px] overflow-hidden rounded-[22px] border border-[#ece8e0] bg-white py-6 pr-6 pl-7">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-4 px-3">
-          <div>
-            <h2 className="text-[22px] font-bold text-[#1a1c21]">Low Stock Alerts</h2>
-            <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Reorder before stock runs out</p>
-          </div>
-          <Link href="/inventory" className="text-[13px] font-bold whitespace-nowrap text-[#1a1c21] underline">
-            Reorder Stock
-          </Link>
+    <section className="flex flex-col gap-3 rounded-[22px] border border-[#ece8e0] bg-white px-[24px] py-[15px]">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-[22px] font-bold text-[#1a1c21]">Low Stock Alerts</h2>
+          <p className="mt-1 text-[14px] font-medium text-[#4a4f57]">Restock these before tomorrow&apos;s round</p>
         </div>
-        <div className="grid h-[30px] grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_122px] items-center gap-x-4 rounded-[5px] bg-[#f7f7fa] pr-0.5 pl-3 text-[13px] font-bold text-[#1a1c21] ">
-          <span>Ingredient</span>
-          <span>On hand / Reorder</span>
-          <span className="text-right whitespace-nowrap">Suggested action</span>
-        </div>
+        <Link href="/inventory" className="mt-1 rounded-full bg-[#171a1f] px-3.5 py-[7px] text-[12.5px] font-semibold text-white hover:bg-[#33373d]">
+          Restock all
+        </Link>
       </div>
-      <ul className="flex flex-col gap-4">
-        {LOW_STOCK_ALERTS.map((r, i) => (
-          <li
-            key={r.name}
-            className={cn(
-              "grid grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)_122px] items-center gap-x-4 pl-0 text-[14px] font-bold text-[#1a1c21] ",
-              i < LOW_STOCK_ALERTS.length - 1 && "border-b border-[rgba(190,190,190,0.25)] pb-1",
-            )}
-          >
-            <span className="truncate">{r.name}</span>
-            <span className="pl-3">{r.onHand}</span>
-            <button
-              type="button"
-              onClick={() => onOrder(r.action)}
-              className={cn(
-                "h-7 rounded-[14px] text-[12px] font-bold text-[#c71f1a] hover:brightness-95",
-                i === LOW_STOCK_ALERTS.length - 1 ? "bg-[#fce0de]" : "bg-[#ffe5e5]",
-              )}
-            >
-              {r.action}
-            </button>
-          </li>
-        ))}
+      <ul className="flex flex-1 flex-col justify-between">
+        {LOW_STOCK_ALERTS.map((r, i) => {
+          const [have, rest] = r.onHand.split(" / ");
+          const n = parseInt(have);
+          const of = parseInt(rest);
+          const p = n / of;
+          return (
+            <li key={r.name} className={cn("grid grid-cols-[120px_minmax(0,1fr)_auto_34px] items-center gap-4 py-2", i < LOW_STOCK_ALERTS.length - 1 && "border-b border-[#f3efe6]")}>
+              <span className="flex flex-col">
+                <span className="text-[14.5px] font-bold text-[#1a1c21]">{r.name}</span>
+                <span className="text-[11.5px] font-medium text-[#4a4f57]">{r.onHand} reorder</span>
+              </span>
+              <span className="h-[10px] overflow-hidden rounded-full bg-[#f3efe6]">
+                <span className="fx-bar block h-full rounded-full" style={{ width: `${p * 100}%`, background: p < 0.4 ? "#e0533f" : "#f5a524" }} />
+              </span>
+              <span className="text-[12.5px] font-semibold whitespace-nowrap text-[#4a4f57]">{r.action}</span>
+              <button type="button" aria-label={r.action} onClick={() => onOrder(r.action)} className="grid size-[34px] place-items-center rounded-full bg-[#fac02e] text-[18px] font-bold text-[#171a1f] hover:brightness-95">
+                +
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
