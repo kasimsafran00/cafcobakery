@@ -67,6 +67,13 @@ export function TopBar({
       <span className="relative after:pointer-events-none after:absolute after:top-[9px] after:right-[10px] after:size-[8px] after:rounded-full after:bg-[#fac02e] [&_img]:[filter:brightness(0)_invert(1)] [&>a]:!size-[40px] [&>a]:!rounded-full [&>a]:!border [&>a]:!border-[#3a3e45] [&>a]:!bg-[#2c3036] [&>a:hover]:!bg-[#353a41] [&>a[aria-current=page]]:!border-[#fac02e]">
         <Bell />
       </span>
+      <Link
+        href="/profile"
+        aria-label="Settings"
+        className="grid size-[40px] shrink-0 place-items-center rounded-full border border-[#3a3e45] bg-[#2c3036] text-white hover:bg-[#353a41]"
+      >
+        <Icon name="settings" className="size-[19px]" />
+      </Link>
     </div>
   );
 }

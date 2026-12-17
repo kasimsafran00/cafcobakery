@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/app/icons";
 import { Button, Card, CardHeader, Chip, Main, Page, PageHeader, Spacer, Tabs, TextLink, Toolbar, useToast } from "@/components/app/kit";
 import { cn } from "@/components/ui/cn";
 import { initials } from "@/components/onboarding/BakeryScene";
 import { useOnboarding } from "@/lib/onboarding/store";
+import { clearProfilePhoto, saveProfilePhoto, useProfilePhoto } from "@/lib/profile/photo";
 
 type Tab = "profile" | "business" | "security" | "notifications" | "team";
 
@@ -30,10 +31,26 @@ export default function ProfilePage() {
   const [alerts, setAlerts] = useState<Record<string, boolean>>(Object.fromEntries(ALERTS.map((a) => [a.id, a.on])));
   const [channels, setChannels] = useState({ WhatsApp: true, SMS: true, Email: false });
   const [twoStep, setTwoStep] = useState(true);
+  const photo = useProfilePhoto();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pickPhoto = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      await saveProfilePhoto(f);
+      say("Profile photo updated");
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Couldn't save that photo");
+    } finally {
+      setBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
 
   return (
     <Page>
-      <PageHeader title="My profile" sub="Your account and bakery settings" search="Search settings..." />
+      <PageHeader title="Profile & settings" sub="Your photo, account and business settings" search="Search settings..." />
       <Main>
         <Toolbar>
           <Tabs
@@ -71,15 +88,32 @@ export default function ProfilePage() {
           {/* Person */}
           <Card className="items-center justify-center gap-2 text-center" >
             <div className="relative">
-              <span className="grid size-[88px] place-items-center rounded-full bg-[#fac02e] text-[30px] font-bold text-[#171a1f]">{initials(name)}</span>
-              <button type="button" aria-label="Change photo" onClick={() => say("Photo upload opens here")} className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border-2 border-[#fffcf2] bg-[#22252a] text-white">
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                aria-label={photo ? "Change profile photo" : "Add profile photo"}
+                className="group relative grid size-[88px] place-items-center overflow-hidden rounded-full bg-[#fac02e] text-[30px] font-bold text-[#171a1f]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {photo ? <img src={photo} alt="Your profile photo" className="size-full object-cover" /> : initials(name)}
+                <span className={cn("absolute inset-0 grid place-items-center bg-black/45 text-[11px] font-semibold text-white transition-opacity", busy ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
+                  {busy ? "Saving…" : photo ? "Change" : "Add photo"}
+                </span>
+              </button>
+              <button type="button" aria-hidden tabIndex={-1} onClick={() => fileRef.current?.click()} className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border-2 border-[#fffcf2] bg-[#22252a] text-white">
                 <Icon name="camera" className="size-3.5" />
               </button>
+              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
             </div>
             <p className="mt-1 text-[22px] font-bold text-[#171a1f]">{form.name}</p>
             <p className="text-[13px] font-medium text-[#6b707a]">
               {form.role} · {bakery}
             </p>
+            {photo && (
+              <button type="button" onClick={() => { clearProfilePhoto(); say("Photo removed"); }} className="text-[12px] font-semibold text-[#b42318] hover:underline">
+                Remove photo
+              </button>
+            )}
             <div className="flex gap-2">
               <Chip tone="green">● ONLINE</Chip>
               <Chip tone="amber">FULL ACCESS</Chip>

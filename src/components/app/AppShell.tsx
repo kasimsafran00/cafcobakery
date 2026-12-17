@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/cn";
 import { FitViewport } from "@/components/ui/FitViewport";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { Icon } from "./icons";
+import { useProfilePhoto } from "@/lib/profile/photo";
 import { ToastProvider } from "./kit";
 import { NAV } from "./nav";
 
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const photo = useProfilePhoto();
   const signedIn = !!state.account;
 
   useEffect(() => {
@@ -80,8 +82,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <Link href="/profile" className="group flex items-start gap-2.5" aria-current={pathname.startsWith("/profile") ? "page" : undefined}>
-            <span className="grid size-[42px] shrink-0 place-items-center rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110">
-              {initials(name)}
+            <span className="grid size-[42px] shrink-0 place-items-center overflow-hidden rounded-[21px] border-2 border-[#ffe58b] bg-[#fac02e] text-[14px] font-bold text-[#252629] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {photo ? <img src={photo} alt="" className="size-full object-cover" /> : initials(name)}
             </span>
             <span className="flex min-w-0 flex-col gap-[5px] text-[#1a1c21]">
               <span className="truncate text-[15px] font-bold group-hover:underline">{name}</span>
@@ -89,10 +92,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <div className="mt-[17px] flex items-center justify-between text-[11px] font-medium">
-            <span className="flex items-center gap-1 whitespace-pre text-[#006836]">Manager <span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#1f9d55] opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex size-1.5 rounded-full bg-[#1f9d55]" /></span> Online</span>
-            <button type="button" onClick={signOut} className="text-[#6b707a] hover:text-[#1a1c21] hover:underline">
-              Sign out
-            </button>
+            <span className="flex items-center gap-1 whitespace-pre text-[#006836]"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#1f9d55] opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex size-1.5 rounded-full bg-[#1f9d55]" /></span> Online</span>
+            <span className="flex items-center gap-2.5">
+              <Link href="/profile" className="flex items-center gap-1 text-[#6b707a] hover:text-[#1a1c21] hover:underline">
+                <Icon name="settings" className="size-3.5" />
+                Settings
+              </Link>
+              <button type="button" onClick={signOut} className="text-[#6b707a] hover:text-[#1a1c21] hover:underline">
+                Sign out
+              </button>
+            </span>
           </div>
         </div>
       </div>
