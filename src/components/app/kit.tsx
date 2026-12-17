@@ -39,6 +39,7 @@ export function TopBar({
   className?: string;
 }) {
   const toast = useToastContext();
+  const onSettings = usePathname() === "/settings";
   return (
     <div className={cn("flex flex-wrap items-center gap-3 bg-[#22252a] py-3 lg:h-[64px] lg:flex-nowrap lg:py-0 lg:pr-[30px] lg:pl-[8px]", className)}>
       <form
@@ -68,9 +69,13 @@ export function TopBar({
         <Bell />
       </span>
       <Link
-        href="/profile"
+        href="/settings"
         aria-label="Settings"
-        className="grid size-[40px] shrink-0 place-items-center rounded-full border border-[#3a3e45] bg-[#2c3036] text-white hover:bg-[#353a41]"
+        aria-current={onSettings ? "page" : undefined}
+        className={cn(
+          "grid size-[40px] shrink-0 place-items-center rounded-full border",
+          onSettings ? "border-[#fac02e] bg-[#fac02e] text-[#171a1f]" : "border-[#3a3e45] bg-[#2c3036] text-white hover:bg-[#353a41]",
+        )}
       >
         <Icon name="settings" className="size-[19px]" />
       </Link>
