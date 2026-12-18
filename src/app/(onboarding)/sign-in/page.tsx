@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Divider, Field, Heading, OnboardingShell, PrimaryButton, SocialButtons } from "@/components/onboarding/kit";
 import { Notice } from "@/components/onboarding/Notice";
 import * as api from "@/lib/onboarding/api";
 import { demoState, nextRoute, useOnboarding } from "@/lib/onboarding/store";
-import { normaliseContact, signInSchema, validate, type FieldErrors } from "@/lib/onboarding/validation";
+import { isEmailOrPhone, normaliseContact, signInSchema, validate, type FieldErrors } from "@/lib/onboarding/validation";
 
 type Values = { contact: string; password: string };
 
@@ -18,6 +18,12 @@ export default function SignInPage() {
   const [errors, setErrors] = useState<FieldErrors<Values>>({});
   const [notice, setNotice] = useState<{ tone: "error" | "info"; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Came back from "Use your email instead" on the SMS reset screen.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("use") === "email")
+      setNotice({ tone: "info", text: "Enter your email above and tap Forgot password: we’ll email you a reset link instead." });
+  }, []);
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
@@ -43,12 +49,16 @@ export default function SignInPage() {
 
   async function forgot() {
     const contact = normaliseContact(values.contact);
-    if (!contact.includes("@")) {
-      setErrors({ contact: "Enter your email above, then tap Forgot password" });
+    if (!isEmailOrPhone(contact)) {
+      setErrors({ contact: "Enter your email or mobile number above, then tap Forgot password" });
       return;
     }
     try {
       await api.sendPasswordReset(contact);
+      if (!contact.includes("@")) {
+        router.push(`/reset-password?phone=${contact}`);
+        return;
+      }
       setNotice({ tone: "info", text: `We sent a reset link to ${contact}. Open it on this device to choose a new password.` });
     } catch (err) {
       setNotice({ tone: "error", text: api.errorText(err) });

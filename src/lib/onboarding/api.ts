@@ -11,22 +11,39 @@ import { EMPTY_STATE } from "./types";
 
 export class ApiError extends Error {
   code?: string;
-  constructor(message: string, code?: string) {
+  /** Seconds until Supabase allows another code to be sent (rate limits). */
+  retryAfter?: number;
+  constructor(message: string, code?: string, retryAfter?: number) {
     super(message);
     this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
 const isEmail = (c: string) => c.includes("@");
+/** Contacts are stored as bare 10-digit Indian mobiles; Supabase wants E.164. */
+const e164 = (c: string) => (c.startsWith("+") ? c : `+91${c.replace(/\D/g, "").slice(-10)}`);
+/** Supabase auth credentials for an email or a mobile number. */
+const cred = (c: string) => (isEmail(c) ? { email: c } : { phone: e164(c) });
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
 
 function friendly(e: { message?: string; code?: string; status?: number } | null, fallback: string): never {
   const m = (e?.message ?? "").toLowerCase();
+  if (m.includes("phone") && (m.includes("disabled") || m.includes("provider") || m.includes("not enabled") || m.includes("unsupported")))
+    throw new ApiError("Sign-up by mobile number needs SMS, which CAFCO hasn't switched on yet. Please use your email or Google for now.", "phone");
+  const wait = m.match(/after (\d+) seconds?/);
+  if (wait) throw new ApiError(`For security, a new code can be sent in ${wait[1]} seconds.`, "rate", Number(wait[1]));
+  if (m.includes("error sending") && (m.includes("sms") || m.includes("otp") || m.includes("phone")))
+    throw new ApiError("The SMS didn't go through. This is usually the phone network or our SMS service, not you. Try again, or use your email instead.", "sms");
+  if (m.includes("error sending") && m.includes("email"))
+    throw new ApiError("The email didn't go through. Check the address, then try again in a minute.", "email-send");
+  if (m.includes("phone not confirmed")) throw new ApiError("Confirm your number first: sign up again with it and type the SMS code.", "unconfirmed");
+  if (m.includes("already registered") && m.includes("phone")) throw new ApiError("An account with this mobile number already exists. Sign in instead.", "exists");
   if (m.includes("already registered") || m.includes("already been registered")) throw new ApiError("An account with this email already exists. Sign in instead.", "exists");
-  if (m.includes("invalid login")) throw new ApiError("That email and password don't match. Check them, or use Forgot password.", "invalid");
+  if (m.includes("invalid login")) throw new ApiError("Those sign-in details and password don't match. Check them, or use Forgot password.", "invalid");
   if (m.includes("email not confirmed")) throw new ApiError("Confirm your email first: open the link we sent you, then sign in.", "unconfirmed");
   if (m.includes("expired") || m.includes("invalid") && m.includes("otp")) throw new ApiError("That code is wrong or has expired. Check it, or send a new one.", "otp");
-  if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many tries. Wait a minute and try again.", "rate");
+  if (m.includes("rate limit") || e?.status === 429) throw new ApiError("Too many codes asked for. Wait a minute, then try again.", "rate", 60);
   if (m.includes("password")) throw new ApiError(e?.message ?? fallback, "password");
   if (e?.code === "42501" || m.includes("permission denied") || m.includes("row-level security"))
     throw new ApiError("CAFCO's database isn't set up to let you in yet. Please tell the CAFCO team (database permissions are missing).", "setup");
@@ -34,12 +51,6 @@ function friendly(e: { message?: string; code?: string; status?: number } | null
     throw new ApiError("Your account profile is missing. Sign out, sign in again, and tell the CAFCO team if it keeps happening.", "setup");
   if (m.includes("fetch")) throw new ApiError("Can't reach CAFCO right now. Check your internet and try again.", "network");
   throw new ApiError(e?.message || fallback);
-}
-
-function requireEmail(contact: string) {
-  if (!isEmail(contact)) {
-    throw new ApiError("Mobile number login needs SMS, which isn't switched on yet. Please use your email for now.", "phone");
-  }
 }
 
 async function userId(): Promise<string> {
@@ -61,33 +72,42 @@ async function businessId(): Promise<string> {
 
 /** Creates the owner account. `needsVerify` is false when email confirmation is turned off in Supabase. */
 export async function createAccount(v: { name: string; contact: string; password: string }): Promise<{ needsVerify: boolean }> {
-  requireEmail(v.contact);
-  const { data, error } = await supabase().auth.signUp({
-    email: v.contact,
-    password: v.password,
-    options: { data: { full_name: v.name }, emailRedirectTo: callbackUrl() },
-  });
+  const { data, error } = isEmail(v.contact)
+    ? await supabase().auth.signUp({
+        email: v.contact,
+        password: v.password,
+        options: { data: { full_name: v.name }, emailRedirectTo: callbackUrl() },
+      })
+    : await supabase().auth.signUp({
+        phone: e164(v.contact),
+        password: v.password,
+        options: { data: { full_name: v.name }, channel: "sms" },
+      });
   if (error) friendly(error, "Couldn't create your account.");
   // Supabase hides "already exists" when confirmation is on: the user comes back with no identities.
   if (data.user && data.user.identities && data.user.identities.length === 0) {
-    throw new ApiError("An account with this email already exists. Sign in instead.", "exists");
+    throw new ApiError(`An account with this ${isEmail(v.contact) ? "email" : "mobile number"} already exists. Sign in instead.`, "exists");
   }
   return { needsVerify: !data.session };
 }
 
-export async function verifyCode(email: string, token: string): Promise<void> {
-  const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });
+/** Checks the 6-digit sign-up code from the confirmation email or SMS. */
+export async function verifyCode(contact: string, token: string): Promise<void> {
+  const { error } = isEmail(contact)
+    ? await supabase().auth.verifyOtp({ email: contact, token, type: "email" })
+    : await supabase().auth.verifyOtp({ phone: e164(contact), token, type: "sms" });
   if (error) friendly(error, "Couldn't check that code.");
 }
 
-export async function resendCode(email: string): Promise<void> {
-  const { error } = await supabase().auth.resend({ type: "signup", email, options: { emailRedirectTo: callbackUrl() } });
+export async function resendCode(contact: string): Promise<void> {
+  const { error } = isEmail(contact)
+    ? await supabase().auth.resend({ type: "signup", email: contact, options: { emailRedirectTo: callbackUrl() } })
+    : await supabase().auth.resend({ type: "sms", phone: e164(contact) });
   if (error) friendly(error, "Couldn't send a new code.");
 }
 
 export async function signIn(contact: string, password: string): Promise<OnboardingState> {
-  requireEmail(contact);
-  const { error } = await supabase().auth.signInWithPassword({ email: contact, password });
+  const { error } = await supabase().auth.signInWithPassword({ ...cred(contact), password });
   if (error) friendly(error, "Couldn't sign you in.");
   return loadState();
 }
@@ -100,10 +120,25 @@ export async function signInWithGoogle(): Promise<void> {
   }
 }
 
+/** Email: sends a reset link. Mobile: texts a 6-digit sign-in code (checked with verifyResetCode on /reset-password). */
 export async function sendPasswordReset(contact: string): Promise<void> {
-  requireEmail(contact);
+  if (!isEmail(contact)) {
+    const { error } = await supabase().auth.signInWithOtp({ phone: e164(contact), options: { shouldCreateUser: false } });
+    if (error) {
+      if ((error.message ?? "").toLowerCase().includes("not found") || (error.message ?? "").toLowerCase().includes("signups not allowed"))
+        throw new ApiError("There's no account with this mobile number. Sign up instead.", "missing");
+      friendly(error, "Couldn't send the reset code.");
+    }
+    return;
+  }
   const { error } = await supabase().auth.resetPasswordForEmail(contact, { redirectTo: `${callbackUrl()}?next=/reset-password` });
   if (error) friendly(error, "Couldn't send the reset email.");
+}
+
+/** Signs a mobile owner in with the SMS code from Forgot password, so they can pick a new password. */
+export async function verifyResetCode(contact: string, token: string): Promise<void> {
+  const { error } = await supabase().auth.verifyOtp({ phone: e164(contact), token, type: "sms" });
+  if (error) friendly(error, "Couldn't check that code.");
 }
 
 export async function updatePassword(password: string): Promise<void> {
@@ -175,7 +210,7 @@ export async function loadState(): Promise<OnboardingState> {
     ...EMPTY_STATE,
     account: {
       name: profile?.full_name || meta.full_name || meta.name || user.email?.split("@")[0] || "Owner",
-      contact: user.email ?? user.phone ?? "",
+      contact: user.email ?? (user.phone ? user.phone.replace(/\D/g, "").slice(-10) : ""),
       passwordHash: "",
       createdAt: user.created_at,
       verified: true,
@@ -256,4 +291,6 @@ export async function completeOnboarding(): Promise<void> {
   if (error) friendly(error, "Couldn't finish setup.");
 }
 
+export const retryAfter = (e: unknown) => (e instanceof ApiError ? e.retryAfter : undefined);
+export const errorCode = (e: unknown) => (e instanceof ApiError ? e.code : undefined);
 export const errorText = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong. Try again.");
