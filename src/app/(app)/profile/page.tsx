@@ -149,7 +149,7 @@ export default function ProfilePage() {
               <Info icon="store" title={bakery} sub="Wholesale bakery · since 2019" />
               <Info icon="doc" title={`GSTIN ${state.business?.gstin || "32ABCDE1234F1Z5"}`} sub="FSSAI 11319012000456" />
               <Info icon="pin" title={`Mavoor Road, ${city}`} sub={`Kerala ${state.business?.pin ?? "673004"}`} />
-              <Info icon="clock" title="Open 3:00 AM – 9:00 PM" sub="Monday to Saturday" />
+              <Info icon="clock" title="Open 5:00 AM – 9:00 PM" sub="Monday to Saturday" />
             </ul>
             <div className="border-t border-[#ededed] pt-3">
               <p className="text-[13px] font-bold text-[#171a1f]">Billing</p>

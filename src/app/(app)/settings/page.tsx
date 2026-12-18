@@ -27,7 +27,7 @@ const ROLES = [
 export default function SettingsPage() {
   const say = useToast();
   const router = useRouter();
-  const [prefs, setPrefs] = useState({ lang: "English", start: "3:00 AM", date: "16 Dec 2026", week: "Monday" });
+  const [prefs, setPrefs] = useState({ lang: "English", start: "5:00 AM", date: "16 Dec 2026", week: "Monday" });
   const [alerts, setAlerts] = useState<Record<string, boolean>>(Object.fromEntries(ALERTS.map((a) => [a.id, a.on])));
   const [channels, setChannels] = useState({ WhatsApp: true, SMS: true, Email: false });
   const [twoStep, setTwoStep] = useState(true);
