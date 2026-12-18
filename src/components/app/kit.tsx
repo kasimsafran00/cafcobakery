@@ -7,6 +7,7 @@ import { createContext, useCallback, useContext, useRef, useState } from "react"
 import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/ui/CountUp";
 import { DateRange } from "./flow";
+import { GlobalSearch } from "./GlobalSearch";
 import { Icon, type IconName } from "./icons";
 
 /*
@@ -38,29 +39,10 @@ export function TopBar({
   onSearch?: (q: string) => void;
   className?: string;
 }) {
-  const toast = useToastContext();
+    const onSettings = usePathname() === "/settings";
   return (
     <div className={cn("flex flex-wrap items-center gap-3 bg-[#22252a] py-3 lg:h-[64px] lg:flex-nowrap lg:py-0 lg:pr-[30px] lg:pl-[8px]", className)}>
-      <form
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!onSearch) toast?.("Search is coming soon");
-        }}
-        className="flex h-[42px] w-full items-center gap-2.5 rounded-full border border-[#3a3e45] bg-[#2c3036] pr-1.5 pl-4 sm:w-[420px]"
-      >
-        <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70 invert" />
-        <input
-          aria-label={search}
-          placeholder={search}
-          onChange={onSearch ? (e) => onSearch(e.target.value) : undefined}
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
-          style={{ outline: "none" }}
-        />
-        <span className="grid size-[30px] place-items-center rounded-full bg-[#3a3e45] text-white/80" aria-hidden>
-          <Icon name="filter" className="size-4" />
-        </span>
-      </form>
+      <GlobalSearch placeholder={search} onSearch={onSearch} />
       <span className="lg:ml-auto [&>button]:rounded-full [&>button]:border [&>button]:border-[#3a3e45] [&>button]:bg-[#2c3036] [&>button]:!gap-2 [&>button]:!px-4 [&>button]:!py-2.5 [&>button]:!text-[13px] [&>button]:!text-white [&>button:hover]:!bg-[#353a41] [&_svg]:text-[#fac02e] [&_svg:last-child]:!text-white">
         <DateRange />
       </span>
@@ -68,9 +50,13 @@ export function TopBar({
         <Bell />
       </span>
       <Link
-        href="/profile"
+        href="/settings"
         aria-label="Settings"
-        className="grid size-[40px] shrink-0 place-items-center rounded-full border border-[#3a3e45] bg-[#2c3036] text-white hover:bg-[#353a41]"
+        aria-current={onSettings ? "page" : undefined}
+        className={cn(
+          "grid size-[40px] shrink-0 place-items-center rounded-full border",
+          onSettings ? "border-[#fac02e] bg-[#fac02e] text-[#171a1f]" : "border-[#3a3e45] bg-[#2c3036] text-white hover:bg-[#353a41]",
+        )}
       >
         <Icon name="settings" className="size-[19px]" />
       </Link>

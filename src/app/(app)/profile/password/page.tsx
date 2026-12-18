@@ -9,14 +9,14 @@ export default function ChangePassword() {
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
   const [err, setErr] = useState("");
-  const { finish, dialog } = useDone("/profile");
+  const { finish, dialog } = useDone("/settings");
 
   return (
     <FlowPage
       title="Change password"
       sub="Keep your account secure"
       search="Search settings..."
-      back="/profile"
+      back="/settings"
       onSubmit={() => {
         if (next.length < 12) return setErr("Use at least 12 characters.");
         if (next !== again) return setErr("The new passwords don't match.");
@@ -25,7 +25,7 @@ export default function ChangePassword() {
       }}
       footer={
         <>
-          <FlowButton href="/profile">Cancel</FlowButton>
+          <FlowButton href="/settings">Cancel</FlowButton>
           <FlowButton primary type="submit">
             Update password
           </FlowButton>

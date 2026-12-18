@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-[17px] flex items-center justify-between text-[11px] font-medium">
             <span className="flex items-center gap-1 whitespace-pre text-[#006836]"><span className="relative flex size-1.5"><span className="absolute inline-flex size-full animate-ping rounded-full bg-[#1f9d55] opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex size-1.5 rounded-full bg-[#1f9d55]" /></span> Online</span>
             <span className="flex items-center gap-2.5">
-              <Link href="/profile" className="flex items-center gap-1 text-[#6b707a] hover:text-[#1a1c21] hover:underline">
+              <Link href="/settings" className="flex items-center gap-1 text-[#6b707a] hover:text-[#1a1c21] hover:underline">
                 <Icon name="settings" className="size-3.5" />
                 Settings
               </Link>

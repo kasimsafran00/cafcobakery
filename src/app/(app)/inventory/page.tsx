@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
 import { Button, Main, Page, PageHeader, Row, Spacer, Table, Tabs, useToast } from "@/components/app/kit";
 import { cn } from "@/components/ui/cn";
+import { codeFor, nextSku, useInventory } from "@/lib/demo/inventoryStore";
+import { AddProductDialog } from "./AddProductDialog";
 import { CATEGORIES, INCOMING, INVENTORY, inr, stockStatus, type Category, type StockItem, type StockStatus } from "@/lib/demo/data";
 
 /**
@@ -30,27 +32,31 @@ export default function InventoryPage() {
   const [tab, setTab] = useState<Category | "All">("All");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [q, setQ] = useState("");
+  const { items: ALL, added, add } = useInventory();
+  const isNew = (sku: string) => added.some((i) => i.sku === sku);
+  const [adding, setAdding] = useState(false);
   const [basket, setBasket] = useState<Record<string, number>>(() =>
     Object.fromEntries(INVENTORY.filter((i) => i.category !== "Finished goods" && stockStatus(i) !== "In stock").map((i) => [i.sku, suggest(i)])),
   );
 
   const counts = {
-    healthy: INVENTORY.filter((i) => stockStatus(i) === "In stock").length,
-    low: INVENTORY.filter((i) => ["Low", "Critical"].includes(stockStatus(i))).length,
-    out: INVENTORY.filter((i) => stockStatus(i) === "Out of stock").length,
+    healthy: ALL.filter((i) => stockStatus(i) === "In stock").length,
+    low: ALL.filter((i) => ["Low", "Critical"].includes(stockStatus(i))).length,
+    out: ALL.filter((i) => stockStatus(i) === "Out of stock").length,
   };
-  const value = INVENTORY.reduce((s, i) => s + i.qty * i.unitCost, 0);
+  const value = ALL.reduce((s, i) => s + i.qty * i.unitCost, 0);
 
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
-    return INVENTORY.filter((i) => (tab === "All" || i.category === tab) && (!n || `${i.name} ${i.sku}`.toLowerCase().includes(n))).sort(
-      (a, b) => ORDER[stockStatus(a)] - ORDER[stockStatus(b)] || a.qty / a.reorderAt - b.qty / b.reorderAt,
+    return ALL.filter((i) => (tab === "All" || i.category === tab) && (!n || `${i.name} ${i.sku}`.toLowerCase().includes(n))).sort(
+      (a, b) => Number(isNew(b.sku)) - Number(isNew(a.sku)) || ORDER[stockStatus(a)] - ORDER[stockStatus(b)] || a.qty / a.reorderAt - b.qty / b.reorderAt,
     );
-  }, [tab, q]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, q, ALL]);
   // Every matching product, scrolled inside the card area (kasim: scroll, no 1/3 pager).
   const shown = rows;
 
-  const inBasket = INVENTORY.filter((i) => basket[i.sku]);
+  const inBasket = ALL.filter((i) => basket[i.sku]);
   const groups = Array.from(new Set(inBasket.map((i) => i.supplier))).map((s) => ({ supplier: s, items: inBasket.filter((i) => i.supplier === s) }));
   const total = inBasket.reduce((s, i) => s + basket[i.sku] * i.unitCost, 0);
   const setQty = (sku: string, n: number) =>
@@ -63,21 +69,21 @@ export default function InventoryPage() {
 
   return (
     <Page>
-      <PageHeader title="Inventory" sub={`${INVENTORY.length} products  ·  Last stock count 30 Nov, 6:30 PM`} search="Search product name or SKU" onSearch={setQ} />
+      <PageHeader title="Inventory" sub={`${ALL.length} products  ·  Last stock count 30 Nov, 6:30 PM`} search="Search product name or SKU" onSearch={setQ} />
       <Main>
         {/* Stock health */}
         <section className="flex flex-col gap-3 rounded-[18px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] px-[22px] py-3.5 lg:h-[120px] lg:shrink-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <h2 className="text-[17px] font-bold text-[#171a1f]">Stock health</h2>
             <span className="text-[12.5px] font-medium text-[#6b707a]">
-              {INVENTORY.length} products · {inr(value)} in stock
+              {ALL.length} products · {inr(value)} in stock
             </span>
             <span className="flex-1" />
             <span className="flex items-center gap-1.5 rounded-full bg-[#e8effd] px-3 py-1 text-[12px] font-semibold text-[#2f5bd3]">
               <Icon name="truck" className="size-4" />
               {INCOMING.orders} orders arriving by {INCOMING.when} · {inr(INCOMING.value)}
             </span>
-            <Button icon="plus" variant="primary" onClick={() => say("Add product form opens here")} className="py-2 text-[13px]">
+            <Button icon="plus" variant="primary" onClick={() => setAdding(true)} className="py-2 text-[13px]">
               Add product
             </Button>
           </div>
@@ -102,8 +108,8 @@ export default function InventoryPage() {
                 value={tab}
                 onChange={setTab}
                 items={[
-                  { id: "All", label: "All", count: INVENTORY.length },
-                  ...CATEGORIES.map((c) => ({ id: c, label: SHORT[c], count: INVENTORY.filter((i) => i.category === c).length })),
+                  { id: "All", label: "All", count: ALL.length },
+                  ...CATEGORIES.map((c) => ({ id: c, label: SHORT[c], count: ALL.filter((i) => i.category === c).length })),
                 ]}
               />
               <Spacer />
@@ -225,6 +231,17 @@ export default function InventoryPage() {
           </aside>
         </div>
       </Main>
+      <AddProductDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        onAdd={(p) => {
+          const item = { ...p, code: codeFor(p.name), sku: nextSku(p.name, ALL) };
+          add(item);
+          setAdding(false);
+          setTab("All");
+          say(`${item.name} added to inventory`);
+        }}
+      />
     </Page>
   );
 }
