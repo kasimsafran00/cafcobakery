@@ -25,8 +25,8 @@ export const FEATURE_TABS: Tab[] = [
     w: 124,
     path: "dashboard",
     callouts: [
-      { art: "croissant", title: "Today · ₹48,250", sub: "12% more than yesterday", chip: "On track" },
-      { art: "ticket", title: "3 dues to follow up", sub: "₹86,420 waiting from shops" },
+      { art: "croissant", title: "Today · ₹2,84,650", sub: "18.6% more than yesterday", chip: "On track" },
+      { art: "ticket", title: "2 late payments", sub: "₹32,600 to collect" },
     ],
   },
   {
@@ -36,8 +36,8 @@ export const FEATURE_TABS: Tab[] = [
     w: 113,
     path: "inventory",
     callouts: [
-      { art: "crate", title: "Butter · 4 kg left", sub: "Below your reorder level", chip: "Reorder now" },
-      { art: "ticket", title: "Reorder list ready", sub: "6 items · ₹18,400" },
+      { art: "loaf", title: "Milk bread · 14 left", sub: "Running low", chip: "Reorder now" },
+      { art: "ticket", title: "Order list ready", sub: "3 items · ₹42,450" },
     ],
   },
   {
@@ -47,8 +47,8 @@ export const FEATURE_TABS: Tab[] = [
     w: 145,
     path: "sales",
     callouts: [
-      { art: "ticket", title: "Bill #2041 · paid", sub: "Hotel Malabar · ₹6,480", chip: "UPI" },
-      { art: "loaf", title: "214 bills this week", sub: "Printed or shared on WhatsApp" },
+      { art: "ticket", title: "BIL-1051 · paid", sub: "Star Bakes · ₹6,900", chip: "Cash" },
+      { art: "loaf", title: "214 bills this week", sub: "Shared on WhatsApp" },
     ],
   },
   {
@@ -58,8 +58,8 @@ export const FEATURE_TABS: Tab[] = [
     w: 121,
     path: "purchases",
     callouts: [
-      { art: "crate", title: "PO #318 arriving", sub: "Flour and sugar · today 4 PM", chip: "On the way" },
-      { art: "wheat", title: "Suppliers to pay", sub: "₹1,24,000 due this week" },
+      { art: "crate", title: "PO-0219 arriving", sub: "400 boxes of butter cookies", chip: "On the way" },
+      { art: "wheat", title: "Suppliers to pay", sub: "₹38,200 to 4 suppliers" },
     ],
   },
   {
@@ -69,8 +69,8 @@ export const FEATURE_TABS: Tab[] = [
     w: 104,
     path: "deliveries",
     callouts: [
-      { art: "van", title: "Van 2 · 6 of 9 drops", sub: "Beach Road route", chip: "On route" },
-      { art: "ticket", title: "₹3,200 collected", sub: "Cash at Café Mocha" },
+      { art: "van", title: "Arun · 4 of 5 stops", sub: "Next stop at 11:30 AM", chip: "On route" },
+      { art: "ticket", title: "₹8,500 collected", sub: "Cash from 3 drivers" },
     ],
   },
 ];
@@ -209,7 +209,7 @@ export function Features() {
               {FEATURE_TABS.map((f, i) => (
                 <Image
                   key={f.id}
-                  src={`/site/preview/${f.path}.webp`}
+                  src={`/site/app/${f.path}.webp`}
                   alt={i === tab ? `CAFCO ${f.label} screen` : ""}
                   aria-hidden={i !== tab}
                   width={1040}
