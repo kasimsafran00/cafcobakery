@@ -1,199 +1,77 @@
 "use client";
 
+import { useState } from "react";
 import { ReminderDialog } from "@/components/app/dialogs";
-
-import { useRouter } from "next/navigation";
-
-import { useMemo, useState } from "react";
 import { Icon } from "@/components/app/icons";
-import {
-  Avatar,
-  Body,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  Kpi,
-  Main,
-  Page,
-  PageHeader,
-  Pagination,
-  Row,
-  Side,
-  Spacer,
-  Table,
-  Tabs,
-  TextLink,
-  Toolbar,
-  initialsOf,
-  useToast,
-} from "@/components/app/kit";
-import { inr } from "@/lib/demo/data";
-import { OWING, PROMISED_TODAY, RECENT_PAYMENTS } from "@/lib/demo/screens";
+import { Btn, Card, CardHead, More, Person, Screen, Share, Split, Stat, Status, Table, Tabs, TextLink, Who, muted, usePager } from "@/components/app/kit";
+import { CountUp } from "@/components/ui/CountUp";
+import { DUES, PAYMENTS, PROMISED, TO_COLLECT, findShop, rs, slug } from "@/lib/demo/app";
 
-type Filter = "all" | "overdue" | "week" | "paid";
+const TABS = ["All", "Late", "Due today", "Due soon"] as const;
+const PARTS = [
+  { name: "Due today", value: 9250, color: "#ffffff" },
+  { name: "Due in 7 days", value: 44570, color: "#fac02e" },
+  { name: "Late", value: 32600, color: "#e5533d" },
+];
 
-export default function CollectionsPage() {
-  const router = useRouter();
-  const [remind, setRemind] = useState<{ to: string; amount: string; names: string[] } | null>(null);
-  const say = useToast();
-  const [filter, setFilter] = useState<Filter>("all");
+/** Collections (Figma 1546:7460). */
+export default function Collections() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [q, setQ] = useState("");
-  const [paid] = useState<string[]>([]);
-  const [reminded, setReminded] = useState<string[]>([]);
-
-  const rows = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return OWING.filter(
-      (o) =>
-        !paid.includes(o.name) &&
-        (filter === "all" || (filter === "overdue" ? o.overdue : filter === "week" ? !o.overdue : false)) &&
-        (!n || o.name.toLowerCase().includes(n)),
-    );
-  }, [filter, q, paid]);
-  const payments = [
-    ...OWING.filter((o) => paid.includes(o.name)).map((o) => ({ name: o.name, note: "Recorded · today", amount: o.amount })),
-    ...RECENT_PAYMENTS,
-  ].slice(0, 5);
+  const [remind, setRemind] = useState<string | null>(null);
+  const [sent, setSent] = useState<string[]>([]);
+  const list = usePager(DUES.filter((d) => (tab === "All" || d.group === tab) && d.shop.toLowerCase().includes(q.trim().toLowerCase())), 8, "shops");
 
   return (
-    <Page>
-      <ReminderDialog open={!!remind} onClose={() => setRemind(null)} to={remind?.to ?? ""} amount={remind?.amount ?? ""} onSent={() => remind && setReminded((r) => [...r, ...remind.names])} />
-      <PageHeader title="Collections" sub="₹86,420 to collect from 18 customers" search="Search customer or bill no..." onSearch={setQ} />
-      <Main>
-        <Toolbar>
-          <Tabs
-            label="Collections filter"
-            value={filter}
-            onChange={setFilter}
-            items={[
-              { id: "all", label: "All", count: 18 },
-              { id: "overdue", label: "Overdue", count: 5 },
-              { id: "week", label: "Due this week", count: 7 },
-              { id: "paid", label: "Paid this week", count: 14 },
-            ]}
-          />
-          <Spacer />
-          <Button icon="chat" onClick={() => setRemind({ to: "overdue customers", amount: "₹32,600", names: OWING.filter((o) => o.overdue).map((o) => o.name) })}>
-            Remind all overdue
-          </Button>
-          <Button icon="check" variant="primary" href="/collections/record">
-            Record payment
-          </Button>
-        </Toolbar>
-
-        <div className="grid gap-[14px] lg:h-[143px] lg:grid-cols-[530fr_281fr_281fr]">
-          <div className="flex flex-col justify-center gap-2 rounded-[16px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] px-5 py-[18px]">
-            <div className="flex items-center justify-between">
-              <p className="text-[14px] font-medium text-[#797d8c]">Total outstanding</p>
-              <Chip tone="red" size="md">₹32,600 overdue</Chip>
-            </div>
-            <p className="text-[28px] font-bold text-[#04103b]">₹86,420</p>
-            <div className="flex h-2 shrink-0 gap-1">
-              <span className="fx-bar rounded-full bg-[#2fb36b]" style={{ flex: 9250 }} />
-              <span className="fx-bar rounded-full bg-[#f5a524]" style={{ flex: 44570 }} />
-              <span className="fx-bar rounded-full bg-[#e5484d]" style={{ flex: 32600 }} />
-            </div>
-            <div className="flex flex-wrap gap-x-5 text-[11.5px] font-medium text-[#6b707a]">
-              <span className="flex items-center gap-1.5"><i className="size-1.5 rounded-full bg-[#2fb36b]" />Due today <b className="text-[#171a1f]">₹9,250</b></span>
-              <span className="flex items-center gap-1.5"><i className="size-1.5 rounded-full bg-[#f5a524]" />1–7 days <b className="text-[#171a1f]">₹44,570</b></span>
-              <span className="flex items-center gap-1.5"><i className="size-1.5 rounded-full bg-[#e5484d]" />8+ days late <b className="text-[#171a1f]">₹32,600</b></span>
-            </div>
-          </div>
-          <Kpi label="Collected this week" value="₹1,24,300" chip="+9.4%" sub="14 payments" />
-          <Kpi label="Promised today" value="₹23,850" sub="3 customers" />
+    <Screen title="Collections" sub={`${DUES.length} shops need to pay you`} search="Search shops" onSearch={(v) => { setQ(v); list.reset(); }} action={<Btn icon="plus" href="/collections/record">Add payment</Btn>}>
+      <div className="grid gap-4 lg:h-[240px] lg:shrink-0 lg:grid-cols-[minmax(0,614fr)_minmax(0,252fr)_minmax(0,252fr)]">
+        <Card tone="dark" className="justify-between gap-3">
+          <div><h2 className="text-[15px] font-bold">Money to collect</h2><CountUp text={rs(TO_COLLECT)} className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]" /></div>
+          <Share parts={PARTS} />
+          <div className="grid grid-cols-3 gap-3">{PARTS.map((p) => <div key={p.name} className="text-[13px]"><span className={`flex items-center gap-2 ${muted}`}><i className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />{p.name}</span><b className="pl-4 text-[15px]">{rs(p.value)}</b></div>)}</div>
+        </Card>
+        <div className="grid gap-4 lg:min-h-0 lg:grid-rows-2">
+          <Stat className="py-3! lg:min-h-0" label="Collected this week" value="₹1,24,300" note="14 payments" href="/collections/history" />
+          <Stat className="py-3! lg:min-h-0" label="Late payments" value="2" note="₹32,600 in total" />
         </div>
-
-        <Body>
-          <Card>
-            <CardHeader title="Customers who owe" sub="Oldest due first" action={<TextLink onClick={() => say("Dues list downloaded")}>Download</TextLink>} />
-            <Table
-              cols="minmax(0,1fr) 44px 100px 84px 84px 150px"
-              head={[{ label: "Customer" }, { label: "Bills", align: "right" }, { label: "Oldest", align: "right" }, { label: "Amount", align: "right" }, { label: "Status", align: "center" }, { label: "" }]}
-            >
-              {filter === "paid"
-                ? payments.map((p, i) => (
-                    <Row key={p.name + i} last={i === payments.length - 1}>
-                      <span className="font-semibold text-[#171a1f]">{p.name}</span>
-                      <span />
-                      <span className="text-right">{p.note}</span>
-                      <span className="text-right">{inr(p.amount)}</span>
-                      <span className="justify-self-center"><Chip tone="green">PAID</Chip></span>
-                      <span />
-                    </Row>
-                  ))
-                : rows.map((o, i) => (
-                    <Row key={o.name} highlight={i === 0 && o.overdue} last={i === rows.length - 1} className="py-[9px]">
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <Avatar text={initialsOf(o.name)} size={30} />
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="truncate font-semibold text-[#171a1f]">{o.name}</span>
-                          <span className="text-[11.5px] text-[#6b707a]">{o.area}</span>
-                        </span>
-                      </span>
-                      <span className="text-right">{o.bills}</span>
-                      <span className="text-right">{o.oldest}</span>
-                      <span className="text-right">{inr(o.amount)}</span>
-                      <span className="justify-self-center"><Chip tone={o.overdue ? "red" : "amber"}>{o.status}</Chip></span>
-                      <span className="flex justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setRemind({ to: o.name, amount: inr(o.amount), names: [o.name] })}
-                          className="rounded-[8px] border border-[#cfcfcf] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[#171a1f] hover:bg-[#f7f7fa]"
-                        >
-                          {reminded.includes(o.name) ? "Sent" : "Remind"}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => router.push(`/collections/record?customer=${encodeURIComponent(o.name)}`)}
-                          className="rounded-[8px] bg-[#fac02e] px-2.5 py-1.5 text-[12px] font-semibold text-[#171a1f] hover:brightness-[1.03]"
-                        >
-                          Got paid
-                        </button>
-                      </span>
-                    </Row>
-                  ))}
-              {filter !== "paid" && rows.length === 0 && <p className="px-[14px] py-6 text-sm text-[#6b707a]">Nothing to collect here.</p>}
-            </Table>
-            <Pagination page={1} pages={3} onPage={(p) => p !== 1 && say("Sample data shows the first 6 customers")} label={`Showing 1–${filter === "paid" ? payments.length : rows.length} of 18 customers`} />
+        <Card tone="yellow" className="justify-between gap-3">
+          <h2 className="text-[15px] font-bold">Best payer</h2>
+          <div className="flex flex-col items-center text-center"><Person id="ameen" name="Crown Foods" size={76} ring="white" /><p className="mt-3 text-[17px] leading-6 font-bold">Crown Foods</p><p className={`text-[13px] ${muted}`}>Anwar P. Pays in 1 day</p></div>
+          <More href="/customers/crown-foods" className="self-end" />
+        </Card>
+      </div>
+      <Split>
+        <Card className="lg:min-h-0">
+          <CardHead title="Who needs to pay" right={<Tabs label="Payments due" items={TABS} value={tab} onChange={(t) => { setTab(t); list.reset(); }} />} />
+          <Table
+            cols="minmax(0,1fr) 44px 130px 84px 150px"
+            min={680}
+            head={["Shop", "Bills", "When", "Amount", ""]}
+            empty="Nobody here needs to pay."
+            rows={list.rows.map((d) => ({
+              key: d.shop,
+              href: `/customers/${slug(d.shop)}`,
+              cells: [
+                <Who key="s" pic={<Person id={findShop(d.shop)?.photo} name={d.shop} size={40} />} title={d.shop} sub={findShop(d.shop)?.owner} />,
+                d.bills, <Status key="w" tone={d.group === "Late" ? "red" : d.group === "Due today" ? "yellow" : "grey"}>{d.when}</Status>, <b key="a">{rs(d.amount)}</b>,
+                <span key="x" className="flex justify-end gap-5"><TextLink onClick={() => setRemind(d.shop)} aria-label={`Remind ${d.shop}`}>{sent.includes(d.shop) ? "Sent" : "Remind"}</TextLink><TextLink href={`/collections/record?customer=${encodeURIComponent(d.shop)}`} aria-label={`Mark ${d.shop} as paid`}>Mark paid</TextLink></span>,
+              ],
+            }))}
+          />
+          {list.foot}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card className="ui-scroll flex-1">
+            <CardHead title="Promised today" sub="₹23,850 from 3 shops" />
+            <ul className="mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">{PROMISED.map((p) => <li key={p.shop} className="flex min-h-[60px] flex-1 items-center"><Who className="w-full" pic={<Person id={findShop(p.shop)?.photo} name={p.shop} size={40} />} title={p.shop} sub={p.note} right={<b className="text-[14px]">{rs(p.amount)}</b>} /></li>)}</ul>
           </Card>
-
-          <Side>
-            <Card>
-              <CardHeader title="Promised today" sub="Collect on the delivery round" />
-              <ul className="flex flex-col gap-3">
-                {PROMISED_TODAY.map((p) => (
-                  <li key={p.name} className="flex items-center gap-2.5">
-                    <Avatar text={initialsOf(p.name)} size={32} />
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate text-[13.5px] font-semibold text-[#171a1f]">{p.name}</span>
-                      <span className="truncate text-[11.5px] font-medium text-[#6b707a]">{p.note}</span>
-                    </span>
-                    <span className="ml-auto text-[14px] font-bold text-[#04103b]">{inr(p.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="lg:flex-1">
-              <CardHeader title="Recent payments" sub="Last 3 days" action={<TextLink href="/collections/history">See all</TextLink>} />
-              <ul className="flex flex-col gap-3">
-                {payments.map((p, i) => (
-                  <li key={p.name + i} className="flex items-center gap-2.5">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[#e7f6ee] text-[#1a8547]">
-                      <Icon name="check" className="size-4" />
-                    </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate text-[13.5px] font-semibold text-[#171a1f]">{p.name}</span>
-                      <span className="text-[11.5px] font-medium text-[#6b707a]">{p.note}</span>
-                    </span>
-                    <span className="ml-auto text-[14px] font-bold text-[#1a8547]">+ {inr(p.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </Side>
-        </Body>
-      </Main>
-    </Page>
+          <Card className="ui-scroll flex-1">
+            <CardHead title="Latest payments" right={<More href="/collections/history" />} />
+            <ul className="mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">{[PAYMENTS[2], PAYMENTS[1], PAYMENTS[0]].map((p) => <li key={p.bill} className="flex min-h-[60px] flex-1 items-center"><Who className="w-full" pic={<span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#ffefc0]"><Icon name="check" className="size-4" /></span>} title={p.shop} sub={p.how} right={<b className="text-[14px] text-[#17703f]">+{rs(p.amount)}</b>} /></li>)}</ul>
+          </Card>
+        </div>
+      </Split>
+      <ReminderDialog shop={remind} onClose={() => setRemind(null)} onSent={(s) => setSent([...sent, s])} />
+    </Screen>
   );
 }

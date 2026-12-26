@@ -1,60 +1,68 @@
 "use client";
 
 import { useState } from "react";
-import { Field, FieldRow, FlowButton, FlowCard, FlowPage, ReviewCard, Select, TextInput, Workspace, useDone } from "@/components/app/flow";
+import { Logo } from "@/components/onboarding/Logo";
+import { useDone } from "@/components/app/dialogs";
+import { Btn, Card, CardHead, Choices, Field, Foot, Input, Lines, Screen, Select, Split, SwitchRow } from "@/components/app/kit";
+import { useOnboarding } from "@/lib/onboarding/store";
+import { rs } from "@/lib/demo/app";
 
-/** Business settings (Figma 1220:4997). */
+const LINES = [["Milk bread", 60, 40], ["Soft buns", 40, 48], ["Cream cake", 2, 420]] as const;
+
+/** Business settings (Figma 1568:10229). */
 export default function BusinessSettings() {
-  const [f, setF] = useState({ name: "CAFCO Bakery", address: "Mavoor Road, Kozhikode", gstin: "32ABCDE1234F1Z5", fssai: "11319012000456", prefix: "CAF-2026-", terms: "15 days credit" });
-  const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
-  const { finish, dialog } = useDone("/profile");
+  const { state, update } = useOnboarding();
+  const b = state.business;
+  const [f, setF] = useState({ name: b?.name || "CAFCO Bakery", gst: b?.gstin || "32ABCDE1234F1Z5", phone: "+91 98765 43210", email: "hello@cafco.in", address: "Beach Road, Kozhikode, Kerala 673032", tax: "5%", days: "15 days", next: "BIL-1053", upi: "cafco@upi" });
+  const [send, setSend] = useState<"WhatsApp" | "SMS" | "Email" | "Print only">("WhatsApp");
+  const [stop, setStop] = useState(true);
+  const [remind, setRemind] = useState(true);
+  const set = (k: keyof typeof f) => (v: string) => setF((o) => ({ ...o, [k]: v }));
+  const { finish, dialog } = useDone("/profile", "Back to Profile");
+  const sum = LINES.reduce((s, [, q, r]) => s + q * r, 0);
+  const tax = Math.round((sum * parseInt(f.tax)) / 100);
 
   return (
-    <FlowPage
-      title="Business settings"
-      sub="Your bakery's name, address, GST and hours"
-      search="Search settings..."
-      back="/profile"
-      onSubmit={() => finish("Changes saved", "Your business details are updated on new bills and reports.")}
-      footer={
-        <>
-          <FlowButton href="/profile">Cancel</FlowButton>
-          <FlowButton primary type="submit">
-            Save business
-          </FlowButton>
-        </>
-      }
-    >
-      <Workspace>
-        <FlowCard title="Business information">
-          <FieldRow>
-            <Field label="Business name">
-              <TextInput required value={f.name} onChange={(e) => set("name")(e.target.value)} />
-            </Field>
-            <Field label="Address">
-              <TextInput value={f.address} onChange={(e) => set("address")(e.target.value)} />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field label="GSTIN">
-              <TextInput maxLength={15} value={f.gstin} onChange={(e) => set("gstin")(e.target.value.toUpperCase())} />
-            </Field>
-            <Field label="FSSAI">
-              <TextInput maxLength={14} inputMode="numeric" value={f.fssai} onChange={(e) => set("fssai")(e.target.value.replace(/[^0-9]/g, ""))} />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field label="Invoice prefix">
-              <TextInput value={f.prefix} onChange={(e) => set("prefix")(e.target.value)} />
-            </Field>
-            <Field label="Payment terms">
-              <Select value={f.terms} onChange={set("terms")} options={["15 days credit", "7 days credit", "Pay on delivery"]} />
-            </Field>
-          </FieldRow>
-        </FlowCard>
-        <ReviewCard title="Before you continue" note="Business details are shown on your bills and reports. Changes apply to new bills only." />
-      </Workspace>
+    <Screen title="Business settings" sub="What shops see on your bills" back="/profile" onSubmit={() => { if (b) update({ business: { ...b, name: f.name.trim(), gstin: f.gst.trim() } }); finish("Changes saved", "New bills will use these details."); }}>
+      <Split>
+        <Card className="ui-scroll gap-4">
+          <CardHead title="Your business" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Business name"><Input required value={f.name} onChange={set("name")} /></Field>
+            <Field label="GST number"><Input value={f.gst} onChange={set("gst")} /></Field>
+            <Field label="Phone"><Input type="tel" value={f.phone} onChange={set("phone")} /></Field>
+            <Field label="Email"><Input type="email" value={f.email} onChange={set("email")} /></Field>
+            <Field label="Address" className="sm:col-span-2"><Input value={f.address} onChange={set("address")} icon="pin" /></Field>
+          </div>
+          <h2 className="mt-2 text-[19px] leading-[26px] font-bold">Bills and payments</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Tax on bills"><Select value={f.tax} onChange={set("tax")} options={["0%", "5%", "12%", "18%"]} /></Field>
+            <Field label="Shops pay in"><Select value={f.days} onChange={set("days")} options={["On delivery", "7 days", "15 days", "30 days"]} /></Field>
+            <Field label="Next bill number"><Input value={f.next} onChange={set("next")} /></Field>
+            <Field label="UPI for payments"><Input value={f.upi} onChange={set("upi")} /></Field>
+          </div>
+          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">Send bills by</span><Choices label="Send bills by" options={["WhatsApp", "SMS", "Email", "Print only"] as const} value={send} onChange={setSend} /></div>
+          <div className="mt-1 flex flex-col gap-4 rounded-[18px] bg-[#f6f4ee] p-4">
+            <SwitchRow title="Stop bills for shops that pay very late" sub="You can still allow one by hand" on={stop} onChange={setStop} />
+            <SwitchRow title="Send reminders for me" sub="On WhatsApp, 2 days before the due date" on={remind} onChange={setRemind} />
+          </div>
+        </Card>
+        <Card tone="yellow" className="ui-scroll gap-4">
+          <CardHead title="How your bill looks" />
+          <div className="rounded-[18px] bg-white p-5 text-[13px]">
+            <Logo size={0.55} />
+            <p className="mt-3 text-[15px] font-bold">{f.name}</p>
+            <p className="text-[12px] text-[#62656b]">{f.address}</p>
+            <p className="mb-4 text-[12px] text-[#62656b]">GST {f.gst}</p>
+            <div className="flex justify-between border-y border-[#ece9e2] py-3"><b>{f.next}</b><span>Thu 24 Dec</span></div>
+            <ul className="flex flex-col gap-3 py-4">{LINES.map(([n, q, r]) => <li key={n} className="flex justify-between"><span>{n} × {q}</span><b>{rs(q * r)}</b></li>)}<li className="flex justify-between text-[#62656b]"><span>Tax ({f.tax})</span><span>{rs(tax)}</span></li></ul>
+            <div className="flex items-baseline justify-between border-t border-[#ece9e2] pt-3"><b>Total</b><b className="text-[20px]">{rs(sum + tax)}</b></div>
+          </div>
+          <Lines rows={[["Pay by UPI", f.upi], ["Pay in", f.days]]} />
+          <Foot cancel="/profile"><Btn type="submit">Save changes</Btn></Foot>
+        </Card>
+      </Split>
       {dialog}
-    </FlowPage>
+    </Screen>
   );
 }

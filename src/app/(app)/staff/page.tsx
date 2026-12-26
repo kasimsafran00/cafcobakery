@@ -1,175 +1,94 @@
 "use client";
 
-import { slug } from "@/lib/demo/flows";
-
-import { useRouter } from "next/navigation";
-
-import { useMemo, useState } from "react";
-import {
-  Avatar,
-  Body,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  Kpi,
-  Kpis,
-  Main,
-  Page,
-  PageHeader,
-  Row,
-  Side,
-  Spacer,
-  Table,
-  Tabs,
-  TextLink,
-  Toolbar,
-  initialsOf,
-  useToast,
-} from "@/components/app/kit";
+import Link from "next/link";
+import { useState } from "react";
+import { Btn, Card, CardHead, Faces, More, Person, Screen, Split, Stat, Status, Tabs, TextLink, Who, muted, useToast } from "@/components/app/kit";
 import { cn } from "@/components/ui/cn";
-import { LEAVE_REQUESTS, SHIFTS, STAFF, type StaffGroup } from "@/lib/demo/screens";
+import { LEAVE, STAFF, slug, staffBy } from "@/lib/demo/app";
 
-type Filter = "all" | StaffGroup;
-const DOT = { p: "bg-[#2fb36b]", a: "bg-[#e5484d]", n: "bg-[#e6e6e6]" } as const;
+const TABS = ["All", "Drivers", "Stock", "Billing"] as const;
+/** Start and end hour of each shift on the 5 AM to 5 PM line. */
+const SHIFTS = [
+  { name: "Stock", who: "Faisal, Joseph", from: 5, to: 13, dark: true },
+  { name: "Vans", who: "Arun, Ravi", from: 6, to: 14 },
+  { name: "Bike", who: "Sajid", from: 7, to: 15 },
+  { name: "Billing", who: "Nikhil", from: 8, to: 17, dark: true },
+];
 
+/** Staff (Figma 1547:7457). */
 export default function StaffPage() {
-  const router = useRouter();
   const say = useToast();
-  const [filter, setFilter] = useState<Filter>("all");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [q, setQ] = useState("");
-  const [decided, setDecided] = useState<Record<string, "approved" | "declined">>({});
-
-  const rows = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return STAFF.filter((s) => (filter === "all" || s.group === filter) && (!n || `${s.name} ${s.role}`.toLowerCase().includes(n)));
-  }, [filter, q]);
-  const count = (g: StaffGroup) => STAFF.filter((s) => s.group === g).length;
-  const waiting = LEAVE_REQUESTS.filter((l) => !decided[l.name]).length;
+  const [reply, setReply] = useState<Record<string, "yes" | "no">>({});
+  const team = STAFF.filter((s) => (tab === "All" || s.job === tab) && `${s.name} ${s.role} ${s.phone}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const answer = (name: string, a: "yes" | "no") => {
+    setReply({ ...reply, [name]: a });
+    say(a === "yes" ? `Leave given to ${name}` : `${name} will be told no`);
+  };
 
   return (
-    <Page>
-      <PageHeader title="Staff" sub="8 people · 6 on shift now" search="Search name, role, phone..." onSearch={setQ} />
-      <Main>
-        <Toolbar>
-          <Tabs
-            label="Team"
-            value={filter}
-            onChange={setFilter}
-            items={[
-              { id: "all", label: "All", count: STAFF.length },
-              { id: "Bakers", label: "Bakers", count: count("Bakers") },
-              { id: "Delivery", label: "Delivery", count: count("Delivery") },
-              { id: "Counter", label: "Counter", count: count("Counter") },
-            ]}
-          />
-          <Spacer />
-          <Button icon="calendar" href="/staff/attendance">
-            Attendance
-          </Button>
-          <Button icon="plus" variant="primary" href="/staff/new">
-            Add staff
-          </Button>
-        </Toolbar>
-
-        <Kpis>
-          <Kpi label="Team size" value="8" chip="+1" sub="joined in November" />
-          <Kpi label="On shift now" value="6" sub="2 bakers · 3 drivers · 1 counter" />
-          <Kpi label="On leave" value="2" sub="back on 8 Dec" />
-          <Kpi label="Payroll this month" value="₹1,84,000" sub="paid on 1 Jan" />
-        </Kpis>
-
-        <Body>
-          <Card>
-            <CardHeader title="Team" sub="Attendance for this week" action={<TextLink onClick={() => say("Attendance downloaded")}>Download</TextLink>} />
-            <Table
-              cols="minmax(0,1fr) 136px 130px 100px"
-              head={[{ label: "Name" }, { label: "Shift" }, { label: "This week" }, { label: "Status", align: "right" }]}
-            >
-              {rows.map((s, i) => (
-                <Row key={s.name} last={i === rows.length - 1} onClick={() => router.push(`/staff/${slug(s.name)}`)} className="py-[9px]">
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <Avatar text={initialsOf(s.name)} size={30} />
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="truncate font-semibold text-[#171a1f]">{s.name}</span>
-                      <span className="text-[11.5px] text-[#6b707a]">{s.role}</span>
-                    </span>
-                  </span>
-                  <span>{s.shift}</span>
-                  <span className="flex gap-1" aria-label={`${s.week.filter((d) => d === "p").length} days present`}>
-                    {s.week.map((d, j) => (
-                      <i key={j} className={cn("size-[11px] rounded-[3px]", DOT[d])} />
-                    ))}
-                  </span>
-                  <span className="justify-self-end">
-                    <Chip tone={s.status === "ON SHIFT" ? "green" : "gray"}>{s.status}</Chip>
-                  </span>
-                </Row>
+    <Screen title="Staff" sub="6 people are working now, 2 are on leave" search="Search staff" onSearch={setQ} action={<Btn icon="plus" href="/staff/new">Add staff</Btn>}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:h-[130px] lg:shrink-0 lg:grid-cols-4">
+        <Stat label="Team" value="8" note="1 joined in November" visual={<Faces ids={["arun", "faisal"]} more="+6" />} />
+        <Stat label="Working now" value="6" note="3 drivers, 3 in the shop" />
+        <Stat label="On leave" value="2" note="Back on 26 Dec" />
+        <Stat dark label="Salary this month" value="₹1,84,000" note="Pay on 1 Jan" />
+      </div>
+      <Split>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card className="flex-1 lg:min-h-0">
+            <CardHead title="Your team" right={<Tabs label="Team" items={TABS} value={tab} onChange={setTab} />} />
+            <div className="ui-scroll -mr-3 mt-3 grid flex-1 auto-rows-[minmax(164px,1fr)] grid-cols-2 gap-3 pr-3 sm:grid-cols-4">
+              {team.map((s) => (
+                <Link key={s.name} href={`/staff/${slug(s.name)}`} className="ui-tile flex max-h-[210px] flex-col items-center justify-center p-3 text-center">
+                  <Person id={s.photo} name={s.name} size={64} ring={s.leave ? "grey" : "yellow"} />
+                  <b className="mt-3 text-[14px]">{s.name}</b><span className={`text-[12px] ${muted}`}>{s.role}</span><span className="text-[12px]">{s.leave ?? s.shift}</span>
+                </Link>
               ))}
-            </Table>
-            <div className="flex gap-5 px-1 pt-1 text-[11.5px] font-medium text-[#6b707a]">
-              <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px] bg-[#2fb36b]" />Present</span>
-              <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px] bg-[#e5484d]" />Absent</span>
-              <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-[3px] bg-[#e6e6e6]" />Not yet</span>
+              {!team.length && <p className="col-span-full py-10 text-center text-[14px] text-[#62656b]">Nobody matches.</p>}
             </div>
           </Card>
-
-          <Side>
-            <Card className="gap-3.5">
-              <CardHeader title="Today’s shifts" />
-              <ul className="flex flex-col gap-3.5">
+          <Card className="shrink-0">
+            <CardHead title="Today's shifts" />
+            <div className="mt-3 overflow-x-auto">
+              <div className="relative min-w-[560px] pl-[76px]">
+                <div className="mb-2 flex justify-between text-[12px] text-[#62656b]">{["5 AM", "7 AM", "9 AM", "11 AM", "1 PM", "3 PM", "5 PM"].map((h) => <span key={h} className="w-0 whitespace-nowrap [&:last-child]:-translate-x-8 [&:not(:first-child):not(:last-child)]:-translate-x-3">{h}</span>)}</div>
+                <div className="absolute top-7 right-0 bottom-0 left-[76px] flex justify-between" aria-hidden>{Array.from({ length: 7 }, (_, i) => <i key={i} className="w-px bg-[#ece9e2]" />)}</div>
                 {SHIFTS.map((s) => (
-                  <li key={s.name} className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-2.5 text-[13px]">
-                      <span className="w-9 shrink-0 text-[11px] font-semibold text-[#171a1f]">{s.at}</span>
-                      <span className="font-semibold text-[#171a1f]">{s.name}</span>
-                      <span className="ml-auto truncate text-[11.5px] font-medium text-[#6b707a]">{s.who}</span>
-                    </div>
-                    <div className="relative h-1.5 rounded-full bg-[#efe3c2]">
-                      <div className="absolute inset-y-0 rounded-full bg-[#fac02e]" style={{ left: `${s.from * 100}%`, right: `${(1 - s.to) * 100}%` }} />
-                    </div>
-                  </li>
+                  <div key={s.name} className="relative mb-2.5 h-[34px]">
+                    <span className="absolute top-1/2 -left-[76px] -translate-y-1/2 text-[13px] font-bold">{s.name}</span>
+                    <span className={cn("fx-bar absolute inset-y-0 flex items-center rounded-[11px] px-3.5 text-[13px] font-semibold", s.dark ? "bg-[#26282c] text-white" : "bg-[#f8db8c]")} style={{ left: `${((s.from - 5) / 12) * 100}%`, width: `${((s.to - s.from) / 12) * 100}%` }}>{s.who}</span>
+                  </div>
                 ))}
-              </ul>
-            </Card>
-            <Card className="lg:flex-1">
-              <CardHeader title="Leave requests" sub={waiting ? `${waiting} waiting` : "All answered"} />
-              <ul className="flex flex-col gap-3">
-                {LEAVE_REQUESTS.map((l) => (
-                  <li key={l.name} className="flex flex-col gap-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <Avatar text={initialsOf(l.name)} size={32} />
-                      <span className="flex flex-col gap-0.5">
-                        <span className="text-[13.5px] font-semibold text-[#171a1f]">{l.name}</span>
-                        <span className="text-[11.5px] font-medium text-[#6b707a]">{l.note}</span>
-                      </span>
-                    </div>
-                    {decided[l.name] ? (
-                      <p className={cn("rounded-[8px] py-1.5 text-center text-[12px] font-semibold", decided[l.name] === "approved" ? "bg-[#e7f6ee] text-[#1a8547]" : "bg-[#f0f0f0] text-[#5d6168]")}>
-                        {decided[l.name] === "approved" ? "Approved" : "Declined"}
-                      </p>
-                    ) : (
-                      <div className="grid grid-cols-2 gap-2">
-                        <button type="button" onClick={() => decide(l.name, "declined")} className="rounded-[8px] border border-[#cfcfcf] bg-white py-1.5 text-[12px] font-semibold text-[#171a1f] hover:bg-[#f7f7fa]">
-                          Decline
-                        </button>
-                        <button type="button" onClick={() => decide(l.name, "approved")} className="rounded-[8px] bg-[#fac02e] py-1.5 text-[12px] font-semibold text-[#171a1f] hover:brightness-[1.03]">
-                          Approve
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </Side>
-        </Body>
-      </Main>
-    </Page>
+              </div>
+            </div>
+          </Card>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card tone="yellow" className="shrink-0 lg:h-[290px]">
+            <CardHead title="Leave requests" />
+            <ul className="flex flex-1 flex-col divide-y divide-[#f8db8c]">
+              {LEAVE.map((l) => (
+                <li key={l.name} className="flex flex-1 flex-col justify-center gap-3 py-3">
+                  <Who pic={<Person id={staffBy(l.name)?.photo} name={l.name} size={42} />} title={l.name} sub={l.note} />
+                  {reply[l.name] ? <Status tone={reply[l.name] === "yes" ? "green" : "red"}>{reply[l.name] === "yes" ? "You said yes" : "You said no"}</Status> : <span className="flex gap-6"><TextLink onClick={() => answer(l.name, "yes")} aria-label={`Say yes to ${l.name}`}>Say yes</TextLink><TextLink onClick={() => answer(l.name, "no")} aria-label={`Say no to ${l.name}`}>Say no</TextLink></span>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card tone="dark" className="ui-scroll flex-1">
+            <CardHead title="Days worked" sub="This week" right={<More href="/staff/attendance" />} />
+            <div className="mt-4 mb-2 grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] gap-x-2.5 text-center text-[12px] text-[#b4b6ba]"><span />{["M", "T", "W", "T"].map((d, i) => <span key={i}>{d}</span>)}</div>
+            <div className="flex flex-1 flex-col justify-between gap-1.5">
+              {STAFF.map((s) => (
+                <div key={s.name} className="grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] items-center gap-x-2.5 text-[13px] font-semibold"><span className="truncate">{s.short}</span>{[...s.week.slice(0, 4)].map((d, i) => <i key={i} title={d === "W" ? "Worked" : "Off"} className={cn("h-[20px] rounded-[6px]", d === "W" ? "bg-[#f9dc8e]" : "border-[1.5px] border-[#4a4d54]")} />)}</div>
+              ))}
+            </div>
+            <div className="mt-4 flex gap-5 text-[12px] text-[#b4b6ba]"><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] bg-[#f9dc8e]" />Worked</span><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] border-[1.5px] border-[#4a4d54]" />Off</span></div>
+          </Card>
+        </div>
+      </Split>
+    </Screen>
   );
-
-  function decide(name: string, d: "approved" | "declined") {
-    setDecided((x) => ({ ...x, [name]: d }));
-    say(`Leave for ${name} ${d}`);
-  }
 }

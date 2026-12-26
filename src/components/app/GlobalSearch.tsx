@@ -4,8 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
-import { BILLS_WEEK, CUSTOMERS, STAFF } from "@/lib/demo/screens";
-import { SUPPLIERS, rupees, slug } from "@/lib/demo/flows";
+import { BILLS, CUSTOMERS, STAFF, SUPPLIERS, isLow, rs, slug, units } from "@/lib/demo/app";
 import { useInventory } from "@/lib/demo/inventoryStore";
 import { Icon, type IconName } from "./icons";
 import { NAV } from "./nav";
@@ -22,25 +21,29 @@ type Hit = { kind: Exclude<Scope, "page" | "all">; title: string; sub: string; h
 const SCOPES: { id: Scope; label: string; icon: IconName }[] = [
   { id: "page", label: "This page", icon: "doc" },
   { id: "all", label: "Everything", icon: "search" },
-  { id: "products", label: "Products", icon: "inventory" },
+  { id: "products", label: "Items", icon: "inventory" },
   { id: "customers", label: "Customers", icon: "customers" },
   { id: "bills", label: "Bills", icon: "sales" },
   { id: "suppliers", label: "Suppliers", icon: "purchases" },
   { id: "staff", label: "Staff", icon: "staff" },
   { id: "screens", label: "Screens", icon: "overview" },
 ];
-const KIND_LABEL: Record<Hit["kind"], string> = { products: "Product", customers: "Customer", bills: "Bill", suppliers: "Supplier", staff: "Staff", screens: "Screen" };
+const KIND_LABEL: Record<Hit["kind"], string> = { products: "Item", customers: "Customer", bills: "Bill", suppliers: "Supplier", staff: "Staff", screens: "Screen" };
 
 const EXTRA_SCREENS = [
-  { label: "New bill", href: "/sales/new", blurb: "Bill a customer" },
-  { label: "Record payment", href: "/collections/record", blurb: "Take a payment against dues" },
-  { label: "New purchase order", href: "/purchases/new", blurb: "Order from a supplier" },
-  { label: "Add customer", href: "/customers/new", blurb: "Add a shop, café or hotel" },
-  { label: "Plan routes", href: "/deliveries/plan", blurb: "Plan today's delivery routes" },
-  { label: "Attendance", href: "/staff/attendance", blurb: "Mark staff attendance" },
-  { label: "My profile", href: "/profile", blurb: "Your photo and details" },
-  { label: "Settings", href: "/settings", blurb: "Preferences, security, alerts and team access" },
-  { label: "Notifications", href: "/notifications", blurb: "Alerts and updates" },
+  { label: "New bill", href: "/sales/new", blurb: "Make a bill for a shop" },
+  { label: "Add payment", href: "/collections/record", blurb: "A shop paid you" },
+  { label: "Payment history", href: "/collections/history", blurb: "Every payment you got" },
+  { label: "Add item", href: "/inventory/new", blurb: "Something new that you sell" },
+  { label: "New order", href: "/purchases/new", blurb: "Buy stock from a supplier" },
+  { label: "Suppliers", href: "/purchases/suppliers", blurb: "Who you buy from" },
+  { label: "Add customer", href: "/customers/new", blurb: "Add a shop, hotel or cafe" },
+  { label: "Plan routes", href: "/deliveries/plan", blurb: "Tomorrow's delivery routes" },
+  { label: "Attendance", href: "/staff/attendance", blurb: "Who worked this week" },
+  { label: "Profile", href: "/profile", blurb: "Your photo and details" },
+  { label: "Business settings", href: "/profile/business", blurb: "What shops see on your bills" },
+  { label: "Settings", href: "/settings", blurb: "Language, dates, team access and safety" },
+  { label: "Notifications", href: "/notifications", blurb: "What needs your help" },
 ];
 
 export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; onSearch?: (q: string) => void }) {
@@ -85,13 +88,13 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
       for (const s of [...NAV.map((x) => ({ label: x.label, href: x.href, blurb: x.blurb ?? "" })), ...EXTRA_SCREENS])
         if (has(s.label, s.blurb)) out.push({ kind: "screens", title: s.label, sub: s.blurb || "Open screen", href: s.href });
     if (want("products"))
-      for (const p of items) if (has(p.name, p.sku, p.category, p.supplier)) out.push({ kind: "products", title: p.name, sub: `${p.sku} · ${p.qty} ${p.unit} in stock`, href: `/inventory?q=${encodeURIComponent(p.name)}` });
+      for (const p of items) if (has(p.name, p.type, p.supplier)) out.push({ kind: "products", title: p.name, sub: `${p.qty} ${units(p, p.qty)} left${isLow(p) ? ", running low" : ""}`, href: `/inventory/${p.id}` });
     if (want("customers"))
-      for (const c of CUSTOMERS) if (has(c.name, c.area, c.phone, c.type)) out.push({ kind: "customers", title: c.name, sub: `${c.type} · ${c.area}${c.balance ? ` · ${rupees(c.balance)} due` : ""}`, href: `/customers/${slug(c.name)}` });
+      for (const c of CUSTOMERS) if (has(c.name, c.owner, c.area, c.phone, c.type)) out.push({ kind: "customers", title: c.name, sub: `${c.type}, ${c.area}${c.owes ? `, owes ${rs(c.owes)}` : ""}`, href: `/customers/${slug(c.name)}` });
     if (want("bills"))
-      for (const b of BILLS_WEEK) if (has(b.no, b.customer)) out.push({ kind: "bills", title: b.no, sub: `${b.customer} · ${rupees(b.amount)} · ${b.status.toLowerCase()}`, href: `/sales/${slug(b.no)}` });
+      for (const b of BILLS) if (has(b.no, b.shop)) out.push({ kind: "bills", title: b.no, sub: `${b.shop}, ${rs(b.amount)}, ${b.status.toLowerCase()}`, href: `/sales/${slug(b.no)}` });
     if (want("suppliers"))
-      for (const s of SUPPLIERS) if (has(s.name, s.supplies)) out.push({ kind: "suppliers", title: s.name, sub: s.supplies, href: `/purchases/suppliers/${slug(s.name)}` });
+      for (const s of SUPPLIERS) if (has(s.name, s.sells)) out.push({ kind: "suppliers", title: s.name, sub: s.sells, href: `/purchases/suppliers/${slug(s.name)}` });
     if (want("staff"))
       for (const p of STAFF) if (has(p.name, p.role)) out.push({ kind: "staff", title: p.name, sub: p.role, href: `/staff/${slug(p.name)}` });
     if (scope !== "all") return out.slice(0, 8);
@@ -117,16 +120,16 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
   const showResults = open && !menu && scope !== "page" && q.trim() !== "";
 
   return (
-    <div ref={box} className="relative w-full sm:w-[420px]">
+    <div ref={box} className="relative order-last w-full lg:order-none lg:w-[376px]">
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
           if (hits[active]) go(hits[active]);
         }}
-        className={cn("flex h-[42px] items-center gap-2.5 rounded-full border bg-[#2c3036] pr-1.5 pl-4", open || menu ? "border-[#fac02e]/70" : "border-[#3a3e45]")}
+        className={cn("flex h-10 items-center gap-2.5 rounded-[20px] border-[1.5px] bg-white pr-1 pl-4 transition-colors", open || menu ? "border-[#fac02e]" : "border-transparent hover:border-[#f3d27a]")}
       >
-        <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70 invert" />
+        <Image src="/dashboard/search.svg" alt="" width={16} height={16} className="opacity-70" />
         <input
           ref={input}
           aria-label={placeholder}
@@ -151,26 +154,26 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
               setActive((a) => Math.max(a - 1, 0));
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-[14px] text-white outline-none placeholder:text-white/50"
+          className="min-w-0 flex-1 bg-transparent text-[13px] font-medium outline-none placeholder:text-[#62656b]"
           style={{ outline: "none" }}
         />
         {scope !== "all" && scope !== "page" && (
-          <span className="rounded-full bg-[#fac02e] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#171a1f]">{scopeLabel}</span>
+          <span className="rounded-full bg-[#fac02e] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#17181a]">{scopeLabel}</span>
         )}
         <button
           type="button"
           aria-label={`Search in: ${scopeLabel}. Change`}
           aria-expanded={menu}
           onClick={() => setMenu((m) => !m)}
-          className={cn("grid size-[30px] shrink-0 place-items-center rounded-full transition-colors", menu ? "bg-[#fac02e] text-[#171a1f]" : "bg-[#3a3e45] text-white/80 hover:bg-[#474c54]")}
+          className={cn("grid size-[30px] shrink-0 place-items-center rounded-full transition-colors", menu ? "bg-[#fac02e]" : "text-[#62656b] hover:bg-[#fff7df]")}
         >
           <Icon name="filter" className="size-4" />
         </button>
       </form>
 
       {menu && (
-        <div role="menu" aria-label="Search in" className="absolute top-[50px] right-0 z-50 w-[220px] rounded-[16px] border border-[#ece8e0] bg-white p-1.5 shadow-[0_12px_32px_rgba(20,23,28,0.18)]">
-          <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-[0.06em] text-[#6b707a] uppercase">Search in</p>
+        <div role="menu" aria-label="Search in" className="absolute top-[48px] right-0 z-50 w-[220px] rounded-[16px] bg-white p-1.5 shadow-[0_12px_32px_rgba(20,23,28,0.18)]">
+          <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold text-[#62656b]">Search in</p>
           {SCOPES.filter((s) => s.id !== "page" || onSearch).map((s) => (
             <button
               key={s.id}
@@ -178,9 +181,9 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
               role="menuitemradio"
               aria-checked={scope === s.id}
               onClick={() => pickScope(s.id)}
-              className={cn("flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[#171a1f]", scope === s.id ? "bg-[#fff6dd]" : "hover:bg-[#f7f5f1]")}
+              className={cn("flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[#17181a]", scope === s.id ? "bg-[#ffefc0]" : "hover:bg-[#f6f4ee]")}
             >
-              <Icon name={s.icon} className="size-4 text-[#6b707a]" />
+              <Icon name={s.icon} className="size-4 text-[#62656b]" />
               <span className="flex-1">{s.label}</span>
               {scope === s.id && <Icon name="check" className="size-4 text-[#c48a00]" />}
             </button>
@@ -189,7 +192,7 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
       )}
 
       {showResults && (
-        <div role="listbox" aria-label="Search results" className="absolute top-[50px] left-0 z-50 w-full overflow-hidden rounded-[16px] border border-[#ece8e0] bg-white shadow-[0_12px_32px_rgba(20,23,28,0.18)]">
+        <div role="listbox" aria-label="Search results" className="absolute top-[48px] left-0 z-50 w-full overflow-hidden rounded-[16px] bg-white shadow-[0_12px_32px_rgba(20,23,28,0.18)]">
           {hits.length ? (
             <ul className="p-1.5">
               {hits.map((h, i) => (
@@ -200,19 +203,19 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
                     aria-selected={i === active}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(h)}
-                    className={cn("flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left", i === active ? "bg-[#fff6dd]" : "")}
+                    className={cn("flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left", i === active ? "bg-[#ffefc0]" : "")}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-semibold text-[#171a1f]">{h.title}</span>
-                      <span className="block truncate text-[11.5px] font-medium text-[#6b707a]">{h.sub}</span>
+                      <span className="block truncate text-[13.5px] font-semibold text-[#17181a]">{h.title}</span>
+                      <span className="block truncate text-[11.5px] font-medium text-[#62656b]">{h.sub}</span>
                     </span>
-                    <span className="rounded-full bg-[#f7f5f1] px-2 py-0.5 text-[10.5px] font-semibold text-[#4a4f57]">{KIND_LABEL[h.kind]}</span>
+                    <span className="rounded-full bg-[#f6f4ee] px-2 py-0.5 text-[10.5px] font-semibold text-[#3d4046]">{KIND_LABEL[h.kind]}</span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-3.5 text-[13px] font-medium text-[#6b707a]">
+            <p className="px-4 py-3.5 text-[13px] font-medium text-[#62656b]">
               Nothing found for “{q.trim()}”{scope !== "all" ? ` in ${scopeLabel.toLowerCase()}` : ""}.
             </p>
           )}
