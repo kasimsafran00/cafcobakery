@@ -43,12 +43,12 @@ export default function DeliveryPage() {
               ]}
               pins={[{ x: 190, y: 314, name: "CAFCO", dark: true }, { x: 676, y: 96, name: s.shop, dark: true }, done ? { x: 640, y: 150, name: driver, photo: d.photo } : { x: 510, y: 190, name: "", photo: d.photo }]}
             />
-            <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[17px] leading-6 font-bold">{done ? "Delivered" : near ? "10 minutes away" : `Next, about ${time}`}</h2><p className={`text-[12px] ${muted}`}>{done ? `${s.items} items, all given` : near ? "3 km left to go" : `${driver} finishes other stops first`}</p></div>
+            <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[19px] leading-7 font-bold">{done ? "Delivered" : near ? "10 minutes away" : `Next, about ${time}`}</h2><p className={`text-[14px] ${muted}`}>{done ? `${s.items} items, all given` : near ? "3 km left to go" : `${driver} finishes other stops first`}</p></div>
           </Card>
           <Card className="ui-scroll flex-1">
             <CardHead title="What's in the box" sub={`${s.items} items${bill ? `, bill ${bill.no}` : ""}`} right={bill && <TextLink href={`/sales/${slug(bill.no)}`}>See bill</TextLink>} />
             <div className="mt-4 grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
-              {lines.map((l) => <div key={l.name} className="ui-tile flex flex-col justify-between p-3"><Thumb id={findItem(l.name).id} size={150} className="min-h-[90px]! h-0! w-full! flex-1 rounded-[14px]!" /><div className="pt-3"><p className="truncate text-[14px] font-bold">{l.name}</p><p className={`text-[12px] ${muted}`}>{l.qty} {units(findItem(l.name), l.qty)}</p></div></div>)}
+              {lines.map((l) => <div key={l.name} className="ui-tile flex flex-col justify-between p-3"><Thumb id={findItem(l.name).id} size={150} className="min-h-[90px]! h-0! w-full! flex-1 rounded-[14px]!" /><div className="pt-3"><p className="truncate text-[16px] font-bold">{l.name}</p><p className={`text-[14px] ${muted}`}>{l.qty} {units(findItem(l.name), l.qty)}</p></div></div>)}
             </div>
           </Card>
         </div>
@@ -56,7 +56,7 @@ export default function DeliveryPage() {
           {asked && !done && (
             <Card tone="yellow" className="shrink-0 gap-2">
               <CardHead title="They want it at 12:30" />
-              <p className={`text-[13px] leading-5 ${muted}`}>Beach Cafe is the last stop for Arun, so no other shop has to wait.</p>
+              <p className={`text-[15px] leading-6 ${muted}`}>Beach Cafe is the last stop for Arun, so no other shop has to wait.</p>
               <div className="mt-3 flex items-center gap-6"><Btn onClick={() => setOpen("time")}>Change time</Btn><TextLink onClick={() => { setAsked(false); say("Keeping 11:30 AM"); }}>Keep 11:30</TextLink></div>
             </Card>
           )}

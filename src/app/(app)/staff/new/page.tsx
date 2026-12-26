@@ -51,8 +51,8 @@ function StaffForm() {
             <Field label="Full name"><Input autoFocus={!edit} value={f.name} onChange={set("name")} placeholder="Anas Rahim" /></Field>
             <Field label="Phone"><Input type="tel" value={f.phone} onChange={set("phone")} placeholder="+91 97460 88231" /></Field>
           </div>
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">What will they do</span><Choices label="What will they do" options={JOBS} value={job} onChange={(j) => { setJob(j); setUses(DEFAULTS[j]); }} /></div>
-          <h2 className="mt-2 text-[19px] leading-[26px] font-bold">Work and salary</h2>
+          <div className="flex flex-col gap-1.5"><span className="text-[15px] font-medium">What will they do</span><Choices label="What will they do" options={JOBS} value={job} onChange={(j) => { setJob(j); setUses(DEFAULTS[j]); }} /></div>
+          <h2 className="mt-2 text-[22px] leading-[30px] font-bold">Work and salary</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {!edit && <Field label="Starts on"><Input type="date" value={f.start} onChange={set("start")} /></Field>}
             <Field label="Shift"><Select value={f.shift} onChange={set("shift")} options={["5 AM to 1 PM", "6 AM to 2 PM", "7 AM to 3 PM", "8 AM to 5 PM"]} /></Field>
@@ -69,7 +69,7 @@ function StaffForm() {
         <Card tone="yellow" className="ui-scroll gap-5">
           <CardHead title="What they can use" sub="In the phone app" />
           <div className="flex flex-col gap-4 rounded-[18px] bg-[#fff9e8] p-4">{USES.map(([t, s]) => <SwitchRow key={t} title={t} sub={s} on={uses.includes(t)} onChange={(v) => setUses(v ? [...uses, t] : uses.filter((x) => x !== t))} />)}</div>
-          {!edit && <div className="flex items-baseline justify-between text-[13px]"><span className={muted}>Team size after this</span><b>9 people</b></div>}
+          {!edit && <div className="flex items-baseline justify-between text-[15px]"><span className={muted}>Team size after this</span><b>9 people</b></div>}
           <FormError>{error}</FormError>
           <Foot cancel={back}><Btn type="submit">{edit ? "Save changes" : "Add to team"}</Btn></Foot>
         </Card>

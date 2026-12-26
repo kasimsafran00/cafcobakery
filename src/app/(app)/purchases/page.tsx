@@ -39,11 +39,11 @@ export default function Purchases() {
           {list.foot}
         </Card>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
-          <Card tone="yellow" className="shrink-0 lg:h-[276px]">
+          <Card tone="yellow" className="shrink-0 lg:h-[292px]">
             <CardHead title={ok ? "All approved" : "Ready to approve"} />
             <div className="my-3 flex gap-2.5">{["milk-bread", "soft-buns", "cream-cake"].map((i) => <Thumb key={i} id={i} size={86} className="rounded-[16px]! ring-2 ring-white" />)}</div>
-            <p className="text-[24px] leading-8 font-bold">₹42,450</p>
-            <p className={`text-[13px] ${muted}`}>{ok ? "The suppliers have your orders" : "3 orders in total"}</p>
+            <p className="text-[27px] leading-9 font-bold">₹42,450</p>
+            <p className={`text-[15px] ${muted}`}>{ok ? "The suppliers have your orders" : "3 orders in total"}</p>
             <Foot>{ok ? <Btn onClick={() => setTab("On the way")}>See them</Btn> : <Btn onClick={() => { setOk(true); say("3 orders sent to the suppliers"); }}>Approve all</Btn>}</Foot>
           </Card>
           <Card tone="dark" className="ui-scroll flex-1">
@@ -51,7 +51,7 @@ export default function Purchases() {
             <ul className="mt-2 flex flex-1 flex-col divide-y divide-[#33363b]">
               {SUPPLIERS.filter((s) => s.owed).map((s) => (
                 <li key={s.name} className="flex min-h-[64px] flex-1 items-center gap-4">
-                  <Who className="flex-1" title={s.name} sub={`Due ${s.by}`} right={<b className="text-[14px]">{rs(s.owed)}</b>} />
+                  <Who className="flex-1" title={s.name} sub={`Due ${s.by}`} right={<b className="text-[16px]">{rs(s.owed)}</b>} />
                   <TextLink tone="yellow" href={`/purchases/pay?supplier=${encodeURIComponent(s.name)}`} aria-label={`Pay ${s.name}`}>Pay</TextLink>
                 </li>
               ))}

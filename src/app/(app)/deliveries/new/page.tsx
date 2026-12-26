@@ -40,18 +40,18 @@ function AddDelivery() {
         <Card className="ui-scroll gap-4">
           <CardHead title="What are you sending" />
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">Shop</span><button type="button" onClick={() => setChoosing(true)} className="ui-input text-left"><Person id={c.photo} name={shop} size={28} /><span className="flex-1 truncate">{shop}</span><Icon name="chevron" className="size-4" /></button></div>
+            <div className="flex flex-col gap-1.5"><span className="text-[15px] font-medium">Shop</span><button type="button" onClick={() => setChoosing(true)} className="ui-input text-left"><Person id={c.photo} name={shop} size={28} /><span className="flex-1 truncate">{shop}</span><Icon name="chevron" className="size-4" /></button></div>
             <Field label="Bill"><Select value={bill ? `${bill.no}, ${bill.items} items` : "No bill yet"} onChange={(v) => setNo(v.split(",")[0])} options={bills.length ? bills.map((b) => `${b.no}, ${b.items} items`) : ["No bill yet"]} /></Field>
             <Field label="Day"><Input type="date" min={TODAY} value={date} onChange={setDate} /></Field>
             <Field label="Time"><Select value={slot} onChange={setSlot} options={SLOTS} /></Field>
           </div>
           <Field label="Address"><Input value={address} onChange={setAddress} icon="pin" /></Field>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium">Who will deliver it</span>
+            <span className="text-[15px] font-medium">Who will deliver it</span>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Who will deliver it">
               {DRIVERS.map((d) => (
                 <button key={d.name} type="button" role="radio" aria-checked={driver === d.name} onClick={() => setDriver(d.name)} className={cn("ui-tile flex flex-col items-center p-4", driver === d.name && "border-[#26282c]! bg-[#ffefc0]!")}>
-                  <Person id={d.photo} name={d.name} size={64} /><b className="mt-3 text-[14px]">{d.name}</b><span className="text-[12px] text-[#62656b]">{LOAD[d.short]}</span>
+                  <Person id={d.photo} name={d.name} size={64} /><b className="mt-3 text-[16px]">{d.name}</b><span className="text-[14px] text-[#62656b]">{LOAD[d.short]}</span>
                 </button>
               ))}
             </div>
@@ -66,7 +66,7 @@ function AddDelivery() {
           <div className="relative h-[230px] shrink-0 overflow-hidden rounded-[16px]">
             <RouteMap w={302} h={250} dx={-120} dy={-20} label={`Route from CAFCO to ${shop}`} routes={[{ x: 80, y: 58, color: "#fac02e", d: "M0 132C40 112 50 52 100 42C130 36 140 12 156 0" }]} dots={[{ x: 236, y: 58, color: "#fac02e", n: 6 }]} pins={[{ x: 80, y: 192, name: "CAFCO", dark: true }]} />
           </div>
-          <h2 className="text-[24px] leading-[30px] font-bold tracking-[-0.01em]">{shop}</h2>
+          <h2 className="text-[27px] leading-[34px] font-bold tracking-[-0.01em]">{shop}</h2>
           <Lines rows={[["Driver", driver], ["Arrives about", arrive], ["Distance", "6 km"], ["Items", bill?.items ?? 0], ["Collect", collect ? rs(left) : "₹0", "yellow"]]} />
           <Foot cancel="/deliveries"><Btn tone="yellow" type="submit">Add delivery</Btn></Foot>
         </Card>

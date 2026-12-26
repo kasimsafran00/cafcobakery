@@ -30,7 +30,7 @@ export default function Settings() {
           <Card className="ui-scroll flex-1">
             <CardHead title="Who can use what" right={<More href="/staff">See staff</More>} />
             <ul className="mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">
-              {TEAM.map(([r, can, n]) => <li key={r} className="flex max-h-[100px] min-h-[60px] flex-1 items-center"><Who className="w-full" title={r} sub={can} right={<span className={`text-[13px] ${muted}`}>{n}</span>} /></li>)}
+              {TEAM.map(([r, can, n]) => <li key={r} className="flex py-2 sm:max-h-[100px] sm:py-0 min-h-[60px] flex-1 items-center"><Who className="w-full" title={r} sub={can} right={<span className={`text-[15px] ${muted}`}>{n}</span>} /></li>)}
             </ul>
           </Card>
         </div>

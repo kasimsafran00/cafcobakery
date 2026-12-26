@@ -40,12 +40,12 @@ export default function Deliveries() {
             ]}
             pins={[{ x: 430, y: 176, name: "CAFCO", dark: true }, { x: 652, y: 72, name: "Arun", photo: "arun" }, { x: 262, y: 270, name: "Ravi", photo: "ravi" }, { x: 636, y: 253, name: "Sajid", photo: "sajid" }]}
           />
-          <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[17px] leading-6 font-bold">Today&apos;s routes</h2><p className={`text-[12px] ${muted}`}>3 drivers on the road</p></div>
+          <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[19px] leading-7 font-bold">Today&apos;s routes</h2><p className={`text-[14px] ${muted}`}>3 drivers on the road</p></div>
           <Btn href="/deliveries/plan" className="absolute bottom-4 left-4">Plan tomorrow</Btn>
         </Card>
         <Card tone="dark" className="justify-between gap-3">
           <CardHead title="Drivers" right={<More href="/staff" />} />
-          {ON_ROAD.map((d) => <div key={d.name}><Who className="mb-3" pic={<Person id={staffBy(d.name)?.photo} name={d.name} size={44} />} title={d.name} sub={d.sub} right={<b className="text-[14px]">{d.done} of {d.all}</b>} /><Bar value={(d.done / d.all) * 100} color={d.color} track="#34363b" /></div>)}
+          {ON_ROAD.map((d) => <div key={d.name}><Who className="mb-3" pic={<Person id={staffBy(d.name)?.photo} name={d.name} size={44} />} title={d.name} sub={d.sub} right={<b className="text-[16px]">{d.done} of {d.all}</b>} /><Bar value={(d.done / d.all) * 100} color={d.color} track="#34363b" /></div>)}
         </Card>
       </Split>
       <Split>
@@ -62,20 +62,20 @@ export default function Deliveries() {
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card className="shrink-0 gap-3">
             <CardHead title="Cash from drivers" right={<More href="/collections/history" />} />
-            <p className="text-[34px] leading-10 font-bold tracking-[-0.02em]">₹8,500</p>
-            <div className="flex justify-between gap-2">{ON_ROAD.map((d) => <span key={d.name} className="flex items-center gap-2 text-[13px] font-bold"><Person id={staffBy(d.name)?.photo} name={d.name} size={30} />{d.cash}</span>)}</div>
+            <p className="text-[38px] leading-11 font-black tracking-[-0.02em]">₹8,500</p>
+            <div className="flex justify-between gap-2">{ON_ROAD.map((d) => <span key={d.name} className="flex items-center gap-2 text-[15px] font-bold"><Person id={staffBy(d.name)?.photo} name={d.name} size={30} />{d.cash}</span>)}</div>
           </Card>
           <Card tone="yellow" className="ui-scroll flex-1 gap-3">
             <CardHead title="Needs your help" />
             <div className="flex flex-1 flex-col divide-y divide-[#f8db8c]">
               <div className="flex flex-1 flex-col justify-center gap-1 py-2">
-                <p className="text-[14px] font-bold">{help.beach ? `Beach Cafe moved to ${help.beach}` : "Beach Cafe wants it at 12:30"}</p>
-                <p className={`text-[12px] ${muted}`}>{help.beach ? "Arun knows about it" : "Arun is 10 minutes away"}</p>
+                <p className="text-[16px] font-bold">{help.beach ? `Beach Cafe moved to ${help.beach}` : "Beach Cafe wants it at 12:30"}</p>
+                <p className={`text-[14px] ${muted}`}>{help.beach ? "Arun knows about it" : "Arun is 10 minutes away"}</p>
                 {!help.beach && <span><TextLink onClick={() => setTime(true)}>Change time</TextLink></span>}
               </div>
               <div className="flex flex-1 flex-col justify-center gap-1 py-2">
-                <p className="text-[14px] font-bold">Al Noor Stores was closed</p>
-                <p className={`text-[12px] ${muted}`}>{help.noor ? "Ravi takes it tomorrow" : "Ravi went at 9:20 AM"}</p>
+                <p className="text-[16px] font-bold">Al Noor Stores was closed</p>
+                <p className={`text-[14px] ${muted}`}>{help.noor ? "Ravi takes it tomorrow" : "Ravi went at 9:20 AM"}</p>
                 {!help.noor && <span><TextLink onClick={() => { setHelp({ ...help, noor: true }); say("Al Noor Stores is planned for tomorrow"); }}>Send tomorrow</TextLink></span>}
               </div>
             </div>

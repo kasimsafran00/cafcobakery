@@ -154,11 +154,11 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
               setActive((a) => Math.max(a - 1, 0));
             }
           }}
-          className="min-w-0 flex-1 bg-transparent text-[13px] font-medium outline-none placeholder:text-[#62656b]"
+          className="min-w-0 flex-1 bg-transparent text-[15px] font-medium outline-none placeholder:text-[#62656b]"
           style={{ outline: "none" }}
         />
         {scope !== "all" && scope !== "page" && (
-          <span className="rounded-full bg-[#fac02e] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#17181a]">{scopeLabel}</span>
+          <span className="rounded-full bg-[#fac02e] px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap text-[#17181a]">{scopeLabel}</span>
         )}
         <button
           type="button"
@@ -173,7 +173,7 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
 
       {menu && (
         <div role="menu" aria-label="Search in" className="absolute top-[48px] right-0 z-50 w-[220px] rounded-[16px] bg-white p-1.5 shadow-[0_12px_32px_rgba(20,23,28,0.18)]">
-          <p className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold text-[#62656b]">Search in</p>
+          <p className="px-2.5 pt-1.5 pb-1 text-[13px] font-semibold text-[#62656b]">Search in</p>
           {SCOPES.filter((s) => s.id !== "page" || onSearch).map((s) => (
             <button
               key={s.id}
@@ -181,7 +181,7 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
               role="menuitemradio"
               aria-checked={scope === s.id}
               onClick={() => pickScope(s.id)}
-              className={cn("flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[13.5px] font-medium text-[#17181a]", scope === s.id ? "bg-[#ffefc0]" : "hover:bg-[#f6f4ee]")}
+              className={cn("flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-[15.5px] font-medium text-[#17181a]", scope === s.id ? "bg-[#ffefc0]" : "hover:bg-[#f6f4ee]")}
             >
               <Icon name={s.icon} className="size-4 text-[#62656b]" />
               <span className="flex-1">{s.label}</span>
@@ -206,16 +206,16 @@ export function GlobalSearch({ placeholder, onSearch }: { placeholder: string; o
                     className={cn("flex w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left", i === active ? "bg-[#ffefc0]" : "")}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-semibold text-[#17181a]">{h.title}</span>
-                      <span className="block truncate text-[11.5px] font-medium text-[#62656b]">{h.sub}</span>
+                      <span className="block truncate text-[15.5px] font-semibold text-[#17181a]">{h.title}</span>
+                      <span className="block truncate text-[13px] font-medium text-[#62656b]">{h.sub}</span>
                     </span>
-                    <span className="rounded-full bg-[#f6f4ee] px-2 py-0.5 text-[10.5px] font-semibold text-[#3d4046]">{KIND_LABEL[h.kind]}</span>
+                    <span className="rounded-full bg-[#f6f4ee] px-2 py-0.5 text-[12px] font-semibold text-[#3d4046]">{KIND_LABEL[h.kind]}</span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-3.5 text-[13px] font-medium text-[#62656b]">
+            <p className="px-4 py-3.5 text-[15px] font-medium text-[#62656b]">
               Nothing found for “{q.trim()}”{scope !== "all" ? ` in ${scopeLabel.toLowerCase()}` : ""}.
             </p>
           )}

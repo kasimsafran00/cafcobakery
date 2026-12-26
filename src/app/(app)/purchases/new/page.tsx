@@ -59,16 +59,16 @@ function NewOrder() {
               <CardHead title="What do you need" right={<TextLink onClick={() => setFind(!find)}>{find ? "Close" : "Add item"}</TextLink>} />
               {find && (
                 <div className="fx-pop absolute top-9 right-0 z-10 flex max-h-[320px] w-full flex-col overflow-y-auto rounded-[18px] bg-white p-2.5 shadow-[0_12px_32px_#3d2b0f33] sm:w-[320px]">
-                  {rest.map((i) => <button key={i.id} type="button" onClick={() => add(i)} className="ui-row ui-row-go px-2 py-1.5 text-left"><Who pic={<Thumb id={i.photo} name={i.name} size={36} />} title={i.name} sub={left(i)} right={<b className="text-[13px]">{rs(i.buy)}</b>} /></button>)}
-                  {!rest.length && <p className="p-3 text-[13px] text-[#62656b]">Every item is already in this order.</p>}
+                  {rest.map((i) => <button key={i.id} type="button" onClick={() => add(i)} className="ui-row ui-row-go px-2 py-1.5 text-left"><Who pic={<Thumb id={i.photo} name={i.name} size={36} />} title={i.name} sub={left(i)} right={<b className="text-[15px]">{rs(i.buy)}</b>} /></button>)}
+                  {!rest.length && <p className="p-3 text-[15px] text-[#62656b]">Every item is already in this order.</p>}
                 </div>
               )}
             </div>
             <div className="mt-3 overflow-x-auto">
               <div className="min-w-[540px]">
-                <div className="grid grid-cols-[minmax(0,1fr)_60px_120px_84px_28px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[12px] text-[#62656b]"><span>Item</span><span>Price</span><span>How many</span><span className="text-right">Total</span><span /></div>
+                <div className="grid grid-cols-[minmax(0,1fr)_60px_120px_84px_28px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[14px] text-[#62656b]"><span>Item</span><span>Price</span><span>How many</span><span className="text-right">Total</span><span /></div>
                 {rows.map(({ item: i, qty }) => (
-                  <div key={i.id} className="grid min-h-[78px] grid-cols-[minmax(0,1fr)_60px_120px_84px_28px] items-center gap-3 px-3 text-[14px]">
+                  <div key={i.id} className="grid min-h-[78px] grid-cols-[minmax(0,1fr)_60px_120px_84px_28px] items-center gap-3 px-3 text-[16px]">
                     <Who pic={<Thumb id={i.photo} name={i.name} size={56} />} title={i.name} sub={i.perDay ? `${num(i.qty)} left, sells ${i.perDay} a day` : left(i)} />
                     <span>{rs(i.buy)}</span>
                     <Stepper label={i.name} step={10} value={qty} onChange={(n) => setLines({ ...lines, [i.id]: n })} />
@@ -76,19 +76,19 @@ function NewOrder() {
                     <button type="button" aria-label={`Remove ${i.name}`} onClick={() => setLines(Object.fromEntries(Object.entries(lines).filter(([k]) => k !== i.id)))} className="grid size-7 place-items-center rounded-full text-[#62656b] hover:bg-[#ffefc0]"><Icon name="close" className="size-3.5" /></button>
                   </div>
                 ))}
-                {!rows.length && <p className="py-8 text-center text-[14px] text-[#62656b]">Nothing here yet. Add an item to start.</p>}
+                {!rows.length && <p className="py-8 text-center text-[16px] text-[#62656b]">Nothing here yet. Add an item to start.</p>}
               </div>
             </div>
             {rest.length > 0 && (
               <div className="mt-auto pt-5">
-                <h3 className="mb-3 text-[15px] font-bold">You may also need</h3>
+                <h3 className="mb-3 text-[17px] font-bold">You may also need</h3>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {rest.slice(0, 4).map((i) => (
                     <button key={i.id} type="button" onClick={() => add(i)} className="ui-tile group p-3 text-left">
                       <Thumb id={i.photo} name={i.name} size={150} className="h-[150px]! w-full! rounded-[14px]!" />
-                      <span className="mt-3 block truncate text-[14px] font-bold">{i.name}</span>
-                      <span className="block text-[12px] text-[#62656b]">{left(i)}</span>
-                      <span className="mt-2 flex justify-between text-[14px]"><b>{rs(i.buy)}</b><span className="ui-link">Add</span></span>
+                      <span className="mt-3 block truncate text-[16px] font-bold">{i.name}</span>
+                      <span className="block text-[14px] text-[#62656b]">{left(i)}</span>
+                      <span className="mt-2 flex justify-between text-[16px]"><b>{rs(i.buy)}</b><span className="ui-link">Add</span></span>
                     </button>
                   ))}
                 </div>
@@ -97,9 +97,9 @@ function NewOrder() {
           </Card>
         </div>
         <Card tone="yellow" className="ui-scroll">
-          <h2 className="text-[15px] font-bold">Your order</h2>
-          <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]">{rs(total)}</p>
-          <p className={`mb-6 text-[13px] ${muted}`}>{num(count)} items from {supplier}</p>
+          <h2 className="text-[17px] font-bold">Your order</h2>
+          <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">{rs(total)}</p>
+          <p className={`mb-6 text-[15px] ${muted}`}>{num(count)} items from {supplier}</p>
           <Lines rows={[["Arrives", day(date)], ["Pay by", dueDays ? day(addDays(date, dueDays)).slice(4) : "When it comes"], ["You already owe them", rs(s.owed)]]} />
           <Field label="Note for the supplier" className="mt-6"><Notes value={note} onChange={setNote} rows={4} placeholder="Please deliver before 8 AM" /></Field>
           <div className="mt-3"><FormError>{error}</FormError></div>

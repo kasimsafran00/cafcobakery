@@ -27,33 +27,33 @@ export default function Suppliers() {
             {tab === "All" && extra.map((s) => (
               <div key={s.name} className="ui-tile flex max-h-[260px] flex-col justify-between p-4">
                 <Who pic={<Person name={s.name} size={46} />} title={s.name} sub={s.sells || "New supplier"} />
-                <div><b className="text-[24px]">₹0</b><p className={`text-[12px] ${muted}`}>{s.phone}</p></div>
+                <div><b className="text-[27px]">₹0</b><p className={`text-[14px] ${muted}`}>{s.phone}</p></div>
               </div>
             ))}
             {shown.map((s) => (
               <div key={s.name} className="ui-tile ui-tile-go relative flex max-h-[270px] flex-col justify-between p-4">
-                <Who pic={<Person name={s.name} size={46} />} title={<Link href={`/purchases/suppliers/${slug(s.name)}`} className="text-[15px] after:absolute after:inset-0 after:rounded-[18px]">{s.name}</Link>} sub={s.sells} right={<div className="flex -space-x-2">{s.items.map((n) => <Thumb key={n} id={findItem(n).id} size={34} className="rounded-full! ring-3 ring-[#f6f4ee]" />)}</div>} />
+                <Who pic={<Person name={s.name} size={46} />} title={<Link href={`/purchases/suppliers/${slug(s.name)}`} className="text-[17px] after:absolute after:inset-0 after:rounded-[18px]">{s.name}</Link>} sub={s.sells} right={<div className="flex -space-x-2">{s.items.map((n) => <Thumb key={n} id={findItem(n).id} size={34} className="rounded-full! ring-3 ring-[#f6f4ee]" />)}</div>} />
                 <div className="flex items-end justify-between">
-                  <div><b className="text-[24px] leading-8">{rs(s.owed)}</b><p className={`text-[12px] ${muted}`}>{s.owed ? `Pay by ${s.by}` : "All paid"}</p></div>
+                  <div><b className="text-[27px] leading-9">{rs(s.owed)}</b><p className={`text-[14px] ${muted}`}>{s.owed ? `Pay by ${s.by}` : "All paid"}</p></div>
                   <span className="relative flex gap-5"><TextLink href={`/purchases/new?supplier=${encodeURIComponent(s.name)}`} aria-label={`Order from ${s.name}`}>Order</TextLink>{s.owed > 0 && <TextLink href={`/purchases/pay?supplier=${encodeURIComponent(s.name)}`} aria-label={`Pay ${s.name}`}>Pay</TextLink>}</span>
                 </div>
               </div>
             ))}
-            {!shown.length && <p className="col-span-full py-10 text-center text-[14px] text-[#62656b]">No suppliers match.</p>}
+            {!shown.length && <p className="col-span-full py-10 text-center text-[16px] text-[#62656b]">No suppliers match.</p>}
           </div>
         </Card>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card tone="dark" className="shrink-0 lg:h-[260px]">
-            <h2 className="text-[15px] font-bold">You owe suppliers</h2>
-            <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]">₹38,200</p>
-            <p className={`text-[13px] ${muted}`}>Malabar Foods is first, by 26 Dec</p>
+            <h2 className="text-[17px] font-bold">You owe suppliers</h2>
+            <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">₹38,200</p>
+            <p className={`text-[15px] ${muted}`}>Malabar Foods is first, by 26 Dec</p>
             <Foot><Btn tone="yellow" href="/purchases/pay?supplier=Malabar%20Foods">Pay ₹12,400 now</Btn></Foot>
           </Card>
           <Card className="ui-scroll flex-1">
             <CardHead title="Bought this month" sub="₹2.04L from 6 suppliers" />
             <ul className="mt-4 flex flex-1 flex-col justify-between gap-3">
               {[...SUPPLIERS].sort((a, b) => b.month - a.month).map((s, i) => (
-                <li key={s.name}><div className="mb-2 flex justify-between text-[14px]"><span>{s.name}</span><b>{rs(s.month)}</b></div><Bar value={(s.month / 62000) * 100} color={i ? "#26282c" : "#fac02e"} /></li>
+                <li key={s.name}><div className="mb-2 flex justify-between text-[16px]"><span>{s.name}</span><b>{rs(s.month)}</b></div><Bar value={(s.month / 62000) * 100} color={i ? "#26282c" : "#fac02e"} /></li>
               ))}
             </ul>
           </Card>

@@ -45,8 +45,8 @@ export default function OrderPage() {
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 py-2 pr-3">
               <div>
                 <Status tone={orderTone(state)}>{state}</Status>
-                <h2 className="mt-2 text-[24px] leading-[30px] font-bold tracking-[-0.01em]">{o.title}</h2>
-                <p className={`text-[14px] ${muted}`}>{rs(o.amount / o.qty)} a {i.unit[0]}</p>
+                <h2 className="mt-2 text-[27px] leading-[34px] font-bold tracking-[-0.01em]">{o.title}</h2>
+                <p className={`text-[16px] ${muted}`}>{rs(o.amount / o.qty)} a {i.unit[0]}</p>
               </div>
               <Lines className="max-w-[420px]" rows={[["Ordered on", o.no === "PO-0219" ? "22 Dec" : "A few days before"], ["Pay by", o.no === "PO-0219" ? "5 Jan" : `${s.terms === "On delivery" ? "When it comes" : `${s.terms} after it comes`}`], ["Total", rs(o.amount)]]} />
             </div>
@@ -55,8 +55,8 @@ export default function OrderPage() {
             <CardHead title={here ? "What came in" : "Check when it arrives"} sub={here ? "Counted and put away" : "Faisal can do this from the phone app"} />
             <div className="overflow-x-auto">
               <div className="min-w-[560px]">
-                <div className="grid grid-cols-[minmax(0,1fr)_80px_120px_120px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[12px] text-[#62656b]"><span>Item</span><span>Ordered</span><span>Came in</span><span>Damaged</span></div>
-                <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_80px_120px_120px] items-center gap-3 px-3 text-[14px]">
+                <div className="grid grid-cols-[minmax(0,1fr)_80px_120px_120px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[14px] text-[#62656b]"><span>Item</span><span>Ordered</span><span>Came in</span><span>Damaged</span></div>
+                <div className="grid min-h-[72px] grid-cols-[minmax(0,1fr)_80px_120px_120px] items-center gap-3 px-3 text-[16px]">
                   <Who pic={<Thumb id={i.id} size={46} />} title={i.name} sub={i.unit[1]} /><span>{num(o.qty)}</span>
                   {here ? <><b>{num(came)}</b><b>{bad}</b></> : <><Stepper label="came in" value={came} onChange={setCame} /><Stepper label="damaged" value={bad} onChange={(n) => setBad(Math.min(n, came))} /></>}
                 </div>

@@ -41,7 +41,7 @@ export default function PlanRoutes() {
               ]}
               pins={[{ x: 400, y: 195, name: "CAFCO", dark: true }]}
             />
-            <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[17px] leading-6 font-bold">14 stops, 3 drivers</h2><p className={`text-[12px] ${muted}`}>All done by about 11:45 AM</p></div>
+            <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[19px] leading-7 font-bold">14 stops, 3 drivers</h2><p className={`text-[14px] ${muted}`}>All done by about 11:45 AM</p></div>
           </Card>
           <Card className="flex-1 lg:min-h-0">
             <CardHead title="Choose a driver for these" sub="We picked the closest driver, change it if you like" />
@@ -62,7 +62,7 @@ export default function PlanRoutes() {
               return (
                 <div key={d.name} className="flex flex-1 flex-col justify-center gap-3 py-4">
                   <Who pic={<Person id={d.photo} name={d.name} size={48} />} title={d.name} sub={d.short === "Sajid" ? "Bike, starts at 7 AM" : "Van, starts at 6:30 AM"} />
-                  <div className="flex items-baseline justify-between"><b className="text-[24px] text-[#fac02e]">{stops + mine.length} stops</b><span className={`text-[13px] ${muted}`}>{items + mine.reduce((t, s) => t + s.items, 0)} items, {km + mine.length * 4} km</span></div>
+                  <div className="flex items-baseline justify-between"><b className="text-[27px] text-[#fac02e]">{stops + mine.length} stops</b><span className={`text-[15px] ${muted}`}>{items + mine.reduce((t, s) => t + s.items, 0)} items, {km + mine.length * 4} km</span></div>
                 </div>
               );
             })}

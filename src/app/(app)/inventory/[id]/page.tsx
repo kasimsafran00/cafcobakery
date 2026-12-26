@@ -41,12 +41,12 @@ function Details({ item: i }: { item: Item }) {
           <Thumb id={i.photo} name={i.name} size={252} className="rounded-[16px]! max-sm:h-[200px]! max-sm:w-full!" />
           <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 py-2 pr-3">
             <div>
-              <h2 className="text-[15px] font-bold">In stock now</h2>
-              <p><b className="text-[46px] leading-[54px] tracking-[-0.02em]">{num(i.qty)}</b> <span className={`text-[14px] ${muted}`}>{units(i, i.qty)} left</span></p>
+              <h2 className="text-[17px] font-bold">In stock now</h2>
+              <p><b className="text-[50px] leading-[58px] font-black tracking-[-0.02em]">{num(i.qty)}</b> <span className={`text-[16px] ${muted}`}>{units(i, i.qty)} left</span></p>
             </div>
             <div>
               <Bar value={i.level} color={low ? "#d23b25" : "#26282c"} />
-              <p className={`mt-2 text-[13px] ${muted}`}>Order when only {i.warn} are left</p>
+              <p className={`mt-2 text-[15px] ${muted}`}>Order when only {i.warn} are left</p>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Fact value={rs(i.buy)} label="you buy" /><Fact value={rs(i.sell)} label="you sell" /><Fact value={rs(i.sell - i.buy)} label="you earn" /><Fact value={i.type} label="type" />
@@ -55,7 +55,7 @@ function Details({ item: i }: { item: Item }) {
         </Card>
         <Card tone="dark">
           <CardHead title="Order more" sub={`From ${i.supplier}`} />
-          <div className="mt-4 mb-4 flex items-center justify-between"><span className="text-[14px] font-bold">How many {i.unit[1]}</span><Stepper label={i.unit[1]} value={more} step={10} onChange={setMore} /></div>
+          <div className="mt-4 mb-4 flex items-center justify-between"><span className="text-[16px] font-bold">How many {i.unit[1]}</span><Stepper label={i.unit[1]} value={more} step={10} onChange={setMore} /></div>
           <Lines rows={[["Arrives", "Sat 26 Dec"], ["Total", rs(more * i.buy)]]} />
           <Foot><Btn tone="yellow" disabled={!more} onClick={() => finish("Order sent", `${num(more)} ${units(i, more)} of ${i.name.toLowerCase()} from ${i.supplier}, ${rs(more * i.buy)}.`)}>Order now</Btn></Foot>
         </Card>
@@ -69,7 +69,7 @@ function Details({ item: i }: { item: Item }) {
             rows={list.rows.map((m, n) => ({
               key: m.ref + n + m.when,
               href: m.ref.startsWith("BIL") ? `/sales/${slug(m.ref)}` : undefined,
-              cells: [<span key="w"><b className="block truncate">{m.what}</b><span className={`text-[12px] ${muted}`}>{m.who}</span></span>, m.ref, m.when, <b key="c" className={cn(m.change > 0 && "text-[#17703f]")}>{m.change > 0 ? "+" : "-"}{Math.abs(m.change)}</b>],
+              cells: [<span key="w"><b className="block truncate">{m.what}</b><span className={`text-[14px] ${muted}`}>{m.who}</span></span>, m.ref, m.when, <b key="c" className={cn(m.change > 0 && "text-[#17703f]")}>{m.change > 0 ? "+" : "-"}{Math.abs(m.change)}</b>],
             }))}
           />
           {list.foot}

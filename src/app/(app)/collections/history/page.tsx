@@ -20,15 +20,15 @@ export default function History() {
       <Split className="lg:h-[246px] lg:flex-none">
         <Card className="flex-row! flex-wrap gap-6 sm:flex-nowrap">
           <div className="flex w-full flex-col justify-between gap-3 sm:w-[220px] sm:shrink-0">
-            <h2 className="text-[15px] font-bold">Collected in the last 7 days</h2>
-            <div><p className="text-[40px] leading-[48px] font-bold tracking-[-0.03em]">₹1,24,300</p><p className="text-[13px] font-semibold text-[#17703f]">9.4% more than last week</p></div>
-            <p className={`text-[13px] ${muted}`}>14 payments from 8 shops</p>
+            <h2 className="text-[17px] font-bold">Collected in the last 7 days</h2>
+            <div><p className="text-[44px] leading-[52px] font-black tracking-[-0.03em]">₹1,24,300</p><p className="text-[15px] font-semibold text-[#17703f]">9.4% more than last week</p></div>
+            <p className={`text-[15px] ${muted}`}>14 payments from 8 shops</p>
           </div>
           <div className="flex min-w-0 flex-1"><Bars best={6} data={[14.2, 19.8, 12.5, 16.4, 18.1, 21.9, 21.4].map((v, i) => ({ label: WEEK_DAYS[i], value: v, text: `₹${v}K` }))} /></div>
         </Card>
         <Card tone="dark" className="justify-between gap-3">
           <CardHead title="How shops pay" />
-          {HOW.map((h, i) => <div key={h.name}><div className="mb-2 flex justify-between text-[14px]"><span>{h.name}</span><b>{rs(h.value)}</b></div><Bar value={(h.value / 72100) * 100} color={["#fac02e", "#fff", "#c98a12"][i]} track="#34363b" /></div>)}
+          {HOW.map((h, i) => <div key={h.name}><div className="mb-2 flex justify-between text-[16px]"><span>{h.name}</span><b>{rs(h.value)}</b></div><Bar value={(h.value / 72100) * 100} color={["#fac02e", "#fff", "#c98a12"][i]} track="#34363b" /></div>)}
         </Card>
       </Split>
       <Card className="flex-1 lg:min-h-0">

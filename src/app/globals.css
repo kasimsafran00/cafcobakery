@@ -492,6 +492,44 @@ body {
 .ui-dark-soft { background: linear-gradient(180deg, #2e3035, #131416); }
 .ui-yellow { background: #ffefc0; }
 
+/* KPI cards: lift on hover, a light runs along the trend line, faces open up.
+   With a link, the whole card is the click target and presses in. */
+.ui-kpi { transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.16s, box-shadow 0.28s; }
+.ui-kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid #fac02e;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.ui-kpi-num { transform-origin: left center; transition: scale 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ui-kpi-glint { stroke-dasharray: 0.22 1.3; stroke-dashoffset: 0.22; opacity: 0; }
+.ui-kpi-ring { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ui-faces > * { transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ui-kpi-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; scale: none !important; }
+@media (hover: hover) {
+  .ui-kpi:hover { translate: 0 -5px; box-shadow: 0 26px 40px -12px #3d2b0f38, 0 4px 8px #3d2b0f12, inset 0 1.5px 1px #ffffff4d; }
+  .ui-kpi:hover::before { opacity: 1; }
+  .ui-kpi:hover .ui-kpi-num { scale: 1.05; }
+  .ui-kpi:hover .ui-kpi-glint { animation: ui-glint 0.9s ease-in-out; }
+  .ui-kpi:hover .ui-kpi-ring { animation: ui-ring 0.8s 0.6s ease-out; }
+  .ui-kpi:hover .ui-faces > :nth-child(1) { translate: -8px 0; }
+  .ui-kpi:hover .ui-faces > :nth-child(2) { translate: -4px 0; }
+  .ui-kpi-go:hover .ui-more svg { translate: 4px 0; }
+}
+.ui-kpi-go:active { translate: 0 -1px; scale: 0.98; }
+@keyframes ui-glint { 0% { stroke-dashoffset: 0.22; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes ui-ring { from { scale: 1; opacity: 0.6; } to { scale: 3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-kpi, .ui-kpi-num, .ui-faces > * { transition: none; }
+  .ui-kpi:hover, .ui-kpi:active { translate: none; scale: none; }
+  .ui-kpi:hover .ui-kpi-num { scale: none; }
+  .ui-kpi:hover .ui-kpi-glint, .ui-kpi:hover .ui-kpi-ring { animation: none; }
+}
+
 /* The one raised button per card */
 .ui-btn {
   display: inline-flex;
@@ -502,7 +540,7 @@ body {
   gap: 8px;
   border-radius: 25px;
   padding: 0 18px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   color: #fff;
@@ -524,7 +562,7 @@ body {
 
 /* Plain text action: the underline grows on hover */
 .ui-link {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
@@ -533,9 +571,14 @@ body {
 }
 .ui-link:hover, .ui-link:focus-visible { background-size: 100% 2px; }
 .ui-link:disabled { color: #8a8c91; pointer-events: none; }
-.ui-more { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ui-more { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .ui-more svg { transition: translate 0.25s; }
 .ui-more:hover svg { translate: 4px 0; }
+
+/* On phones, names in lists wrap instead of being cut. Table rows have a fixed height, so they stay on one line. */
+@media (max-width: 639px) {
+  .ui-app .ui-who:not([role="cell"] *) .truncate { white-space: normal; }
+}
 
 .ui-row { border-radius: 12px; transition: background-color 0.15s; }
 .ui-row-go { cursor: pointer; }
@@ -557,7 +600,7 @@ body {
   border-radius: 14px;
   background: #f6f4ee;
   padding: 0 13px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   transition: border-color 0.15s;
 }

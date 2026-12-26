@@ -46,39 +46,39 @@ export default function BillPage() {
       <Split>
         <Card className="ui-scroll gap-5 p-[26px_30px]!" label="Bill">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div><Logo size={0.7} /><p className={`mt-1 text-[13px] ${muted}`}>Beach Road, Kozhikode</p></div>
-            <div className="text-right"><p className="text-[22px] leading-7 font-bold">{b.no}</p><p className={`mb-1 text-[13px] ${muted}`}>{today ? "Thu 24 Dec 2026" : `${date} 2026`}</p><Status tone={billTone(b.status)}>{b.status}</Status></div>
+            <div><Logo size={0.7} /><p className={`mt-1 text-[15px] ${muted}`}>Beach Road, Kozhikode</p></div>
+            <div className="text-right"><p className="text-[25px] leading-8 font-bold">{b.no}</p><p className={`mb-1 text-[15px] ${muted}`}>{today ? "Thu 24 Dec 2026" : `${date} 2026`}</p><Status tone={billTone(b.status)}>{b.status}</Status></div>
           </div>
           <div className="grid gap-4 rounded-[18px] bg-[#f6f4ee] p-[14px_18px] sm:grid-cols-[1.4fr_1fr_1fr]">
             <Who pic={<Person id={c.photo} name={b.shop} size={42} />} title={b.shop} sub={`${c.owner.replace(/\.$/, "")}, ${c.area}`} />
-            <div className="text-[13px]"><p className={muted}>{waiting ? "With" : "Delivered by"}</p><b>{driver}</b></div>
-            <div className="text-[13px]"><p className={muted}>{left ? "Pay by" : "Payment"}</p><b>{left ? due : "All paid"}</b></div>
+            <div className="text-[15px]"><p className={muted}>{waiting ? "With" : "Delivered by"}</p><b>{driver}</b></div>
+            <div className="text-[15px]"><p className={muted}>{left ? "Pay by" : "Payment"}</p><b>{left ? due : "All paid"}</b></div>
           </div>
           <div className="flex flex-1 flex-col">
-            <div className="grid grid-cols-[minmax(0,1fr)_60px_90px_90px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[12px] text-[#62656b]"><span>Item</span><span>Price</span><span>How many</span><span className="text-right">Total</span></div>
+            <div className="grid grid-cols-[minmax(0,1fr)_60px_90px_90px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[14px] text-[#62656b]"><span>Item</span><span>Price</span><span>How many</span><span className="text-right">Total</span></div>
             {lines.map((l) => {
               const it = findItem(l.name);
               return (
-                <div key={l.name} className="grid min-h-[64px] grid-cols-[minmax(0,1fr)_60px_90px_90px] items-center gap-3 border-b border-[#ece9e2] px-3 text-[14px] last:border-0">
+                <div key={l.name} className="grid min-h-[64px] grid-cols-[minmax(0,1fr)_60px_90px_90px] items-center gap-3 border-b border-[#ece9e2] px-3 text-[16px] last:border-0">
                   <Who pic={<Thumb id={it.id} size={46} />} title={l.name} />
                   <span>{rs(l.rate)}</span><span>{l.qty} {units(it, l.qty)}</span><b className="text-right">{rs(l.qty * l.rate)}</b>
                 </div>
               );
             })}
           </div>
-          <div className="ml-auto flex w-full max-w-[300px] flex-col gap-2.5 text-[14px]">
+          <div className="ml-auto flex w-full max-w-[300px] flex-col gap-2.5 text-[16px]">
             <div className="flex justify-between"><span className={muted}>{num(b.items)} items</span><b>{rs(sum)}</b></div>
             {sum !== b.amount && <div className="flex justify-between"><span className={muted}>Price agreed with {b.shop}</span><b>{sum > b.amount ? "-" : "+"}{rs(Math.abs(b.amount - sum))}</b></div>}
             <div className="flex justify-between"><span className={muted}>Tax</span><b>Included</b></div>
-            <div className="flex items-baseline justify-between border-t border-[#ece9e2] pt-3"><b className="text-[15px]">Total</b><b className="text-[24px]">{rs(b.amount)}</b></div>
+            <div className="flex items-baseline justify-between border-t border-[#ece9e2] pt-3"><b className="text-[17px]">Total</b><b className="text-[27px]">{rs(b.amount)}</b></div>
           </div>
         </Card>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card tone="yellow" className="shrink-0">
-            <h2 className="text-[15px] font-bold">{left ? "Still to pay" : "Fully paid"}</h2>
-            <p className="mb-3 text-[40px] leading-[48px] font-bold tracking-[-0.03em]">{rs(left || b.amount)}</p>
+            <h2 className="text-[17px] font-bold">{left ? "Still to pay" : "Fully paid"}</h2>
+            <p className="mb-3 text-[44px] leading-[52px] font-black tracking-[-0.03em]">{rs(left || b.amount)}</p>
             <Bar value={(paid / b.amount) * 100} track="#f8db8c" />
-            <p className={`mt-2 text-[13px] ${muted}`}>{rs(paid)} paid of {rs(b.amount)}</p>
+            <p className={`mt-2 text-[15px] ${muted}`}>{rs(paid)} paid of {rs(b.amount)}</p>
             {left > 0 && <Foot cancel={() => setRemind(b.shop)} cancelLabel="Send reminder"><Btn href={`/collections/record?customer=${encodeURIComponent(b.shop)}&from=/sales/${id}`}>Add payment</Btn></Foot>}
           </Card>
           <Card className="ui-scroll min-h-0 flex-1 gap-5">

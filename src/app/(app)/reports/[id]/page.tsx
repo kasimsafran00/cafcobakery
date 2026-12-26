@@ -42,7 +42,7 @@ function NovemberSales() {
           </Card>
           <Card className="flex-1 lg:min-h-0">
             <CardHead title="Where sales came from" right={<Tabs label="Sales" items={Object.keys(BY)} value={tab} onChange={setTab} />} />
-            <Table cols="minmax(0,1fr) 120px 80px 190px" rowMax={84} head={[tab.replace("By ", "").replace(/^./, (c) => c.toUpperCase()), tab === "By item" ? "Sold" : "Bills", "Money", "Share"]} rows={rows.map(([name, sold, money, share, img]) => ({ key: name, cells: [<Who key="n" pic={img ? <Thumb id={img} size={42} /> : <Person id={findShop(name)?.photo} name={name} size={40} />} title={name} />, sold, <b key="m">₹{money}L</b>, <span key="s" className="flex items-center gap-3"><Bar value={share * (tab === "By shop" ? 35 : 4.7)} /><span className="w-9 shrink-0 text-[13px]">{share}%</span></span>] }))} />
+            <Table cols="minmax(0,1fr) 120px 80px 190px" rowMax={84} head={[tab.replace("By ", "").replace(/^./, (c) => c.toUpperCase()), tab === "By item" ? "Sold" : "Bills", "Money", "Share"]} rows={rows.map(([name, sold, money, share, img]) => ({ key: name, cells: [<Who key="n" pic={img ? <Thumb id={img} size={42} /> : <Person id={findShop(name)?.photo} name={name} size={40} />} title={name} />, sold, <b key="m">₹{money}L</b>, <span key="s" className="flex items-center gap-3"><Bar value={share * (tab === "By shop" ? 35 : 4.7)} /><span className="w-9 shrink-0 text-[15px]">{share}%</span></span>] }))} />
           </Card>
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
@@ -52,7 +52,7 @@ function NovemberSales() {
           </Card>
           <Card className="ui-scroll flex-1">
             <CardHead title="Best shops" />
-            <ul className="mt-3 flex flex-1 flex-col justify-between gap-3">{BY["By shop"].map(([n, , v]) => <li key={n}><Who className="mb-2" pic={<Person id={findShop(n)?.photo} name={n} size={36} />} title={n} right={<b className="text-[14px]">₹{v}L</b>} /><Bar value={(v / 2.6) * 100} /></li>)}</ul>
+            <ul className="mt-3 flex flex-1 flex-col justify-between gap-3">{BY["By shop"].map(([n, , v]) => <li key={n}><Who className="mb-2" pic={<Person id={findShop(n)?.photo} name={n} size={36} />} title={n} right={<b className="text-[16px]">₹{v}L</b>} /><Bar value={(v / 2.6) * 100} /></li>)}</ul>
           </Card>
         </div>
       </Split>
@@ -113,7 +113,7 @@ function ListReport({ id }: { id: string }) {
         </Card>
         <Card tone="yellow">
           <CardHead title="In short" />
-          <ul className="mt-1 flex flex-col divide-y divide-[#f8db8c]">{r.short.map(([t, s]) => <li key={t} className="py-4"><b className="text-[14px]">{t}</b><p className={`text-[13px] ${muted}`}>{s}</p></li>)}</ul>
+          <ul className="mt-1 flex flex-col divide-y divide-[#f8db8c]">{r.short.map(([t, s]) => <li key={t} className="py-4"><b className="text-[16px]">{t}</b><p className={`text-[15px] ${muted}`}>{s}</p></li>)}</ul>
         </Card>
       </Split>
       <DownloadDialog open={down} onClose={() => setDown(false)} what={r.title.toLowerCase()} rows={[r.head.map((h) => h.replace("r:", "")), ...r.rows]} />

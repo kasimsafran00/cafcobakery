@@ -83,9 +83,9 @@ export default function ImportCustomers() {
           </Card>
         </div>
         <Card tone="dark" className="ui-scroll">
-          <h2 className="text-[19px] font-bold">Ready to import</h2>
-          <p className="mt-1 text-[46px] leading-[54px] font-bold tracking-[-0.03em] text-[#fac02e]">{ready}</p>
-          <p className={`text-[13px] ${muted}`}>new shops will be added</p>
+          <h2 className="text-[22px] font-bold">Ready to import</h2>
+          <p className="mt-1 text-[50px] leading-[58px] font-black tracking-[-0.03em] text-[#fac02e]">{ready}</p>
+          <p className={`text-[15px] ${muted}`}>new shops will be added</p>
           <Lines className="my-5 border-y border-[#33363b] py-5" rows={[["In your file", rows.length], ["Already here, skipped", here], ["Phone missing", bad]]} />
           <Steps items={[{ title: "Choose file", sub: "Done" }, { title: "Match the columns", sub: "Done" }, { title: "Check the list", sub: "You are here" }, { title: "Import", sub: "Takes a few seconds", done: false }]} />
           <Foot cancel="/customers"><Btn tone="yellow" type="submit">Import {ready} shops</Btn></Foot>

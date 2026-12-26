@@ -48,14 +48,14 @@ function AddPayment() {
         <Card className="ui-scroll gap-5">
           <CardHead title="Payment details" />
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">Shop</span><button type="button" onClick={() => setChoosing(true)} className="ui-input text-left"><Person id={c.photo} name={shop} size={28} /><span className="flex-1 truncate">{shop}</span><Icon name="chevron" className="size-4" /></button></div>
+            <div className="flex flex-col gap-1.5"><span className="text-[15px] font-medium">Shop</span><button type="button" onClick={() => setChoosing(true)} className="ui-input text-left"><Person id={c.photo} name={shop} size={28} /><span className="flex-1 truncate">{shop}</span><Icon name="chevron" className="size-4" /></button></div>
             <Field label="Paid on"><Input type="date" max={TODAY} value={date} onChange={setDate} /></Field>
           </div>
           <Group title="Which bills did they pay">
             {bills.length ? (
               <div className="flex flex-col gap-2.5">{bills.map((b) => <Pick key={b.no} on={sel.includes(b.no)} onClick={() => { setSel(sel.includes(b.no) ? sel.filter((x) => x !== b.no) : [...sel, b.no]); setError(""); }} title={b.no} sub={b.note} right={rs(b.amount)} />)}</div>
             ) : (
-              <p className="rounded-[16px] bg-[#f6f4ee] p-4 text-[13px]">{shop} has no open bills. You can still save money they paid early.</p>
+              <p className="rounded-[16px] bg-[#f6f4ee] p-4 text-[15px]">{shop} has no open bills. You can still save money they paid early.</p>
             )}
           </Group>
           <Group title="How much">
@@ -70,8 +70,8 @@ function AddPayment() {
           <Field label="Notes"><Notes rows={2} value={notes} onChange={setNotes} placeholder="Anything to remember" /></Field>
         </Card>
         <Card tone="yellow" className="ui-scroll">
-          <h2 className="text-[15px] font-bold">You received</h2>
-          <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]">{rs(amount)}</p>
+          <h2 className="text-[17px] font-bold">You received</h2>
+          <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">{rs(amount)}</p>
           <Who className="mt-4 rounded-[18px] bg-white p-3.5" pic={<Person id={c.photo} name={shop} size={46} />} title={shop} sub={<span className="text-[#62656b]">{c.owner} by {how}, {date === TODAY ? "today" : day(date)}</span>} />
           <Lines className="my-5" rows={[["They owed", rs(c.owes)], ["Paid now", rs(amount)], ["Still to pay", rs(Math.max(0, c.owes - amount))]]} />
           <div className="rounded-[16px] bg-[#fff9e8] p-[12px_14px]"><SwitchRow title="Send a receipt" sub="On WhatsApp" on={receipt} onChange={setReceipt} /></div>
@@ -85,7 +85,7 @@ function AddPayment() {
   );
 }
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div><h3 className="mb-2.5 text-[15px] font-bold">{title}</h3>{children}</div>;
+  return <div><h3 className="mb-2.5 text-[17px] font-bold">{title}</h3>{children}</div>;
 }
 
 export default function Page() {

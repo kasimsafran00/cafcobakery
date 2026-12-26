@@ -43,22 +43,22 @@ export default function StaffPage() {
               {team.map((s) => (
                 <Link key={s.name} href={`/staff/${slug(s.name)}`} className="ui-tile flex max-h-[210px] flex-col items-center justify-center p-3 text-center">
                   <Person id={s.photo} name={s.name} size={64} ring={s.leave ? "grey" : "yellow"} />
-                  <b className="mt-3 text-[14px]">{s.name}</b><span className={`text-[12px] ${muted}`}>{s.role}</span><span className="text-[12px]">{s.leave ?? s.shift}</span>
+                  <b className="mt-3 text-[16px]">{s.name}</b><span className={`text-[14px] ${muted}`}>{s.role}</span><span className="text-[14px]">{s.leave ?? s.shift}</span>
                 </Link>
               ))}
-              {!team.length && <p className="col-span-full py-10 text-center text-[14px] text-[#62656b]">Nobody matches.</p>}
+              {!team.length && <p className="col-span-full py-10 text-center text-[16px] text-[#62656b]">Nobody matches.</p>}
             </div>
           </Card>
           <Card className="shrink-0">
             <CardHead title="Today's shifts" />
             <div className="mt-3 overflow-x-auto">
               <div className="relative min-w-[560px] pl-[76px]">
-                <div className="mb-2 flex justify-between text-[12px] text-[#62656b]">{["5 AM", "7 AM", "9 AM", "11 AM", "1 PM", "3 PM", "5 PM"].map((h) => <span key={h} className="w-0 whitespace-nowrap [&:last-child]:-translate-x-8 [&:not(:first-child):not(:last-child)]:-translate-x-3">{h}</span>)}</div>
+                <div className="mb-2 flex justify-between text-[14px] text-[#62656b]">{["5 AM", "7 AM", "9 AM", "11 AM", "1 PM", "3 PM", "5 PM"].map((h) => <span key={h} className="w-0 whitespace-nowrap [&:last-child]:-translate-x-8 [&:not(:first-child):not(:last-child)]:-translate-x-3">{h}</span>)}</div>
                 <div className="absolute top-7 right-0 bottom-0 left-[76px] flex justify-between" aria-hidden>{Array.from({ length: 7 }, (_, i) => <i key={i} className="w-px bg-[#ece9e2]" />)}</div>
                 {SHIFTS.map((s) => (
                   <div key={s.name} className="relative mb-2.5 h-[34px]">
-                    <span className="absolute top-1/2 -left-[76px] -translate-y-1/2 text-[13px] font-bold">{s.name}</span>
-                    <span className={cn("fx-bar absolute inset-y-0 flex items-center rounded-[11px] px-3.5 text-[13px] font-semibold", s.dark ? "bg-[#26282c] text-white" : "bg-[#f8db8c]")} style={{ left: `${((s.from - 5) / 12) * 100}%`, width: `${((s.to - s.from) / 12) * 100}%` }}>{s.who}</span>
+                    <span className="absolute top-1/2 -left-[76px] -translate-y-1/2 text-[15px] font-bold">{s.name}</span>
+                    <span className={cn("fx-bar absolute inset-y-0 flex items-center rounded-[11px] px-3.5 text-[15px] font-semibold", s.dark ? "bg-[#26282c] text-white" : "bg-[#f8db8c]")} style={{ left: `${((s.from - 5) / 12) * 100}%`, width: `${((s.to - s.from) / 12) * 100}%` }}>{s.who}</span>
                   </div>
                 ))}
               </div>
@@ -79,13 +79,13 @@ export default function StaffPage() {
           </Card>
           <Card tone="dark" className="ui-scroll flex-1">
             <CardHead title="Days worked" sub="This week" right={<More href="/staff/attendance" />} />
-            <div className="mt-4 mb-2 grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] gap-x-2.5 text-center text-[12px] text-[#b4b6ba]"><span />{["M", "T", "W", "T"].map((d, i) => <span key={i}>{d}</span>)}</div>
+            <div className="mt-4 mb-2 grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] gap-x-2.5 text-center text-[14px] text-[#b4b6ba]"><span />{["M", "T", "W", "T"].map((d, i) => <span key={i}>{d}</span>)}</div>
             <div className="flex flex-1 flex-col justify-between gap-1.5">
               {STAFF.map((s) => (
-                <div key={s.name} className="grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] items-center gap-x-2.5 text-[13px] font-semibold"><span className="truncate">{s.short}</span>{[...s.week.slice(0, 4)].map((d, i) => <i key={i} title={d === "W" ? "Worked" : "Off"} className={cn("h-[20px] rounded-[6px]", d === "W" ? "bg-[#f9dc8e]" : "border-[1.5px] border-[#4a4d54]")} />)}</div>
+                <div key={s.name} className="grid grid-cols-[minmax(0,1fr)_repeat(4,30px)] items-center gap-x-2.5 text-[15px] font-semibold"><span className="truncate">{s.short}</span>{[...s.week.slice(0, 4)].map((d, i) => <i key={i} title={d === "W" ? "Worked" : "Off"} className={cn("h-[20px] rounded-[6px]", d === "W" ? "bg-[#f9dc8e]" : "border-[1.5px] border-[#4a4d54]")} />)}</div>
               ))}
             </div>
-            <div className="mt-4 flex gap-5 text-[12px] text-[#b4b6ba]"><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] bg-[#f9dc8e]" />Worked</span><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] border-[1.5px] border-[#4a4d54]" />Off</span></div>
+            <div className="mt-4 flex gap-5 text-[14px] text-[#b4b6ba]"><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] bg-[#f9dc8e]" />Worked</span><span className="flex items-center gap-2"><i className="h-3 w-4 rounded-[4px] border-[1.5px] border-[#4a4d54]" />Off</span></div>
           </Card>
         </div>
       </Split>

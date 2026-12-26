@@ -42,8 +42,8 @@ export default function StaffDetails() {
           <div className="flex min-w-0 flex-1 basis-full flex-col gap-4 sm:basis-0">
             <div>
               <Status tone={s.leave || given ? "grey" : "green"}>{s.leave ? `On leave, ${s.leave.charAt(0).toLowerCase()}${s.leave.slice(1)}` : "Working now"}</Status>
-              <h2 className="mt-1 text-[24px] leading-[30px] font-bold tracking-[-0.01em]">{driver ? `${done} of ${stops.length} stops done today` : s.leave ? "Not here today" : `Came at ${s.came}`}</h2>
-              <p className={`text-[13px] ${muted}`}>{given || (driver ? `${vehicleOf(s.short).startsWith("Bike") ? vehicleOf(s.short) : `Van ${vehicleOf(s.short)}`}, ${s.shift}` : s.leave ? s.role : s.shift)}</p>
+              <h2 className="mt-1 text-[27px] leading-[34px] font-bold tracking-[-0.01em]">{driver ? `${done} of ${stops.length} stops done today` : s.leave ? "Not here today" : `Came at ${s.came}`}</h2>
+              <p className={`text-[15px] ${muted}`}>{given || (driver ? `${vehicleOf(s.short).startsWith("Bike") ? vehicleOf(s.short) : `Van ${vehicleOf(s.short)}`}, ${s.shift}` : s.leave ? s.role : s.shift)}</p>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(driver ? [[s.short === "Arun" ? "112" : "86", "stops this month"], [s.short === "Arun" ? "98%" : "95%", "on time"], [s.short === "Arun" ? "₹1.9L" : "₹1.1L", "money collected"], [s.short === "Arun" ? "4.8" : "4.6", "rating from shops"]] : [[String(worked), "days this month"], ["96%", "on time"], ["4.7", "rating"]]).map(([v, l]) => <Fact key={l} value={v} label={l} />)}
@@ -52,8 +52,8 @@ export default function StaffDetails() {
           </div>
         </Card>
         <Card tone="dark">
-          <h2 className="text-[15px] font-bold">December salary</h2>
-          <p className="mb-4 text-[40px] leading-[48px] font-bold tracking-[-0.03em]">{rs(s.salary + s.extra)}</p>
+          <h2 className="text-[17px] font-bold">December salary</h2>
+          <p className="mb-4 text-[44px] leading-[52px] font-black tracking-[-0.03em]">{rs(s.salary + s.extra)}</p>
           <Lines rows={[["Salary", rs(s.salary)], ["Extra work", rs(s.extra)]]} />
           <Foot><Btn tone="yellow" disabled={paid} onClick={() => setOpen("pay")}>{paid ? "Set for 1 Jan" : "Pay on 1 Jan"}</Btn></Foot>
         </Card>
@@ -66,7 +66,7 @@ export default function StaffDetails() {
               <Table cols="minmax(0,1fr) 90px 56px 100px 110px" head={["Shop", "Time", "Items", "Collected", "Status"]} rowMax={84} rows={stops.map((x) => ({ key: x.id, href: `/deliveries/${x.id}`, cells: [<Who key="s" pic={<Person id={findShop(x.shop)?.photo} name={x.shop} size={40} />} title={x.shop} sub={x.area} />, x.time, x.items, x.status === "Done" ? <b key="c">{rs(x.collected)}</b> : <span key="c">To collect</span>, <Status key="t" tone={stopTone(x.status)}>{x.status}</Status>] }))} />
             </>
           ) : s.leave ? (
-            <><CardHead title="Work today" /><p className="m-auto text-[14px] text-[#62656b]">{s.name} is on leave. {s.leave}.</p></>
+            <><CardHead title="Work today" /><p className="m-auto text-[16px] text-[#62656b]">{s.name} is on leave. {s.leave}.</p></>
           ) : s.job === "Billing" ? (
             <>
               <CardHead title="Bills made today" right={<TextLink href="/sales">See all bills</TextLink>} />
@@ -81,12 +81,12 @@ export default function StaffDetails() {
         </Card>
         <Card className="ui-scroll">
           <CardHead title="December" sub={`${worked} days worked, ${off.length} leave`} />
-          <div className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[12px] text-[#62656b]">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i}>{d}</span>)}</div>
+          <div className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[14px] text-[#62656b]">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i}>{d}</span>)}</div>
           <div className="mt-2 grid flex-1 grid-cols-7 gap-1.5">
             <span />
-            {all.map((d) => <span key={d} title={{ worked: "Worked", leave: "Leave", off: "Off", later: "Not yet" }[state(d)]} className={cn("grid max-h-[52px] min-h-[34px] place-items-center rounded-[10px] text-[13px] font-semibold", { worked: "bg-[#fce5a6]", leave: "bg-[#26282c] text-white", off: "bg-[#f1efe8] text-[#8a8c91]", later: "bg-[#f1efe8] text-[#8a8c91]" }[state(d)], d === 24 && "ring-2 ring-[#17181a]")}>{d}</span>)}
+            {all.map((d) => <span key={d} title={{ worked: "Worked", leave: "Leave", off: "Off", later: "Not yet" }[state(d)]} className={cn("grid max-h-[52px] min-h-[34px] place-items-center rounded-[10px] text-[15px] font-semibold", { worked: "bg-[#fce5a6]", leave: "bg-[#26282c] text-white", off: "bg-[#f1efe8] text-[#8a8c91]", later: "bg-[#f1efe8] text-[#8a8c91]" }[state(d)], d === 24 && "ring-2 ring-[#17181a]")}>{d}</span>)}
           </div>
-          <div className="mt-4 flex gap-5 text-[12px] text-[#62656b]">{[["Worked", "#fce5a6"], ["Leave", "#26282c"], ["Off or later", "#f1efe8"]].map(([l, c]) => <span key={l} className="flex items-center gap-2"><i className="size-3 rounded-[4px]" style={{ background: c }} />{l}</span>)}</div>
+          <div className="mt-4 flex gap-5 text-[14px] text-[#62656b]">{[["Worked", "#fce5a6"], ["Leave", "#26282c"], ["Off or later", "#f1efe8"]].map(([l, c]) => <span key={l} className="flex items-center gap-2"><i className="size-3 rounded-[4px]" style={{ background: c }} />{l}</span>)}</div>
         </Card>
       </Split>
       <FormDialog open={open === "leave"} onClose={() => setOpen(null)} width={480} title="Give leave" sub={s.name} action="Give leave" onDone={() => { setOpen(null); setGiven(`Leave from ${day(leave.from)}${leave.to > leave.from ? ` to ${day(leave.to)}` : ""}`); say(`Leave given to ${s.name}`); }}>

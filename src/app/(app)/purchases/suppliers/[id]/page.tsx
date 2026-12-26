@@ -43,9 +43,9 @@ export default function SupplierPage() {
         </Card>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card tone="yellow" className="shrink-0">
-            <h2 className="text-[15px] font-bold">{s.owed ? `Pay ${s.name}` : "Nothing to pay"}</h2>
-            <p className="text-[40px] leading-[48px] font-bold tracking-[-0.03em]">{rs(s.owed)}</p>
-            <p className={`text-[13px] ${muted}`}>{s.owed ? `For order ${toPay?.no ?? "from last week"}` : "You have paid for everything"}</p>
+            <h2 className="text-[17px] font-bold">{s.owed ? `Pay ${s.name}` : "Nothing to pay"}</h2>
+            <p className="text-[44px] leading-[52px] font-black tracking-[-0.03em]">{rs(s.owed)}</p>
+            <p className={`text-[15px] ${muted}`}>{s.owed ? `For order ${toPay?.no ?? "from last week"}` : "You have paid for everything"}</p>
             <Foot>{s.owed ? <Btn href={pay}>Pay now</Btn> : <Btn href={`/purchases/new?supplier=${encodeURIComponent(s.name)}`}>New order</Btn>}</Foot>
           </Card>
           <Card className="ui-scroll flex-1 gap-4">
@@ -53,7 +53,7 @@ export default function SupplierPage() {
             <Who pic={<Person id={s.photo} name={c.contact} size={46} />} title={c.contact} sub={s.role} />
             <Lines rows={[["Phone", c.phone], ["Place", c.place], ["Delivers", "Every day, 7 AM"], ["Smallest order", rs(s.min)]]} />
             <div>
-              <p className="mb-2 text-[13px] font-bold">What they sell</p>
+              <p className="mb-2 text-[15px] font-bold">What they sell</p>
               <div className="flex gap-2">{s.items.map((n) => <Thumb key={n} id={findItem(n).id} size={56} />)}</div>
             </div>
             <div className="mt-auto flex gap-6 pt-2"><TextLink href={`tel:+${phone}`}>Call</TextLink><TextLink href={`https://wa.me/${phone}`}>Message</TextLink><TextLink onClick={() => { setDraft(c); setEdit(true); }}>Edit</TextLink></div>

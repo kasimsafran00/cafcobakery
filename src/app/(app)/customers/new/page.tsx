@@ -33,14 +33,14 @@ function CustomerForm() {
       <Split>
         <Card className="ui-scroll gap-4">
           <CardHead title="Shop details" />
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-medium">What kind of place is it</span><Choices label="What kind of place is it" options={KINDS} value={kind} onChange={setKind} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[15px] font-medium">What kind of place is it</span><Choices label="What kind of place is it" options={KINDS} value={kind} onChange={setKind} /></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Shop name"><Input autoFocus={!edit} value={f.name} onChange={set("name")} placeholder="Rahman Bakery" /></Field>
             <Field label="Owner name"><Input value={f.owner} onChange={set("owner")} placeholder="Abdul Rahman" /></Field>
             <Field label="Phone"><Input type="tel" value={f.phone} onChange={set("phone")} placeholder="+91 98470 56789" /></Field>
             <Field label="Area"><Input value={f.area} onChange={set("area")} placeholder="Main Road, Calicut" icon="pin" /></Field>
           </div>
-          <h2 className="mt-2 text-[19px] leading-[26px] font-bold">Buying and paying</h2>
+          <h2 className="mt-2 text-[22px] leading-[30px] font-bold">Buying and paying</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Can owe you up to"><Input digits prefix="₹" value={f.limit} onChange={set("limit")} /></Field>
             <Field label="Pays in"><Select value={f.pays} onChange={set("pays")} options={["On delivery", "7 days", "15 days", "30 days"]} /></Field>
@@ -53,9 +53,9 @@ function CustomerForm() {
           <CardHead title={edit ? "How it looks" : "New customer"} />
           <div className="flex flex-col items-center rounded-[18px] bg-white p-[24px_16px] text-center">
             <Person id={edit?.photo} name={f.name || "?"} size={92} ring="yellow" />
-            <p className="mt-4 max-w-full truncate text-[19px] font-bold">{f.name || "Shop name"}</p>
-            <p className="max-w-full truncate text-[13px] text-[#62656b]">{kind}{f.area && ` on ${f.area.split(",")[0]}`}</p>
-            <p className="max-w-full truncate text-[13px] font-bold">{f.owner}</p>
+            <p className="mt-4 max-w-full truncate text-[22px] font-bold">{f.name || "Shop name"}</p>
+            <p className="max-w-full truncate text-[15px] text-[#62656b]">{kind}{f.area && ` on ${f.area.split(",")[0]}`}</p>
+            <p className="max-w-full truncate text-[15px] font-bold">{f.owner}</p>
           </div>
           <Lines rows={[["Can owe up to", `₹${num(Number(f.limit) || 0)}`], ["Pays in", f.pays], [edit ? "Delivery" : "First delivery", edit ? f.time : `Tomorrow, ${f.time}`]]} />
           {!edit && <div className="rounded-[16px] bg-[#fff9e8] p-[12px_14px]"><SwitchRow title="Send a welcome message" sub="On WhatsApp" on={hi} onChange={setHi} /></div>}

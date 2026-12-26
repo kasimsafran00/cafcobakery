@@ -40,16 +40,16 @@ export default function CustomerPage() {
         <Card tone="yellow" className="flex-row! flex-wrap items-center gap-7 px-7! sm:flex-nowrap">
           <Person id={c.photo} name={c.name} size={168} ring="white" />
           <div className="flex min-w-0 flex-1 basis-full flex-col gap-5 sm:basis-0">
-            <div><h2 className="text-[24px] leading-[30px] font-bold tracking-[-0.01em]">{c.owner}</h2><p className={`text-[13px] ${muted}`}>Owner, buying from you since {c.since}</p></div>
+            <div><h2 className="text-[27px] leading-[34px] font-bold tracking-[-0.01em]">{c.owner}</h2><p className={`text-[15px] ${muted}`}>Owner, buying from you since {c.since}</p></div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4"><Fact value={String(c.orders)} label="orders a month" /><Fact value={c.bought} label="bought so far" /><Fact value={c.pays} label="to pay" /><Fact value={c.time} label={`delivery with ${c.driver.split(" ")[0]}`} /></div>
             <div className="flex flex-wrap gap-6"><TextLink href={`tel:+${phone}`}>Call {c.phone}</TextLink><TextLink href={`https://wa.me/${phone}`}>WhatsApp</TextLink><TextLink href={`/customers/new?edit=${encodeURIComponent(c.name)}`}>Edit</TextLink></div>
           </div>
         </Card>
         <Card tone="dark">
-          <h2 className="text-[15px] font-bold">To pay</h2>
-          <p className="mb-3 text-[40px] leading-[48px] font-bold tracking-[-0.03em]">{rs(c.owes)}</p>
+          <h2 className="text-[17px] font-bold">To pay</h2>
+          <p className="mb-3 text-[44px] leading-[52px] font-black tracking-[-0.03em]">{rs(c.owes)}</p>
           <Bar value={(c.owes / c.limit) * 100} color="#fac02e" track="#34363b" />
-          <div className={`mt-2.5 flex justify-between text-[13px] ${muted}`}><span>{open.length} {open.length === 1 ? "bill" : "bills"}</span><span>Limit {rs(c.limit)}</span></div>
+          <div className={`mt-2.5 flex justify-between text-[15px] ${muted}`}><span>{open.length} {open.length === 1 ? "bill" : "bills"}</span><span>Limit {rs(c.limit)}</span></div>
           <Foot>{c.owes ? <Btn tone="yellow" href={`/collections/record?customer=${encodeURIComponent(c.name)}${back}`}>Add payment</Btn> : <Btn tone="yellow" href={bill}>New bill</Btn>}</Foot>
         </Card>
       </Split>
@@ -67,9 +67,9 @@ export default function CustomerPage() {
         <Card className="ui-scroll">
           <CardHead title="Usual daily order" right={<TextLink href={bill}>Edit</TextLink>} />
           <ul className="mt-2 flex flex-col divide-y divide-[#ece9e2]">
-            {c.usual.map(([n, q]) => <li key={n} className="py-3.5"><Who pic={<Thumb id={findItem(n).id} size={50} />} title={n} sub={`${q} ${units(findItem(n), q)}`} right={<b className="text-[14px]">{rs(q * findItem(n).sell)}</b>} /></li>)}
+            {c.usual.map(([n, q]) => <li key={n} className="py-3.5"><Who pic={<Thumb id={findItem(n).id} size={50} />} title={n} sub={`${q} ${units(findItem(n), q)}`} right={<b className="text-[16px]">{rs(q * findItem(n).sell)}</b>} /></li>)}
           </ul>
-          <div className="mt-auto flex items-baseline justify-between pt-4"><span className={`text-[13px] ${muted}`}>Each day</span><b className="text-[24px]">{rs(orderValue(c.usual))}</b></div>
+          <div className="mt-auto flex items-baseline justify-between pt-4"><span className={`text-[15px] ${muted}`}>Each day</span><b className="text-[27px]">{rs(orderValue(c.usual))}</b></div>
           <div className="[&>div]:mt-0"><Foot><Btn href={bill}>Send this order</Btn></Foot></div>
         </Card>
       </Split>

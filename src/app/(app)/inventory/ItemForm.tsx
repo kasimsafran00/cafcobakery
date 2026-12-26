@@ -61,8 +61,8 @@ export function ItemForm({ edit }: { edit?: Item }) {
           <div className="flex flex-wrap items-center gap-5 rounded-[18px] bg-[#f6f4ee] p-3.5">
             <Thumb id={f.photo} name={f.name} size={104} className="rounded-[16px]!" />
             <div className="min-w-0 flex-1">
-              <p className="text-[15px] font-bold">Item photo</p>
-              <p className={`mb-2 text-[13px] ${muted}`}>A clear photo helps your team pick the right item</p>
+              <p className="text-[17px] font-bold">Item photo</p>
+              <p className={`mb-2 text-[15px] ${muted}`}>A clear photo helps your team pick the right item</p>
               <TextLink onClick={nextPhoto}>Change photo</TextLink>
             </div>
           </div>
@@ -78,7 +78,7 @@ export function ItemForm({ edit }: { edit?: Item }) {
           </div>
           <Field label="Notes"><Notes rows={2} value={f.notes} onChange={set("notes")} placeholder="Keep in a cool, dry place" /></Field>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-medium">Show this item to staff</span>
+            <span className="text-[15px] font-medium">Show this item to staff</span>
             <Choices label="Show this item to staff" options={["Yes, right away", "Not yet"] as const} value={f.show} onChange={set("show")} />
           </div>
         </Card>
@@ -86,8 +86,8 @@ export function ItemForm({ edit }: { edit?: Item }) {
           <CardHead title="How it looks" />
           <div className="rounded-[18px] bg-white p-3.5">
             <Thumb id={f.photo} name={f.name || "New item"} size={200} className="h-[230px]! w-full! rounded-[14px]!" />
-            <p className="mt-3 truncate text-[17px] font-bold">{f.name || "New item"}</p>
-            <div className="mt-0.5 mb-3 flex justify-between text-[13px]"><span className="text-[#62656b]">{qty} {many} left</span><Status tone={low ? "red" : "green"}>{low ? "Low" : "Good"}</Status></div>
+            <p className="mt-3 truncate text-[19px] font-bold">{f.name || "New item"}</p>
+            <div className="mt-0.5 mb-3 flex justify-between text-[15px]"><span className="text-[#62656b]">{qty} {many} left</span><Status tone={low ? "red" : "green"}>{low ? "Low" : "Good"}</Status></div>
             <Bar value={(qty / Math.max(1, warn * 4)) * 100} color={low ? "#d23b25" : "#26282c"} />
           </div>
           <Lines rows={[["Buy for", rs(buy)], ["Sell for", rs(sell)], [`You earn on each`, rs(sell - buy)]]} />

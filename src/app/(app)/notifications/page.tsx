@@ -28,7 +28,7 @@ export default function Notifications() {
           <CardHead title="All notifications" right={<Tabs label="Notifications" items={TABS} value={tab} onChange={setTab} />} />
           <ul className="ui-scroll mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">
             {shown.map((n) => (
-              <li key={n.id} className="flex max-h-[100px] min-h-[74px] flex-1 items-center gap-4 px-1">
+              <li key={n.id} className="flex py-2 sm:max-h-[100px] sm:py-0 min-h-[74px] items-center sm:flex-1 gap-4 px-1">
                 <Who
                   className="flex-1"
                   pic={n.product ? <Thumb id={n.product} size={46} /> : n.person ? <Person id={n.person} name={n.title} size={46} /> : <span className="grid size-[46px] shrink-0 place-items-center rounded-full bg-[#ffefc0]"><Icon name={n.icon ?? "bell"} className="size-5" /></span>}
@@ -36,18 +36,18 @@ export default function Notifications() {
                   sub={n.text}
                 />
                 {n.remind ? <TextLink onClick={() => setRemind(n.remind!)}>{n.action}</TextLink> : <TextLink href={n.href} onClick={() => read([n.id])}>{n.action}</TextLink>}
-                <span className={`hidden w-[84px] text-right text-[12px] sm:block ${muted}`}>{n.when}</span>
+                <span className={`hidden w-[84px] text-right text-[14px] sm:block ${muted}`}>{n.when}</span>
                 <i className={isNew(n.id) ? "size-2 shrink-0 rounded-full bg-[#fac02e]" : "size-2 shrink-0"} role={isNew(n.id) ? "img" : undefined} aria-label={isNew(n.id) ? "New" : undefined} />
               </li>
             ))}
-            {!shown.length && <li className="m-auto py-10 text-[14px] text-[#62656b]">Nothing new. You have seen everything.</li>}
+            {!shown.length && <li className="m-auto py-10 text-[16px] text-[#62656b]">Nothing new. You have seen everything.</li>}
           </ul>
         </Card>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card tone="dark" className="shrink-0 lg:h-[250px]">
-            <h2 className="text-[15px] font-bold">Need your help</h2>
-            <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em] text-[#fac02e]">{help}</p>
-            <p className={`text-[13px] leading-5 ${muted}`}>{help ? "Stock, a late payment and orders to approve" : "All done for now"}</p>
+            <h2 className="text-[17px] font-bold">Need your help</h2>
+            <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em] text-[#fac02e]">{help}</p>
+            <p className={`text-[15px] leading-6 ${muted}`}>{help ? "Stock, a late payment and orders to approve" : "All done for now"}</p>
             <Foot><Btn tone="yellow" disabled={!fresh.length} onClick={() => read(NOTES.map((n) => n.id))}>Mark all as read</Btn></Foot>
           </Card>
           <Card className="ui-scroll flex-1">

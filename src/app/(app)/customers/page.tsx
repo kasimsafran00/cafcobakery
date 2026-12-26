@@ -46,20 +46,20 @@ export default function Customers() {
         <Card key={c.name} className="ui-scroll fx-page p-3!" label={c.name}>
           <Link href={`/customers/${slug(c.name)}`} className="flex flex-col items-center rounded-[18px] bg-[#ffefc0] p-[22px_16px_18px] text-center transition-colors hover:bg-[#fde8ab]">
             <Person id={c.photo} name={c.name} size={104} ring="white" />
-            <span className="mt-4 text-[22px] leading-7 font-bold tracking-[-0.01em]">{c.name}</span>
-            <span className="text-[13px] text-[#5e5026]">{c.type} on {c.area}</span>
-            <span className="mt-1 text-[13px] font-bold">Owner: {c.owner}</span>
+            <span className="mt-4 text-[25px] leading-8 font-bold tracking-[-0.01em]">{c.name}</span>
+            <span className="text-[15px] text-[#5e5026]">{c.type} on {c.area}</span>
+            <span className="mt-1 text-[15px] font-bold">Owner: {c.owner}</span>
           </Link>
           <div className="flex flex-1 flex-col gap-5 p-3 pt-5">
-            <div className="grid grid-cols-3 gap-2"><Fact value={String(c.orders)} label="orders a month" /><Fact value={c.bought} label="bought so far" /><Fact value={c.pays} label="to pay" /></div>
+            <div className="grid grid-cols-3 gap-2"><Fact value={`${c.orders} orders`} label="a month" /><Fact value={c.bought} label="bought so far" /><Fact value={c.pays} label="to pay" /></div>
             <div>
-              <div className="mb-2 flex justify-between text-[13px]"><b>{rs(c.owes)} to pay</b><span className={muted}>Limit {rs(c.limit)}</span></div>
+              <div className="mb-2 flex justify-between text-[15px]"><b>{rs(c.owes)} to pay</b><span className={muted}>Limit {rs(c.limit)}</span></div>
               <Bar value={(c.owes / c.limit) * 100} color="#fac02e" />
             </div>
             <div>
-              <h3 className="mb-3 text-[15px] font-bold">Usual daily order</h3>
+              <h3 className="mb-3 text-[17px] font-bold">Usual daily order</h3>
               <ul className="flex flex-col gap-3">
-                {c.usual.slice(0, 3).map(([n, qty]) => <li key={n}><Who pic={<Thumb id={findItem(n).id} size={40} />} title={n} right={<span className="text-[13px]">{qty} {units(findItem(n), qty)}</span>} /></li>)}
+                {c.usual.slice(0, 3).map(([n, qty]) => <li key={n}><Who pic={<Thumb id={findItem(n).id} size={40} />} title={n} right={<span className="text-[15px]">{qty} {units(findItem(n), qty)}</span>} /></li>)}
               </ul>
             </div>
             <Lines className="gap-2!" rows={[["Phone", c.phone], ["Deliver at", `${c.time} with ${c.driver.split(" ")[0]}`]]} />

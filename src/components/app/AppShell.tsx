@@ -43,10 +43,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <span className="fx-spin-in grid size-8 place-items-center rounded-full border border-[#d6a21a] bg-[#fff1b8]">
                       <NavIcon icon={n.icon} />
                     </span>
-                    <span className="text-[16px] font-bold">{n.label}</span>
+                    <span className="text-[18px] font-bold">{n.label}</span>
                   </Link>
                 ) : (
-                  <Link href={n.href} className="group flex h-14 items-center gap-[19px] rounded-[16px] pl-[18px] text-[16px] font-bold text-[#22252a] transition-colors hover:bg-[#fff7df] active:bg-[#f8db8c]">
+                  <Link href={n.href} className="group flex h-14 items-center gap-[19px] rounded-[16px] pl-[18px] text-[18px] font-bold text-[#22252a] transition-colors hover:bg-[#fff7df] active:bg-[#f8db8c]">
                     <NavIcon icon={n.icon} />
                     <span className="transition-[translate] duration-300 group-hover:translate-x-1">{n.label}</span>
                   </Link>
@@ -58,17 +58,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="mt-auto flex flex-col gap-4">
         <div className="rounded-[16px] bg-[#fff7df] p-[14px]">
-          <p className="text-[14px] font-bold">CAFCO on your phone</p>
-          <p className="mt-0.5 mb-2 text-[12px] text-[#5e5026]">See today from anywhere</p>
-          <Link href="/m" className="text-[13px] font-semibold underline underline-offset-2">
+          <p className="text-[16px] font-bold">CAFCO on phone</p>
+          <p className="mt-0.5 mb-2 text-[14px] text-[#5e5026]">See today anywhere</p>
+          <Link href="/m" className="text-[15px] font-semibold underline underline-offset-2">
             Open the app
           </Link>
         </div>
         <Link href="/profile" aria-current={pathname.startsWith("/profile") ? "page" : undefined} className="group flex items-center gap-3 rounded-[14px] px-1.5 py-1 transition-colors hover:bg-[#fff7df]">
           <Me size={38} />
           <span className="min-w-0">
-            <span className="block truncate text-[14px] font-bold">{state.account!.name}</span>
-            <span className="text-[12px] text-[#62656b]">Manager</span>
+            <span className="block truncate text-[16px] font-bold">{state.account!.name}</span>
+            <span className="text-[14px] text-[#62656b]">Manager</span>
           </span>
         </Link>
       </div>

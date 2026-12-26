@@ -60,7 +60,7 @@ export default function Attendance() {
             ],
           }))}
         />
-        <div className="flex gap-6 px-3 pt-4 text-[12px] text-[#62656b]">{(["W", "O", "N"] as Mark[]).map((k) => <span key={k} className="flex items-center gap-2"><i className={cn("h-3 w-5 rounded-[4px]", MARK[k][1])} />{MARK[k][0]}</span>)}</div>
+        <div className="flex gap-6 px-3 pt-4 text-[14px] text-[#62656b]">{(["W", "O", "N"] as Mark[]).map((k) => <span key={k} className="flex items-center gap-2"><i className={cn("h-3 w-5 rounded-[4px]", MARK[k][1])} />{MARK[k][0]}</span>)}</div>
       </Card>
       <FormDialog open={!!edit} onClose={() => setEdit(null)} width={480} title="Change today" sub={edit?.name} action="Save" onDone={() => { setToday({ ...today, [edit!.name]: { here: form.here === "Here", at: form.at } }); setEdit(null); say("Attendance saved"); }}>
         <Choices label="Today" options={["Here", "Not here"]} value={form.here} onChange={(v) => setForm({ ...form, here: v })} />

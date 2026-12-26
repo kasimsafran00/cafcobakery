@@ -20,9 +20,9 @@ export default function Sales() {
         <Card className="max-lg:min-h-[290px]">
           <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-[15px] font-bold">Sales in the last 7 days</h2>
-              <CountUp text="₹16,84,300" className="text-[34px] leading-10 font-bold tracking-[-0.02em]" />
-              <p className="text-[13px] font-semibold text-[#17703f]">11.2% more than last week</p>
+              <h2 className="text-[17px] font-bold">Sales in the last 7 days</h2>
+              <CountUp text="₹16,84,300" className="text-[38px] leading-11 font-black tracking-[-0.02em]" />
+              <p className="text-[15px] font-semibold text-[#17703f]">11.2% more than last week</p>
             </div>
             <More href="/reports" />
           </div>
@@ -55,7 +55,7 @@ export default function Sales() {
           <ul className="mt-3 flex flex-1 flex-col justify-between gap-3">
             {TOP_SHOPS.map((s) => (
               <li key={s.name}>
-                <Who className="mb-2" pic={<Person id={findShop(s.name)?.photo} name={s.name} size={36} />} title={s.name} sub={`${s.bills} bills`} right={<b className="text-[14px]">{rs(s.amount)}</b>} />
+                <Who className="mb-2" pic={<Person id={findShop(s.name)?.photo} name={s.name} size={36} />} title={s.name} sub={`${s.bills} bills`} right={<b className="text-[16px]">{rs(s.amount)}</b>} />
                 <Bar value={(s.amount / 64200) * 100} color="#fac02e" track="#34363b" />
               </li>
             ))}

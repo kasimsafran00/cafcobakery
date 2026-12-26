@@ -81,11 +81,11 @@ export default function Profile() {
           <Card tone="yellow" className="shrink-0 flex-row! flex-wrap items-center gap-7 px-7! sm:flex-nowrap lg:h-[230px]">
             <button type="button" onClick={() => file.current?.click()} aria-label={photo ? "Change profile photo" : "Add profile photo"} className="group relative rounded-full">
               <Me size={168} ring="white" />
-              <span className={`absolute inset-0 grid place-items-center rounded-full bg-[#17181a]/50 text-[13px] font-bold text-white transition-opacity ${busy ? "" : "opacity-0 group-hover:opacity-100"}`}>{busy ? "Saving…" : "Change photo"}</span>
+              <span className={`absolute inset-0 grid place-items-center rounded-full bg-[#17181a]/50 text-[15px] font-bold text-white transition-opacity ${busy ? "" : "opacity-0 group-hover:opacity-100"}`}>{busy ? "Saving…" : "Change photo"}</span>
             </button>
             <div className="min-w-0 flex-1 basis-full sm:basis-0">
-              <h2 className="truncate text-[28px] leading-9 font-bold tracking-[-0.02em]">{name}</h2>
-              <p className={`text-[14px] ${muted}`}>Manager at {state.business?.name || "CAFCO"}, since 2021</p>
+              <h2 className="truncate text-[31px] leading-10 font-bold tracking-[-0.02em]">{name}</h2>
+              <p className={`text-[16px] ${muted}`}>Manager at {state.business?.name || "CAFCO"}, since 2021</p>
               <div className="mt-6 flex flex-wrap items-center gap-6">
                 <Btn onClick={() => open("name")}>Edit profile</Btn>
                 <TextLink onClick={() => file.current?.click()}>Change photo</TextLink>
@@ -98,8 +98,8 @@ export default function Profile() {
             <CardHead title="Your details" />
             <dl className="mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">
               {rows.map(([k, v, go]) => (
-                <div key={k} className="grid max-h-[92px] min-h-[56px] flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
-                  <dt className={`text-[14px] max-sm:hidden ${muted}`}>{k}</dt><dd className="truncate text-[15px] font-bold">{v}</dd><TextLink onClick={go} aria-label={`Change ${k.toLowerCase()}`}>Change</TextLink>
+                <div key={k} className="grid sm:max-h-[92px] min-h-[56px] flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
+                  <dt className={`text-[16px] max-sm:hidden ${muted}`}>{k}</dt><dd className="truncate text-[17px] font-bold">{v}</dd><TextLink onClick={go} aria-label={`Change ${k.toLowerCase()}`}>Change</TextLink>
                 </div>
               ))}
             </dl>

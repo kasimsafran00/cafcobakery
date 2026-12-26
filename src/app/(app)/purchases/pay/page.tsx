@@ -68,10 +68,10 @@ function Pay() {
           <Who className="ui-tile p-[12px_16px]" title="Payment photo" sub={photo || "A screenshot or the paper slip"} right={<><TextLink onClick={() => file.current?.click()}>{photo ? "Change photo" : "Add photo"}</TextLink><input ref={file} type="file" accept="image/*" hidden onChange={(e) => setPhoto(e.target.files?.[0]?.name ?? "")} /></>} />
         </Card>
         <Card tone="dark" className="ui-scroll">
-          <h2 className="text-[15px] font-bold">You are paying</h2>
-          <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]">{rs(amount)}</p>
-          <p className="mt-3 text-[17px] font-bold">{name}</p>
-          <p className={`text-[13px] ${muted}`}>By {how}, {date === TODAY ? "today" : day(date)}</p>
+          <h2 className="text-[17px] font-bold">You are paying</h2>
+          <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">{rs(amount)}</p>
+          <p className="mt-3 text-[19px] font-bold">{name}</p>
+          <p className={`text-[15px] ${muted}`}>By {how}, {date === TODAY ? "today" : day(date)}</p>
           <Lines className="mt-5 border-t border-[#33363b] pt-5" rows={[["You owed", rs(full)], ["Paying now", rs(amount)], ["Left to pay", rs(Math.max(0, full - amount)), "yellow"]]} />
           <div className="mt-3 [&_p]:text-[#ff9d8c]"><FormError>{error}</FormError></div>
           <Foot cancel="/purchases"><Btn tone="yellow" type="submit">Save payment</Btn></Foot>
@@ -82,7 +82,7 @@ function Pay() {
   );
 }
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div><h3 className="mb-2.5 text-[15px] font-bold">{title}</h3>{children}</div>;
+  return <div><h3 className="mb-2.5 text-[17px] font-bold">{title}</h3>{children}</div>;
 }
 
 export default function Page() {

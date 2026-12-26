@@ -35,31 +35,31 @@ export default function Reports() {
                   <div className="flex w-full flex-1 items-end justify-center gap-1.5">
                     {([["sales", "#fac02e"], ["costs", "#26282c"]] as const).map(([k, c]) => (
                       <div key={k} className="flex h-full w-full max-w-[40px] flex-col items-center justify-end">
-                        {span !== "1 year" && <span className={`mb-1.5 text-[12px] ${k === "sales" ? "font-bold" : muted}`}>{m[k]}</span>}
+                        {span !== "1 year" && <span className={`mb-1.5 text-[14px] ${k === "sales" ? "font-bold" : muted}`}>{m[k]}</span>}
                         <span className="fx-col w-full rounded-[7px]" style={{ height: `${(m[k] / 103) * 88}%`, background: c, animationDelay: `${i * 0.04}s` }} />
                       </div>
                     ))}
                   </div>
-                  <span className={`text-[12px] ${m.m === "Nov" ? "font-bold" : muted}`}>{m.m}</span>
+                  <span className={`text-[14px] ${m.m === "Nov" ? "font-bold" : muted}`}>{m.m}</span>
                 </div>
               ))}
             </div>
-            <div className={`mt-4 flex gap-6 text-[12px] ${muted}`}><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-[#fac02e]" />Sales</span><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-[#26282c]" />Costs</span></div>
+            <div className={`mt-4 flex gap-6 text-[14px] ${muted}`}><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-[#fac02e]" />Sales</span><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-[#26282c]" />Costs</span></div>
           </Card>
           <Card className="shrink-0">
             <CardHead title="What sells most" right={<More href="/reports/november-sales" />} />
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {SELLS.map(([id, name, v]) => <Link key={id} href={`/inventory/${id}`} className="ui-tile group p-2.5"><Thumb id={id} size={120} className="h-[118px]! w-full! rounded-[13px]! transition-transform group-hover:scale-[1.03]" /><p className="mt-2.5 truncate text-[14px] font-bold">{name}</p><p className={`text-[13px] ${muted}`}>₹{v}L</p></Link>)}
+              {SELLS.map(([id, name, v]) => <Link key={id} href={`/inventory/${id}`} className="ui-tile group p-2.5"><Thumb id={id} size={120} className="h-[118px]! w-full! rounded-[13px]! transition-transform group-hover:scale-[1.03]" /><p className="mt-2.5 truncate text-[16px] font-bold">{name}</p><p className={`text-[15px] ${muted}`}>₹{v}L</p></Link>)}
             </div>
           </Card>
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
           <Card tone="yellow" className="shrink-0 gap-1">
-            <h2 className="text-[15px] font-bold">What you keep</h2>
-            <p className="text-[46px] leading-[54px] font-bold tracking-[-0.03em]">₹24</p>
-            <p className={`text-[13px] ${muted}`}>profit from every ₹100 you sell</p>
+            <h2 className="text-[17px] font-bold">What you keep</h2>
+            <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">₹24</p>
+            <p className={`text-[15px] ${muted}`}>profit from every ₹100 you sell</p>
             <Bar value={96} track="#f8db8c" className="mt-6" />
-            <div className="mt-2 flex justify-between text-[13px]"><span className={muted}>Your goal is ₹25</span><b>Almost there</b></div>
+            <div className="mt-2 flex justify-between text-[15px]"><span className={muted}>Your goal is ₹25</span><b>Almost there</b></div>
           </Card>
           <Card className="ui-scroll flex-1">
             <CardHead title="Saved reports" right={<TextLink onClick={() => setMail(true)}>Email a report</TextLink>} />

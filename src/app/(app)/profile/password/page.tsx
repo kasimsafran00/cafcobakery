@@ -45,9 +45,9 @@ export default function ChangePassword() {
             <Secret label="New password again" value={again} onChange={setAgain} auto="new-password" />
             <div>
               <Bar value={good * 25} color={good === 4 ? "#1f9254" : good === 3 ? "#fac02e" : "#d23b25"} />
-              <p className="mt-2 text-[13px] font-semibold">{word}</p>
+              <p className="mt-2 text-[15px] font-semibold">{word}</p>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">{rules.map(([r, ok]) => <li key={r} className="flex items-center gap-2.5 text-[13px]"><span className={`grid size-[18px] place-items-center rounded-full ${ok ? "bg-[#fac02e]" : "bg-[#e4e1d9]"}`}>{ok && <Icon name="check" className="size-2.5" />}</span>{r}</li>)}</ul>
+            <ul className="grid gap-3 sm:grid-cols-2">{rules.map(([r, ok]) => <li key={r} className="flex items-center gap-2.5 text-[15px]"><span className={`grid size-[18px] place-items-center rounded-full ${ok ? "bg-[#fac02e]" : "bg-[#e4e1d9]"}`}>{ok && <Icon name="check" className="size-2.5" />}</span>{r}</li>)}</ul>
             <FormError>{error}</FormError>
             <div className="mt-3 flex flex-wrap items-center gap-6"><Btn type="submit" className="h-11 px-7">Save password</Btn><TextLink href="/profile">Cancel</TextLink><TextLink onClick={() => say(`We sent a link to ${prefs.email}`)}>I forgot my password</TextLink></div>
           </div>
@@ -72,7 +72,7 @@ function Secret({ label, value, onChange, auto }: { label: string; value: string
   const [show, setShow] = useState(false);
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-[15px] font-medium">{label}</span>
       <span className="ui-input">
         <input type={show ? "text" : "password"} autoComplete={auto} value={value} onChange={(e) => onChange(e.target.value)} />
         <button type="button" aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={show} onClick={() => setShow(!show)} className={show ? "" : "text-[#8a8c91]"}><Icon name="eye" className="size-[18px]" /></button>

@@ -50,8 +50,8 @@ export function Screen({
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-[21px] lg:truncate lg:text-[25px] leading-[30px] font-bold tracking-[-0.018em]">{title}</h1>
-          <p className="mt-0.5 text-[13px] lg:truncate text-[#62656b]">{sub}</p>
+          <h1 className="text-[24px] lg:truncate lg:text-[29px] leading-[34px] font-bold tracking-[-0.018em]">{title}</h1>
+          <p className="mt-0.5 text-[15px] lg:truncate text-[#62656b]">{sub}</p>
         </div>
         {search && <GlobalSearch placeholder={search} onSearch={onSearch} />}
         <Link href="/notifications" aria-label="Notifications" className="group relative grid size-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white">
@@ -99,8 +99,8 @@ export function CardHead({ title, sub, right }: { title: string; sub?: string; r
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
       <div className="min-w-0">
-        <h2 className="text-[19px] leading-[26px] font-bold tracking-[-0.01em]">{title}</h2>
-        {sub && <p className={cn("text-[13px]", muted)}>{sub}</p>}
+        <h2 className="text-[22px] leading-[30px] font-bold tracking-[-0.01em]">{title}</h2>
+        {sub && <p className={cn("text-[15px]", muted)}>{sub}</p>}
       </div>
       {right && <div className="flex flex-wrap items-center gap-x-5 gap-y-1">{right}</div>}
     </div>
@@ -143,14 +143,16 @@ export function More({ children = "View more", className, ...go }: Go & { childr
 /** Number card: label, value, note and a small picture on the right. */
 export function Stat({ label, value, note, dark, href, visual, className }: { label: string; value: string; note?: string; dark?: boolean; href?: string; visual?: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("ui-card justify-between rounded-[20px]! p-[16px_18px]", dark && "ui-dark", className)}>
-      {visual && <div className="absolute top-3 right-[14px]">{visual}</div>}
-      <h2 className="text-[13px] leading-4 font-bold">{label}</h2>
-      <CountUp text={value} className="my-1 block text-[29px] leading-8 font-bold tracking-[-0.02em] whitespace-nowrap" />
+    <section className={cn("ui-card ui-kpi justify-between rounded-[20px]! p-[16px_18px]", href && "ui-kpi-go", dark && "ui-dark", className)}>
+      {visual && <div className="ui-kpi-visual absolute top-3 right-[14px]">{visual}</div>}
+      <h2 className="text-[15px] leading-5 font-bold">{label}</h2>
+      <CountUp text={value} className="ui-kpi-num my-1 block text-[32px] leading-9 font-black tracking-[-0.03em] whitespace-nowrap" />
       <div className="flex items-end justify-between gap-2">
-        <p className={cn("text-[12px] leading-4", muted)}>{note}</p>
+        <p className={cn("text-[14px] leading-5", muted)}>{note}</p>
         {href && <More href={href} />}
       </div>
+      {/* Covers the card so a click anywhere opens it. "View more" stays the keyboard and screen reader link. */}
+      {href && <Link href={href} aria-hidden tabIndex={-1} className="ui-kpi-hit" />}
     </section>
   );
 }
@@ -172,6 +174,8 @@ export function Trend({ shape = "up", color = "#fac02e", dark }: { shape?: keyof
       <g transform={`translate(2 ${y})`}>
         <path className="fx-fade" d={`${d}L82 ${h}L0 ${h}Z`} fill={`url(#${id})`} />
         <path className="fx-draw" pathLength={1} d={d} stroke={color} strokeWidth="3" strokeLinecap="round" />
+        <path className="ui-kpi-glint" pathLength={1} d={d} stroke={dark || color !== "#26282c" ? "#fff3c9" : "#fac02e"} strokeWidth="3" strokeLinecap="round" />
+        <circle className="ui-kpi-ring" cx="82" cy="0" r="4.5" fill={color} />
         <circle cx="82" cy="0" r="4.5" fill={dark ? "#fac02e" : "#fff"} stroke={dark ? "#fff" : color} strokeWidth="2.5" />
       </g>
     </svg>
@@ -206,11 +210,11 @@ export const initialsOf = (name: string) =>
     .join("") || "?";
 export function Faces({ ids, more }: { ids: string[]; more?: string }) {
   return (
-    <div className="flex -space-x-2">
+    <div className="ui-faces flex -space-x-2">
       {ids.map((i) => (
         <Person key={i} id={i} name="" size={30} ring="white" />
       ))}
-      {more && <span className="relative grid size-[30px] place-items-center rounded-full bg-[#fac02e] text-[11px] font-bold ring-3 ring-white">{more}</span>}
+      {more && <span className="relative grid size-[30px] place-items-center rounded-full bg-[#fac02e] text-[13px] font-bold ring-3 ring-white">{more}</span>}
     </div>
   );
 }
@@ -218,11 +222,11 @@ export function Faces({ ids, more }: { ids: string[]; more?: string }) {
 /** Picture + bold name + small line. Used in lists and as the first table cell. */
 export function Who({ pic, title, sub, right, className }: { pic?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; right?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-3", className)}>
+    <div className={cn("ui-who flex min-w-0 items-center gap-3", className)}>
       {pic}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] leading-5 font-bold">{title}</span>
-        {sub && <span className={cn("block truncate text-[12px] leading-4", muted)}>{sub}</span>}
+        <span className="block truncate text-[16px] leading-6 font-bold">{title}</span>
+        {sub && <span className={cn("block truncate text-[14px] leading-5", muted)}>{sub}</span>}
       </span>
       {right}
     </div>
@@ -235,7 +239,7 @@ export type Tone = "red" | "green" | "yellow" | "grey" | "dark";
 const DOTS: Record<Tone, string> = { red: "bg-[#d23b25]", green: "bg-[#1f9254]", yellow: "bg-[#fac02e]", grey: "bg-[#b9b6ad]", dark: "bg-[#17181a]" };
 export function Status({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 text-[13px] font-semibold whitespace-nowrap">
+    <span className="inline-flex items-center gap-2 text-[15px] font-semibold whitespace-nowrap">
       <i className={cn("size-2 shrink-0 rounded-full", DOTS[tone])} />
       {children}
     </span>
@@ -250,7 +254,7 @@ export function Table({ cols, head, rows, min = 620, empty = "Nothing here yet."
   return (
     <div className="ui-scroll mt-3 flex min-w-0 flex-1 flex-col overflow-x-auto">
       <div className="flex flex-1 flex-col" style={{ minWidth: min }} role="table">
-        <div role="row" className="sticky top-0 z-1 grid shrink-0 items-center gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[12px] text-[#62656b]" style={{ gridTemplateColumns: cols }}>
+        <div role="row" className="sticky top-0 z-1 grid shrink-0 items-center gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[14px] text-[#62656b]" style={{ gridTemplateColumns: cols }}>
           {head.map((h, i) => (
             <span key={i} role="columnheader" className={cn(right[i] && "text-right")}>
               {h.replace("r:", "")}
@@ -261,7 +265,7 @@ export function Table({ cols, head, rows, min = 620, empty = "Nothing here yet."
           <div
             key={r.key}
             role="row"
-            className={cn("ui-row grid min-h-[44px] flex-1 items-center gap-3 px-3 text-[14px]", r.href && "ui-row-go")}
+            className={cn("ui-row grid min-h-[44px] flex-1 items-center gap-3 px-3 text-[16px]", r.href && "ui-row-go")}
             style={{ gridTemplateColumns: cols, maxHeight: rowMax }}
             onClick={(e) => r.href && !(e.target as HTMLElement).closest("a,button") && router.push(r.href)}
           >
@@ -272,7 +276,7 @@ export function Table({ cols, head, rows, min = 620, empty = "Nothing here yet."
             ))}
           </div>
         ))}
-        {!rows.length && <p className="px-3 py-8 text-center text-[14px] text-[#62656b]">{empty}</p>}
+        {!rows.length && <p className="px-3 py-8 text-center text-[16px] text-[#62656b]">{empty}</p>}
       </div>
     </div>
   );
@@ -285,7 +289,7 @@ export function usePager<T>(all: T[], size: number, noun: string) {
   const cur = Math.min(page, pages - 1);
   const rows = all.slice(cur * size, cur * size + size);
   const foot = (
-    <div className="mt-auto flex shrink-0 items-center justify-between px-3 pt-3 text-[12px] text-[#62656b]">
+    <div className="mt-auto flex shrink-0 items-center justify-between px-3 pt-3 text-[14px] text-[#62656b]">
       <span>
         Showing {cur ? `${cur * size + 1} to ${cur * size + rows.length}` : rows.length} of {all.length} {noun}
       </span>
@@ -302,7 +306,7 @@ export function usePager<T>(all: T[], size: number, noun: string) {
 
 export function Tabs<T extends string>({ items, value, onChange, label }: { items: readonly T[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex max-w-full gap-5 overflow-x-auto [scrollbar-width:none]">
+    <div role="tablist" aria-label={label} className="flex max-w-full gap-x-5 overflow-x-auto max-sm:flex-wrap [scrollbar-width:none]">
       {items.map((t) => (
         <button
           key={t}
@@ -310,7 +314,7 @@ export function Tabs<T extends string>({ items, value, onChange, label }: { item
           role="tab"
           aria-selected={t === value}
           onClick={() => onChange(t)}
-          className={cn("h-[30px] border-b-2 text-[13px] font-medium whitespace-nowrap transition-colors", t === value ? "border-[#fac02e] text-[#17181a]" : "border-transparent text-[#62656b] hover:text-[#17181a]")}
+          className={cn("h-[30px] border-b-2 text-[15px] font-medium whitespace-nowrap transition-colors", t === value ? "border-[#fac02e] text-[#17181a]" : "border-transparent text-[#62656b] hover:text-[#17181a]")}
         >
           {t}
         </button>
@@ -341,17 +345,17 @@ export function Share({ parts, className }: { parts: { value: number; color: str
 export function Bars({ data, best, dim = "#26282c" }: { data: { label: string; value: number; text?: string }[]; best: number; dim?: string }) {
   const max = Math.max(...data.map((d) => d.value));
   return (
-    <div className="flex min-h-[130px] flex-1 items-stretch gap-3">
+    <div className="flex min-h-[130px] flex-1 items-stretch gap-1.5 sm:gap-3">
       {data.map((d, i) => (
         <div key={d.label} className="group flex min-w-0 flex-1 flex-col items-center gap-2" title={`${d.label}: ${d.text ?? d.value}`}>
           <div className="flex w-full flex-1 flex-col items-center justify-end">
-            {d.text && <span className={cn("mb-1.5 text-[12px] whitespace-nowrap", i === best ? "font-bold" : muted)}>{d.text}</span>}
+            {d.text && <span className={cn("mb-1.5 text-[12px] whitespace-nowrap sm:text-[14px]", i === best ? "font-bold" : muted)}>{d.text}</span>}
             <span
               className="fx-col w-full max-w-[72px] rounded-[7px] transition-[filter] group-hover:brightness-125"
               style={{ height: `${(d.value / max) * 82}%`, background: i === best ? "#fac02e" : dim, animationDelay: `${i * 0.04}s` }}
             />
           </div>
-          <span className={cn("text-[12px] whitespace-nowrap", i === best ? "font-bold" : muted)}>{d.label}</span>
+          <span className={cn("text-[14px] whitespace-nowrap", i === best ? "font-bold" : muted)}>{d.label}</span>
         </div>
       ))}
     </div>
@@ -362,7 +366,7 @@ export function Lines({ rows, className }: { rows: ([string, React.ReactNode] | 
   return (
     <dl className={cn("flex flex-col gap-[14px]", className)}>
       {rows.map(([k, v, t]) => (
-        <div key={k} className="flex items-baseline justify-between gap-4 text-[13px]">
+        <div key={k} className="flex items-baseline justify-between gap-4 text-[15px]">
           <dt className={cn("shrink-0", muted)}>{k}</dt>
           <dd className={cn("min-w-0 text-right font-bold", t === "yellow" && "text-[#fac02e]", t === "red" && "text-[#b3301d]")}>{v}</dd>
         </div>
@@ -373,8 +377,8 @@ export function Lines({ rows, className }: { rows: ([string, React.ReactNode] | 
 export function Fact({ value, label }: { value: string; label: string }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[18px] leading-6 font-bold">{value}</p>
-      <p className={cn("truncate text-[12px]", muted)}>{label}</p>
+      <p className="truncate text-[20px] leading-7 font-extrabold">{value}</p>
+      <p className={cn("truncate text-[14px]", muted)}>{label}</p>
     </div>
   );
 }
@@ -389,8 +393,8 @@ export function Steps({ items }: { items: { title: string; sub: string; done?: b
             {s.done !== false && <Icon name="check" className="size-3" />}
           </span>
           <span className="min-w-0">
-            <span className="block text-[14px] leading-[22px] font-bold">{s.title}</span>
-            <span className={cn("block text-[12px]", muted)}>{s.sub}</span>
+            <span className="block text-[16px] leading-[25px] font-bold">{s.title}</span>
+            <span className={cn("block text-[14px]", muted)}>{s.sub}</span>
           </span>
         </li>
       ))}
@@ -403,7 +407,7 @@ export function Steps({ items }: { items: { title: string; sub: string; done?: b
 export function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-[15px] font-medium">{label}</span>
       {children}
     </label>
   );
@@ -445,7 +449,7 @@ export function Choices<T extends string>({ options, value, onChange, label }: {
           role="radio"
           aria-checked={o === value}
           onClick={() => onChange(o)}
-          className={cn("h-[46px] min-w-[96px] flex-1 rounded-[14px] border-[1.5px] border-transparent px-3 text-[14px] whitespace-nowrap transition-colors", o === value ? "bg-[#26282c] font-bold text-white" : "bg-[#f6f4ee] font-medium text-[#3d4046] hover:border-[#f3d27a]")}
+          className={cn("h-[46px] min-w-[96px] flex-1 rounded-[14px] border-[1.5px] border-transparent px-3 text-[16px] whitespace-nowrap transition-colors", o === value ? "bg-[#26282c] font-bold text-white" : "bg-[#f6f4ee] font-medium text-[#3d4046] hover:border-[#f3d27a]")}
         >
           {o}
         </button>
@@ -459,10 +463,10 @@ export function Pick({ on, onClick, title, sub, right }: { on: boolean; onClick:
     <button type="button" aria-pressed={on} onClick={onClick} className={cn("ui-tile flex w-full items-center gap-3 p-[12px_16px] text-left", on && "bg-[#ffefc0]!")}>
       <span className={cn("grid size-[22px] shrink-0 place-items-center rounded-full", on ? "bg-[#17181a] text-white" : "border-[1.5px] border-[#cfcabd] bg-white")}>{on && <Icon name="check" className="size-3" />}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-bold">{title}</span>
-        {sub && <span className={cn("block truncate text-[12px]", on ? "text-[#5e5026]" : "text-[#62656b]")}>{sub}</span>}
+        <span className="block truncate text-[16px] font-bold">{title}</span>
+        {sub && <span className={cn("block truncate text-[14px]", on ? "text-[#5e5026]" : "text-[#62656b]")}>{sub}</span>}
       </span>
-      {right && <span className="text-[14px] font-bold">{right}</span>}
+      {right && <span className="text-[16px] font-bold">{right}</span>}
     </button>
   );
 }
@@ -478,7 +482,7 @@ export function Stepper({ value, onChange, step = 1, label }: { value: number; o
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(Number(e.target.value.replace(/[^0-9]/g, "").slice(0, 5)) || 0)}
-        className="w-0 min-w-0 flex-1 bg-transparent text-center text-[14px] font-bold outline-none"
+        className="w-0 min-w-0 flex-1 bg-transparent text-center text-[16px] font-bold outline-none"
       />
       <button type="button" aria-label={`More ${label}`} className={btn} onClick={() => onChange(value + step)}>
         <Icon name="plus" className="size-3" />
@@ -497,7 +501,7 @@ export function SwitchRow({ title, sub, on, onChange }: { title: string; sub: st
   return <Who title={title} sub={sub} right={<Switch on={on} onChange={onChange} label={title} />} />;
 }
 export function FormError({ children }: { children?: string }) {
-  return children ? <p role="alert" className="text-[13px] font-semibold text-[#b3301d]">{children}</p> : null;
+  return children ? <p role="alert" className="text-[15px] font-semibold text-[#b3301d]">{children}</p> : null;
 }
 
 /* ───────── Short messages ───────── */
@@ -518,7 +522,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastCtx.Provider value={value}>
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-0 bottom-8 z-70 flex justify-center px-4">
-        {msg && <span className="fx-toast flex items-center gap-2.5 rounded-full bg-[#17181a] px-5 py-3 text-[14px] font-semibold text-white shadow-xl"><Icon name="check" className="size-4 text-[#fac02e]" />{msg}</span>}
+        {msg && <span className="fx-toast flex items-center gap-2.5 rounded-full bg-[#17181a] px-5 py-3 text-[16px] font-semibold text-white shadow-xl"><Icon name="check" className="size-4 text-[#fac02e]" />{msg}</span>}
       </div>
     </ToastCtx.Provider>
   );
