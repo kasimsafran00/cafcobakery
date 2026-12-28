@@ -26,7 +26,7 @@ export function Dialog({ open, onClose, children, width = 560, label }: Base & {
       const all = [...box.current.querySelectorAll<HTMLElement>("button:not(:disabled), a[href], input, select, textarea")];
       const first = all[0], last = all[all.length - 1];
       if (e.shiftKey ? document.activeElement === first || document.activeElement === box.current : document.activeElement === last) {
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault();
         (e.shiftKey ? last : first)?.focus();
       }
     };

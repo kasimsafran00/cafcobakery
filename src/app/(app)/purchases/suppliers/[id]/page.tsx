@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FormDialog } from "@/components/app/dialogs";
 import { Btn, Card, CardHead, Field, Foot, Input, Lines, Person, Screen, Split, Stat, Status, Table, Tabs, TextLink, Thumb, Who, muted, usePager, useToast } from "@/components/app/kit";
 import { SUPPLIERS, findItem, findOrder, orderTone, rs, slug, supplierOrders } from "@/lib/demo/app";
+import { useOrders } from "@/lib/demo/orders";
 
 /** Supplier details (Figma 1566:7920). */
 export default function SupplierPage() {
@@ -16,7 +17,8 @@ export default function SupplierPage() {
   const [edit, setEdit] = useState(false);
   const [c, setC] = useState({ contact: s.contact, phone: s.phone, place: s.place });
   const [draft, setDraft] = useState(c);
-  const all = supplierOrders(s);
+  const { apply } = useOrders();
+  const all = supplierOrders(s).flatMap((o) => apply([o]).map((x) => (x.status === o.status ? x : { ...x, state: x.status })));
   const list = usePager(all.filter((o) => tab === "All" || (tab === "Open") === (o.status !== "Received")), 7, "orders");
   const toPay = all.find((o) => o.state === "To pay");
   const phone = c.phone.replace(/\D/g, "");

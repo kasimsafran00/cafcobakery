@@ -7,12 +7,14 @@ import { Icon } from "@/components/app/icons";
 import { Btn, Card, CardHead, Foot, Person, Screen, Split, Tabs, TextLink, Thumb, Who, muted } from "@/components/app/kit";
 import { usePrefs } from "@/lib/profile/prefs";
 import { NOTES } from "@/lib/demo/app";
+import { useOrders } from "@/lib/demo/orders";
 
 const TABS = ["All", "New", "Money", "Stock"] as const;
 
 /** Notifications (Figma 1564:7371). */
 export default function Notifications() {
   const { prefs, set } = usePrefs();
+  const { waiting } = useOrders();
   const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [remind, setRemind] = useState<string | null>(null);
   const fresh = NOTES.filter((n) => n.isNew && !prefs.read.includes(n.id));
@@ -35,7 +37,7 @@ export default function Notifications() {
                   title={n.title}
                   sub={n.text}
                 />
-                {n.remind ? <TextLink onClick={() => setRemind(n.remind!)}>{n.action}</TextLink> : <TextLink href={n.href} onClick={() => read([n.id])}>{n.action}</TextLink>}
+                {n.remind ? <TextLink onClick={() => setRemind(n.remind!)}>{n.action}</TextLink> : <TextLink href={n.href} onClick={() => read([n.id])}>{n.id === "orders" && !waiting.length ? "See orders" : n.action}</TextLink>}
                 <span className={`hidden w-[84px] text-right text-[14px] sm:block ${muted}`}>{n.when}</span>
                 <i className={isNew(n.id) ? "size-2 shrink-0 rounded-full bg-[#fac02e]" : "size-2 shrink-0"} role={isNew(n.id) ? "img" : undefined} aria-label={isNew(n.id) ? "New" : undefined} />
               </li>

@@ -36,8 +36,9 @@ export default function BillPage() {
         await navigator.clipboard.writeText(text);
         say("Bill copied, ready to paste");
       }
-    } catch {
-      /* the person closed the share sheet */
+    } catch (e) {
+      // AbortError only means they closed the share sheet.
+      if ((e as Error).name !== "AbortError") say("Your browser blocked sharing. Try Print instead");
     }
   };
 

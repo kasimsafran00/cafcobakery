@@ -4,15 +4,17 @@ import { notFound, useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Confirm } from "@/components/app/dialogs";
 import { Btn, Card, CardHead, Field, Lines, Notes, Screen, Select, Split, Status, Stepper, Steps, TextLink, Thumb, Who, muted, useToast } from "@/components/app/kit";
-import { SUPPLIERS, findItem, findOrder, num, orderTone, rs, slug, units } from "@/lib/demo/app";
+import { SUPPLIERS, findItem, num, orderTone, rs, slug, units } from "@/lib/demo/app";
+import { setOrders, useOrders } from "@/lib/demo/orders";
 
 /** Order details (Figma 1565:9054). */
 export default function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const say = useToast();
-  const o = findOrder(id);
-  const [state, setState] = useState(o?.status);
+  const { orders, approved } = useOrders();
+  const o = orders.find((x) => slug(x.no) === id);
+  const state = o?.status;
   const [came, setCame] = useState(o?.qty ?? 0);
   const [bad, setBad] = useState(0);
   const [who, setWho] = useState("Faisal T.");
@@ -20,11 +22,14 @@ export default function OrderPage() {
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState("");
   const [cancel, setCancel] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  if (leaving) return null;
   if (!o || !state) notFound();
   const i = findItem(o.item);
   const s = SUPPLIERS.find((x) => x.name === o.supplier)!;
   const here = state === "Received", waiting = state === "To approve";
+  const justSent = state === "On the way" && approved.some((x) => x.no === o.no);
   const arrives = o.when === "25 Dec" ? "Fri 25 Dec, 9:00 AM" : o.when;
 
   return (
@@ -33,9 +38,9 @@ export default function OrderPage() {
       sub={here ? `${o.supplier}, came on ${o.when}` : `${o.supplier}, ${waiting ? "waiting for your OK" : `arriving ${o.when === "25 Dec" ? "tomorrow" : `on ${o.when}`}`}`}
       back="/purchases"
       action={
-        waiting ? <Btn onClick={() => { setState("On the way"); say(`${o.no} sent to ${o.supplier}`); }}>Approve order</Btn>
+        waiting ? <Btn onClick={() => { setOrders([o.no], "On the way"); say(`${o.no} sent to ${o.supplier}`); }}>Approve order</Btn>
         : here ? <Btn href={`/purchases/new?supplier=${encodeURIComponent(o.supplier)}`}>Order again</Btn>
-        : <Btn icon="check" onClick={() => { setState("Received"); say(`${num(came - bad)} ${units(i, 2)} added to your stock`); }}>Mark as received</Btn>
+        : <Btn icon="check" onClick={() => { setOrders([o.no], "Received"); say(`${num(came - bad)} ${units(i, 2)} added to your stock`); }}>Mark as received</Btn>
       }
     >
       <Split>
@@ -48,7 +53,7 @@ export default function OrderPage() {
                 <h2 className="mt-2 text-[27px] leading-[34px] font-bold tracking-[-0.01em]">{o.title}</h2>
                 <p className={`text-[16px] ${muted}`}>{rs(o.amount / o.qty)} a {i.unit[0]}</p>
               </div>
-              <Lines className="max-w-[420px]" rows={[["Ordered on", o.no === "PO-0219" ? "22 Dec" : "A few days before"], ["Pay by", o.no === "PO-0219" ? "5 Jan" : `${s.terms === "On delivery" ? "When it comes" : `${s.terms} after it comes`}`], ["Total", rs(o.amount)]]} />
+              <Lines className="max-w-[420px]" rows={[["Ordered on", waiting ? "Not sent yet" : justSent ? "Today" : o.no === "PO-0219" ? "22 Dec" : "A few days before"], ["Pay by", o.no === "PO-0219" ? "5 Jan" : `${s.terms === "On delivery" ? "When it comes" : `${s.terms} after it comes`}`], ["Total", rs(o.amount)]]} />
             </div>
           </Card>
           <Card className="ui-scroll flex-1 gap-4">
@@ -75,10 +80,10 @@ export default function OrderPage() {
             <CardHead title="Where is it now" />
             <Steps
               items={[
-                { title: "Order sent", sub: waiting ? "After you approve it" : "22 Dec, 10:20 AM", done: !waiting },
-                { title: "Supplier said yes", sub: waiting ? "Usually within an hour" : "22 Dec, 11:05 AM", done: !waiting },
-                { title: "Packed", sub: waiting ? "Next" : "23 Dec, 4:00 PM", done: !waiting },
-                { title: "On the way", sub: waiting ? "Next" : here ? "Done" : "Today, 1:00 PM", done: !waiting },
+                { title: "Order sent", sub: waiting ? "After you approve it" : justSent ? "Just now" : "22 Dec, 10:20 AM", done: !waiting },
+                { title: "Supplier said yes", sub: waiting || justSent ? "Usually within an hour" : "22 Dec, 11:05 AM", done: !waiting && !justSent },
+                { title: "Packed", sub: waiting || justSent ? "Next" : "23 Dec, 4:00 PM", done: !waiting && !justSent },
+                { title: "On the way", sub: waiting || justSent ? "Next" : here ? "Done" : "Today, 1:00 PM", done: !waiting && !justSent },
                 { title: here ? "Arrived" : "Arrives", sub: arrives, done: here },
               ]}
             />
@@ -90,7 +95,7 @@ export default function OrderPage() {
           </Card>
         </div>
       </Split>
-      <Confirm open={cancel} onClose={() => setCancel(false)} title="Cancel this order?" text={`${o.supplier} will be told that you don't need ${o.title} any more. You cannot undo this.`} yes="Yes, cancel order" no="Keep order" onYes={() => { say(`${o.no} cancelled`); router.push("/purchases"); }} />
+      <Confirm open={cancel} onClose={() => setCancel(false)} title="Cancel this order?" text={`${o.supplier} will be told that you don't need ${o.title} any more. You cannot undo this.`} yes="Yes, cancel order" no="Keep order" onYes={() => { setLeaving(true); setOrders([o.no], "Cancelled"); say(`${o.no} cancelled`); router.push("/purchases"); }} />
     </Screen>
   );
 }

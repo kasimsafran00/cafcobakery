@@ -471,10 +471,10 @@ export function Pick({ on, onClick, title, sub, right }: { on: boolean; onClick:
   );
 }
 export function Stepper({ value, onChange, step = 1, label }: { value: number; onChange: (n: number) => void; step?: number; label: string }) {
-  const btn = "grid h-full w-[30px] place-items-center rounded-[12px] transition-colors hover:bg-[#ffefc0] [.ui-dark_&]:hover:bg-[#3e4147]";
+  const btn = "grid h-full w-[30px] place-items-center rounded-[12px] transition-colors hover:bg-[#ffefc0] disabled:pointer-events-none disabled:opacity-35 [.ui-dark_&]:hover:bg-[#3e4147]";
   return (
     <span className="inline-flex h-[34px] w-[112px] items-center rounded-[12px] bg-[#f6f4ee] [.ui-dark_&]:bg-[#2a2c31]">
-      <button type="button" aria-label={`Fewer ${label}`} className={btn} onClick={() => onChange(Math.max(0, value - step))}>
+      <button type="button" aria-label={`Fewer ${label}`} disabled={!value} className={btn} onClick={() => onChange(Math.max(0, value - step))}>
         <Icon name="minus" className="size-3" />
       </button>
       <input

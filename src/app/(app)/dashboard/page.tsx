@@ -9,11 +9,12 @@ import { cn } from "@/components/ui/cn";
 import { CountUp } from "@/components/ui/CountUp";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { BILLS, SALES_HOURS, billTone, rs, slug } from "@/lib/demo/app";
+import { total, useOrders } from "@/lib/demo/orders";
 
 const TASKS = [
   { title: "Three items are running low", sub: "Bread, buns and cakes", action: "Order", href: "/inventory" },
   { title: "Sunrise is 12 days late", sub: "₹18,600 to collect", action: "Remind", remind: "Sunrise" },
-  { title: "Purchase orders are ready", sub: "₹42,450 in total", action: "Approve", href: "/purchases" },
+  { title: "Purchase orders are ready", sub: "", action: "Approve", href: "/purchases" },
   { title: "Malabar Stores paid part", sub: "₹4,000 left to pay", action: "Remind", remind: "Malabar Stores" },
 ];
 const FILTERS = ["All", "Paid", "Part paid", "Unpaid"] as const;
@@ -29,6 +30,8 @@ export default function Dashboard() {
   const [tab, setTab] = useState<(typeof FILTERS)[number]>("All");
   const [remind, setRemind] = useState<string | null>(null);
   const [sent, setSent] = useState<string[]>([]);
+  const { waiting } = useOrders();
+  const tasks = TASKS.filter((t) => t.action !== "Approve" || waiting.length).map((t) => (t.action === "Approve" ? { ...t, sub: `${rs(total(waiting))} in total` } : t));
   const [hour, setHour] = useState(3);
   const bills = BILLS.filter((b) => tab === "All" || b.status === tab).slice(0, 5);
 
@@ -70,7 +73,7 @@ export default function Dashboard() {
             <More href="/notifications" />
           </div>
           <ul className="flex flex-1 flex-col divide-y divide-[#33363b]">
-            {TASKS.map((t) => (
+            {tasks.map((t) => (
               <li key={t.title} className="flex min-h-[72px] flex-1 items-center">
                 <Who
                   className="w-full"
