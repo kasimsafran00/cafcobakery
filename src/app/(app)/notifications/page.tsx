@@ -1,102 +1,64 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FlowButton } from "@/components/app/flow";
-import { Icon, type IconName } from "@/components/app/icons";
-import { Page, PageHeader } from "@/components/app/kit";
-import { cn } from "@/components/ui/cn";
-import { NOTIFICATIONS, type Note } from "@/lib/demo/flows";
+import { useState } from "react";
+import { AlertSwitches } from "@/components/app/AlertSwitches";
+import { ReminderDialog } from "@/components/app/dialogs";
+import { Icon } from "@/components/app/icons";
+import { Btn, Card, CardHead, Foot, Person, Screen, Split, Tabs, TextLink, Thumb, Who, muted } from "@/components/app/kit";
+import { usePrefs } from "@/lib/profile/prefs";
+import { NOTES } from "@/lib/demo/app";
+import { useOrders } from "@/lib/demo/orders";
 
-const ICON: Record<Note["cat"], { icon: IconName; bg: string; fg: string }> = {
-  Inventory: { icon: "pkg", bg: "bg-[#fdecea]", fg: "text-[#c62828]" },
-  Collections: { icon: "wallet", bg: "bg-[#fdecea]", fg: "text-[#c62828]" },
-  Reports: { icon: "reports", bg: "bg-white", fg: "text-[#202326]" },
-  Purchases: { icon: "truck", bg: "bg-white", fg: "text-[#202326]" },
-  "Business updates": { icon: "doc", bg: "bg-white", fg: "text-[#202326]" },
-};
+const TABS = ["All", "New", "Money", "Stock"] as const;
 
-/** Notifications (Figma "CAFCO / Notifications" 1214:3689). */
+/** Notifications (Figma 1564:7371). */
 export default function Notifications() {
-  const [read, setRead] = useState<string[]>([]);
-  useEffect(() => {
-    setRead(JSON.parse(localStorage.getItem("cafco.read") ?? "[]"));
-  }, []);
-  const mark = (t: string[]) => {
-    const next = [...new Set([...read, ...t])];
-    setRead(next);
-    localStorage.setItem("cafco.read", JSON.stringify(next));
-  };
-  const unread = NOTIFICATIONS.filter((n) => n.day === "Today" && !read.includes(n.title));
+  const { prefs, set } = usePrefs();
+  const { waiting } = useOrders();
+  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
+  const [remind, setRemind] = useState<string | null>(null);
+  const fresh = NOTES.filter((n) => n.isNew && !prefs.read.includes(n.id));
+  const isNew = (id: string) => fresh.some((n) => n.id === id);
+  const read = (ids: string[]) => set({ read: [...new Set([...prefs.read, ...ids])] });
+  const shown = NOTES.filter((n) => tab === "All" || (tab === "New" ? isNew(n.id) : n.kind === tab));
+  const help = Math.min(3, fresh.filter((n) => n.id !== "beach").length);
 
   return (
-    <Page>
-      <PageHeader title="Notifications" sub="Stay on top of your bakery's activity" search="Search products, bills, customers..." />
-      <div className="fx-stagger mt-6 flex flex-col gap-4 lg:mt-[22px]">
-        <section className="flex flex-wrap items-center gap-6 rounded-[18px] bg-[linear-gradient(143deg,#ffe18c_0%,#fff7e3_100%)] p-6">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-[6px] bg-[#fac02e] px-2.5 py-1.5 text-[14px] font-bold text-[#202326]">{unread.length} unread</span>
-              <h2 className="text-[16px] font-bold text-[#202326]">{unread.length ? "A few things need your attention" : "You're all caught up"}</h2>
-            </div>
-            <p className="mt-3 text-[14px] text-[#2b2b2b]">Keep your stock, collections and daily operations on track.</p>
-          </div>
-          {unread.length > 0 && (
-            <button type="button" onClick={() => mark(unread.map((n) => n.title))} className="text-[13px] font-semibold text-[#97570f] underline">
-              Mark all as read
-            </button>
-          )}
-          <FlowButton href="/dashboard" className="sm:w-[196px]">
-            Back to dashboard
-          </FlowButton>
-        </section>
-        <section className="flex flex-col gap-2 rounded-[18px] border border-[#ece8e0] bg-white py-4">
-          <div className="flex items-center gap-3 px-6">
-            <h2 className="text-[16px] font-bold text-[#202326]">All notifications</h2>
-            <span className="text-[12px] text-[#4a4f57]">{NOTIFICATIONS.length} total</span>
-            <span className="ml-auto text-[12px] text-[#4a4f57]">Latest first</span>
-          </div>
-          {(["Today", "Yesterday"] as const).map((day) => {
-            const list = NOTIFICATIONS.filter((n) => n.day === day);
-            return (
-              <div key={day}>
-                <div className="flex items-center gap-3 px-6 py-3">
-                  <h3 className="text-[14px] font-bold text-[#202326]">{day}</h3>
-                  <span className="text-[12px] text-[#4a4f57]">{list.length} notifications</span>
-                </div>
-                {list.map((n) => {
-                  const isUnread = day === "Today" && !read.includes(n.title);
-                  const ic = ICON[n.cat];
-                  return (
-                    <Link
-                      key={n.title}
-                      href={n.href}
-                      onClick={() => mark([n.title])}
-                      className={cn("flex items-center gap-4 px-6 py-3 transition hover:brightness-[0.98]", isUnread ? "bg-[#fff4d2]" : "bg-white hover:bg-[#fffcf2]")}
-                    >
-                      <span className={cn("grid size-11 shrink-0 place-items-center rounded-[12px] border border-[#f0e0ba]", ic.bg, ic.fg)}>
-                        <Icon name={ic.icon} className="size-5" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span className="text-[14px] font-bold text-[#202326]">{n.title}</span>
-                        <span className="truncate text-[14px] text-[#2b2b2b]">{n.text}</span>
-                        <span className="flex gap-2 text-[12px]">
-                          <span className={n.cat === "Inventory" || n.cat === "Collections" ? "text-[#c62828]" : "text-[#4a4f57]"}>{n.cat}</span>
-                          {isUnread && <span className="text-[11px] font-semibold text-[#8f660a]">Unread</span>}
-                        </span>
-                      </span>
-                      <span className="flex w-[110px] shrink-0 flex-col items-end gap-2 text-[12px] text-[#4a4f57]">
-                        {n.when}
-                        {isUnread && <span className="size-[7px] rounded-full bg-[#8f660a]" />}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </section>
-      </div>
-    </Page>
+    <Screen title="Notifications" sub={fresh.length ? `${fresh.length} new, ${help} need your help` : "Nothing new right now"} back="/dashboard">
+      <Split>
+        <Card className="lg:min-h-0">
+          <CardHead title="All notifications" right={<Tabs label="Notifications" items={TABS} value={tab} onChange={setTab} />} />
+          <ul className="ui-scroll mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">
+            {shown.map((n) => (
+              <li key={n.id} className="flex py-2 sm:max-h-[100px] sm:py-0 min-h-[74px] items-center sm:flex-1 gap-4 px-1">
+                <Who
+                  className="flex-1"
+                  pic={n.product ? <Thumb id={n.product} size={46} /> : n.person ? <Person id={n.person} name={n.title} size={46} /> : <span className="grid size-[46px] shrink-0 place-items-center rounded-full bg-[#ffefc0]"><Icon name={n.icon ?? "bell"} className="size-5" /></span>}
+                  title={n.title}
+                  sub={n.text}
+                />
+                {n.remind ? <TextLink onClick={() => setRemind(n.remind!)}>{n.action}</TextLink> : <TextLink href={n.href} onClick={() => read([n.id])}>{n.id === "orders" && !waiting.length ? "See orders" : n.action}</TextLink>}
+                <span className={`hidden w-[84px] text-right text-[14px] sm:block ${muted}`}>{n.when}</span>
+                <i className={isNew(n.id) ? "size-2 shrink-0 rounded-full bg-[#fac02e]" : "size-2 shrink-0"} role={isNew(n.id) ? "img" : undefined} aria-label={isNew(n.id) ? "New" : undefined} />
+              </li>
+            ))}
+            {!shown.length && <li className="m-auto py-10 text-[16px] text-[#62656b]">Nothing new. You have seen everything.</li>}
+          </ul>
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card tone="dark" className="shrink-0 lg:h-[250px]">
+            <h2 className="text-[17px] font-bold">Need your help</h2>
+            <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em] text-[#fac02e]">{help}</p>
+            <p className={`text-[15px] leading-6 ${muted}`}>{help ? "Stock, a late payment and orders to approve" : "All done for now"}</p>
+            <Foot><Btn tone="yellow" disabled={!fresh.length} onClick={() => read(NOTES.map((n) => n.id))}>Mark all as read</Btn></Foot>
+          </Card>
+          <Card className="ui-scroll flex-1">
+            <CardHead title="Tell me about" />
+            <AlertSwitches />
+          </Card>
+        </div>
+      </Split>
+      <ReminderDialog shop={remind} onClose={() => setRemind(null)} onSent={() => read(["sunrise"])} />
+    </Screen>
   );
 }

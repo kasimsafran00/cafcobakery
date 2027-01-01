@@ -1,53 +1,49 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { INVENTORY, type StockItem } from "./data";
+import { ITEMS, slug, type Item } from "./app";
 
-/** Products the owner added on this device (demo: kept in the browser until there's a backend). */
-const KEY = "cafco.inventory.added";
-const EVT = "cafco-inventory";
+/** Items the owner added or edited on this device (demo: kept in the browser until there's a backend). */
+const KEY = "cafco.items";
+const EVT = "cafco-items";
 
-function readAdded(): StockItem[] {
+function read(): Item[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? v.filter((i) => i && i.id && i.name && Array.isArray(i.unit)) : [];
   } catch {
     return [];
   }
 }
 
-/** Short code for the product tile, e.g. "Milk Bread" → "MB". */
-export const codeFor = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("")
-    .padEnd(2, name[1]?.toUpperCase() ?? "X");
-
-export function nextSku(name: string, all: StockItem[]) {
-  const prefix = (name.replace(/[^A-Za-z]/g, "").slice(0, 2) || "PR").toUpperCase();
-  let n = 100 + all.length;
-  while (all.some((i) => i.sku === `${prefix}-${n}`)) n++;
-  return `${prefix}-${n}`;
-}
-
 export function useInventory() {
-  const [added, setAdded] = useState<StockItem[]>([]);
+  const [saved, setSaved] = useState<Item[]>([]);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    const read = () => setAdded(readAdded());
-    read();
-    window.addEventListener(EVT, read);
-    window.addEventListener("storage", read);
+    const load = () => setSaved(read());
+    load();
+    setReady(true);
+    window.addEventListener(EVT, load);
+    window.addEventListener("storage", load);
     return () => {
-      window.removeEventListener(EVT, read);
-      window.removeEventListener("storage", read);
+      window.removeEventListener(EVT, load);
+      window.removeEventListener("storage", load);
     };
   }, []);
-  const add = useCallback((item: StockItem) => {
-    localStorage.setItem(KEY, JSON.stringify([item, ...readAdded()]));
+  /** Adds a new item, or replaces the one with the same id. */
+  const save = useCallback((item: Item) => {
+    localStorage.setItem(KEY, JSON.stringify([item, ...read().filter((i) => i.id !== item.id)]));
     window.dispatchEvent(new Event(EVT));
   }, []);
-  return { items: [...added, ...INVENTORY], added, add };
+  const edited = ITEMS.map((i) => saved.find((s) => s.id === i.id) ?? i);
+  const added = saved.filter((s) => !ITEMS.some((i) => i.id === s.id));
+  return { items: [...added, ...edited], ready, save };
+}
+
+/** A free id for a new item: "butter-croissants", then "butter-croissants-2"… */
+export function newItemId(name: string, all: Item[]) {
+  const base = slug(name) || "item";
+  let id = base, n = 2;
+  while (all.some((i) => i.id === id)) id = `${base}-${n++}`;
+  return id;
 }

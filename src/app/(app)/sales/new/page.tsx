@@ -1,211 +1,134 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useRef, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { ShopDialog, useDone } from "@/components/app/dialogs";
 import { Icon } from "@/components/app/icons";
-import { Field, FieldRow, FlowButton, FlowCard, FlowPage, Line, Qty, ReviewCard, Select, TextInput, Workspace, useDone } from "@/components/app/flow";
-import { PRICE_LIST, rupees } from "@/lib/demo/flows";
-import { CUSTOMERS } from "@/lib/demo/screens";
+import { Btn, Card, CardHead, Field, Foot, FormError, Input, Lines, Person, Screen, Split, Stepper, TextLink, Thumb, Who, muted } from "@/components/app/kit";
+import { cn } from "@/components/ui/cn";
+import { useInventory } from "@/lib/demo/inventoryStore";
+import { BILLS, TODAY, TOMORROW, billLines, day, findItem, findShop, num, rs, units, type Item } from "@/lib/demo/app";
 
-/** New bill (Figma "CAFCO flow / New bill" 1220:3737). */
+type Line = { id: string; qty: number };
+const START: Line[] = [{ id: "milk-bread", qty: 60 }, { id: "soft-buns", qty: 40 }, { id: "egg-puffs", qty: 50 }, { id: "croissants", qty: 20 }, { id: "cream-cake", qty: 2 }];
+const PAY = [
+  { id: "Pay later", note: () => "Due on 8 Jan" },
+  { id: "Cash", note: (driver: string) => `${driver} collects it` },
+  { id: "UPI", note: () => "They pay now" },
+];
+
+/** New bill (Figma 1565:7353). */
 function NewBill() {
   const params = useSearchParams();
-  const first = CUSTOMERS.find((c) => c.name === params.get("customer"))?.name ?? "Hotel Paragon";
-  const [customer, setCustomer] = useState(first);
-  const [date, setDate] = useState("2026-12-08");
-  const [terms, setTerms] = useState("15 days credit");
-  const [status, setStatus] = useState("Due");
-  const [qty, setQty] = useState<Record<string, number>>({ "Milk Bread": 60, Bun: 40, "Cake (Assorted)": 2 });
-  const [order, setOrder] = useState<string[]>(["Milk Bread", "Bun", "Cake (Assorted)"]);
-  const [error, setError] = useState<string | null>(null);
-  const lines = order.map((n) => PRICE_LIST.find((p) => p.name === n)!).filter(Boolean);
-  const total = lines.reduce((s, p) => s + p.rate * (qty[p.name] ?? 0), 0);
-  const { finish, dialog } = useDone("/sales");
+  const { items } = useInventory();
+  const old = BILLS.find((b) => b.no === params.get("edit"));
+  const no = old?.no ?? "BIL-1053";
+  const from = findShop(old?.shop ?? params.get("customer") ?? "");
+  const usual = (name: string): Line[] => (findShop(name)?.usual ?? []).map(([n, qty]) => ({ id: items.find((i) => i.name === n)?.id ?? "", qty })).filter((l) => l.id);
+  const [shop, setShop] = useState(from?.name ?? "Hill Palace");
+  const [lines, setLines] = useState<Line[]>(() => (old ? billLines(old).map((l) => ({ id: findItem(l.name).id, qty: l.qty })) : from ? usual(from.name) : START));
+  const [date, setDate] = useState(TOMORROW);
+  const [time, setTime] = useState(from?.time ?? "6:30 AM");
+  const [pay, setPay] = useState("Pay later");
+  const [choosing, setChoosing] = useState(false);
+  const [find, setFind] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const { finish, dialog } = useDone("/sales", "Back to bills");
+  const c = findShop(shop)!;
 
-  function add(name: string) {
-    const p = PRICE_LIST.find((x) => x.name === name);
-    if (!p) return;
-    setError(null);
-    if (!order.includes(name)) setOrder((o) => [...o, name]);
-    setQty((q) => ({ ...q, [name]: q[name] || (p.unit === "kg" ? 1 : p.unit === "packs" ? 5 : 10) }));
-  }
-  function remove(name: string) {
-    setOrder((o) => o.filter((n) => n !== name));
-    setQty((q) => {
-      const next = { ...q };
-      delete next[name];
-      return next;
-    });
-  }
+  const rows = lines.map((l) => ({ ...l, item: items.find((i) => i.id === l.id)! })).filter((l) => l.item);
+  const sum = rows.reduce((s, l) => s + l.item.sell * l.qty, 0);
+  const tax = Math.round(sum * 0.05);
+  const count = rows.reduce((s, l) => s + l.qty, 0);
+  const hits = useMemo(() => {
+    const n = (find ?? "").trim().toLowerCase();
+    return items.filter((i) => !lines.some((l) => l.id === i.id) && `${i.name} ${i.type}`.toLowerCase().includes(n)).slice(0, 6);
+  }, [find, items, lines]);
+  const setQty = (id: string, qty: number) => setLines((o) => o.map((l) => (l.id === id ? { ...l, qty } : l)));
+  const add = (i: Item) => {
+    setLines((o) => [...o, { id: i.id, qty: 10 }]);
+    setFind(null);
+    setError("");
+  };
+  const stock = (i: Item) => (i.id === "milk-bread" ? `${i.qty} left, more tomorrow` : `${num(i.qty)} ${units(i, i.qty)} left`);
 
   return (
-    <FlowPage
-      title="New bill"
-      sub="Bill a customer for today's delivery"
-      search="Search bill no, customer, product..."
-      back="/sales"
-      onSubmit={() => (total > 0 ? finish("Bill created", `${rupees(total)} billed to ${customer}, saved as ${status}.`) : setError("Add at least one product to the bill."))}
-      footer={
-        <>
-          <FlowButton href="/sales">Cancel</FlowButton>
-          <FlowButton primary type="submit">
-            Create bill
-          </FlowButton>
-        </>
-      }
+    <Screen
+      title={old ? "Edit bill" : "New bill"}
+      sub={old ? `${no} for ${shop}` : `${no}, ${day(TODAY)}`}
+      back={old ? `/sales/${no.toLowerCase()}` : "/sales"}
+      onSubmit={() => {
+        if (!count) return setError("Add at least one item.");
+        finish("Bill saved", `${no} for ${shop}, ${rs(sum + tax)}. Delivery is ${date === TOMORROW ? "tomorrow" : `on ${day(date)}`} at ${time}.`);
+      }}
     >
-      <Workspace>
-        <FlowCard title="Customer & billing">
-          <FieldRow>
-            <Field label="Customer">
-              <Select value={customer} onChange={setCustomer} options={CUSTOMERS.map((c) => c.name)} />
-            </Field>
-            <Field label="Invoice date">
-              <TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field label="Payment terms">
-              <Select value={terms} onChange={setTerms} options={["15 days credit", "7 days credit", "Pay on delivery"]} />
-            </Field>
-            <Field label="Payment status">
-              <Select value={status} onChange={setStatus} options={["Due", "Paid"]} />
-            </Field>
-          </FieldRow>
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-[16px] font-bold text-[#202326]">Items to bill</h2>
-            <span className="text-[13px] text-[#4a4f57]">
-              {lines.length} {lines.length === 1 ? "item" : "items"}
-            </span>
+      <Split>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card className="shrink-0 gap-3.5">
+            <CardHead title="Who is it for" />
+            <div className="grid gap-4 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[15px] font-medium">Shop</span>
+                <button type="button" onClick={() => setChoosing(true)} className="ui-input text-left"><Person id={c.photo} name={shop} size={28} /><span className="flex-1 truncate">{shop}</span><Icon name="chevron" className="size-4" /></button>
+              </div>
+              <Field label="Deliver on"><Input type="date" min={TODAY} value={date} onChange={setDate} /></Field>
+              <Field label="Time"><Input value={time} onChange={setTime} icon="clock" /></Field>
+            </div>
+          </Card>
+          <Card className="min-h-0 lg:flex-1">
+            <div className="relative">
+              <CardHead title="Items" right={<TextLink onClick={() => setFind(find === null ? "" : null)}>{find === null ? "Add item" : "Close"}</TextLink>} />
+              {find !== null && (
+                <div className="fx-pop absolute top-9 right-0 z-10 w-full rounded-[18px] bg-white p-2.5 shadow-[0_12px_32px_#3d2b0f33] sm:w-[340px]">
+                  <Input autoFocus value={find} onChange={setFind} placeholder="Search items" icon="search" aria-label="Search items" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (hits[0]) add(hits[0]); } if (e.key === "Escape") setFind(null); }} />
+                  <div className="mt-1.5 flex flex-col">
+                    {hits.map((i) => (
+                      <button key={i.id} type="button" onClick={() => add(i)} className="ui-row ui-row-go px-2 py-1.5 text-left"><Who pic={<Thumb id={i.photo} name={i.name} size={36} />} title={i.name} sub={stock(i)} right={<b className="text-[15px]">{rs(i.sell)}</b>} /></button>
+                    ))}
+                    {!hits.length && <p className="p-3 text-[15px] text-[#62656b]">{find ? "No items match." : "Every item is already on this bill."}</p>}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="ui-scroll mt-3 flex min-h-[120px] flex-1 flex-col overflow-x-auto">
+              <div className="flex min-w-[560px] flex-1 flex-col">
+                <div className="sticky top-0 z-1 grid grid-cols-[minmax(0,1fr)_64px_120px_84px_28px] gap-3 rounded-[10px] bg-[#f4f4f2] px-3 py-1.5 text-[14px] text-[#62656b]"><span>Item</span><span>Price</span><span>How many</span><span className="text-right">Total</span><span /></div>
+                {rows.map((l) => (
+                  <div key={l.id} className="ui-row grid py-1 sm:max-h-[82px] sm:py-0 min-h-[60px] flex-1 grid-cols-[minmax(0,1fr)_64px_120px_84px_28px] items-center gap-3 px-3 text-[16px]">
+                    <Who pic={<Thumb id={l.item.photo} name={l.item.name} size={46} />} title={l.item.name} sub={stock(l.item)} />
+                    <span>{rs(l.item.sell)}</span>
+                    <Stepper label={l.item.name} value={l.qty} onChange={(n) => setQty(l.id, n)} />
+                    <b className="text-right">{rs(l.item.sell * l.qty)}</b>
+                    <button type="button" aria-label={`Remove ${l.item.name}`} onClick={() => setLines((o) => o.filter((x) => x.id !== l.id))} className="grid size-7 place-items-center rounded-full text-[#62656b] hover:bg-[#ffefc0] hover:text-[#17181a]"><Icon name="close" className="size-3.5" /></button>
+                  </div>
+                ))}
+                {!rows.length && <p className="py-10 text-center text-[16px] text-[#62656b]">No items yet. Press Add item to start.</p>}
+              </div>
+            </div>
+            <Who className="mt-3 rounded-[16px] bg-[#fff9e8] p-[12px_16px]" title="Same as last time?" sub={`${shop} usually buys ${c.usual.map(([n]) => n.toLowerCase()).join(", ")}`} right={<TextLink onClick={() => { setLines(usual(shop)); setError(""); }}>Add usual order</TextLink>} />
+          </Card>
+        </div>
+        <Card tone="dark" className="ui-scroll">
+          <h2 className="text-[17px] font-bold">Bill total</h2>
+          <p className="text-[50px] leading-[58px] font-black tracking-[-0.03em]">{rs(sum + tax)}</p>
+          <p className={`text-[15px] ${muted}`}>{num(count)} items, tax included</p>
+          <Lines className="mt-5 border-t border-[#33363b] pt-5" rows={[["Items", rs(sum)], ["Tax (5%)", rs(tax)], [`${shop} already owes`, rs(c.owes), "yellow"]]} />
+          <h3 className="mt-6 mb-3 text-[17px] font-bold">How will they pay?</h3>
+          <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="How will they pay">
+            {PAY.map((p) => (
+              <button key={p.id} type="button" role="radio" aria-checked={pay === p.id} onClick={() => setPay(p.id)} className={cn("flex items-center rounded-[16px] p-[11px_16px] text-left transition-colors", pay === p.id ? "bg-[#3e4147]" : "bg-[#2a2c31] hover:bg-[#34373d]")}>
+                <span className="flex-1"><b className="block text-[16px]">{p.id}</b><span className={`text-[14px] ${muted}`}>{p.note(c.driver.split(" ")[0])}</span></span>
+                {pay === p.id && <span className="fx-pop grid size-[22px] place-items-center rounded-full bg-[#fac02e] text-[#17181a]"><Icon name="check" className="size-3" /></span>}
+              </button>
+            ))}
           </div>
-          <ProductSearch added={order} onPick={add} />
-          {error && (
-            <p role="alert" className="text-[13px] font-medium text-[#b42318]">
-              {error}
-            </p>
-          )}
-          <div className="max-h-[260px] overflow-y-auto pr-1">
-            {lines.length === 0 ? (
-              <p className="py-6 text-center text-[14px] text-[#4a4f57]">No products yet. Search above to add one.</p>
-            ) : (
-              lines.map((p, i) => (
-                <Line
-                  key={p.name}
-                  last={i === lines.length - 1}
-                  cells={[
-                    p.name,
-                    <Qty key="q" value={qty[p.name]} unit={`${p.unit} × ₹${p.rate}`} step={p.unit === "kg" ? 1 : 5} onChange={(n) => setQty({ ...qty, [p.name]: n })} />,
-                    rupees(p.rate * qty[p.name]),
-                    <button
-                      key="x"
-                      type="button"
-                      aria-label={`Remove ${p.name}`}
-                      title="Remove"
-                      onClick={() => remove(p.name)}
-                      className="grid size-7 place-items-center rounded-[8px] text-[#6b6f78] hover:bg-[#fdecea] hover:text-[#b42318]"
-                    >
-                      <Icon name="x" className="size-4" />
-                    </button>,
-                  ]}
-                />
-              ))
-            )}
-          </div>
-        </FlowCard>
-        <ReviewCard
-          items={[
-            ["Subtotal", rupees(total)],
-            ["Tax", "Included"],
-            ["Bill total", rupees(total)],
-          ]}
-          note={`Bill is saved as ${status} and added to ${customer}'s account.`}
-        />
-      </Workspace>
+          <div className="mt-3 [&_p]:text-[#ff9d8c]"><FormError>{error}</FormError></div>
+          <Foot cancel="/sales"><Btn tone="yellow" type="submit">Save bill</Btn></Foot>
+        </Card>
+      </Split>
+      <ShopDialog open={choosing} onClose={() => setChoosing(false)} value={shop} onPick={(n) => { setShop(n); setTime(findShop(n)!.time); }} />
       {dialog}
-    </FlowPage>
-  );
-}
-
-/** Type to find a product from the price list; Enter or click adds it to the bill. */
-function ProductSearch({ added, onPick }: { added: string[]; onPick: (name: string) => void }) {
-  const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const [hi, setHi] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const matches = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return PRICE_LIST.filter((p) => !t || p.name.toLowerCase().includes(t)).slice(0, 6);
-  }, [q]);
-
-  function pick(name: string) {
-    onPick(name);
-    setQ("");
-    setHi(0);
-    setOpen(false);
-    input.current?.focus();
-  }
-
-  return (
-    <div className="relative">
-      <label className="flex h-11 items-center gap-2.5 rounded-[8px] border border-[#dedbd3] bg-white px-3.5 focus-within:border-[#fac02e] focus-within:ring-3 focus-within:ring-[#fac02e]/25">
-        <Icon name="search" className="size-4 shrink-0 text-[#6b6f78]" />
-        <input
-          ref={input}
-          value={q}
-          role="combobox"
-          aria-expanded={open}
-          aria-controls="product-results"
-          aria-label="Search products to add"
-          placeholder="Search products to add, e.g. bread, puff, cake"
-          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-[#202326] outline-none placeholder:text-[#8a8e96]"
-          style={{ outline: "none" }}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setHi(0);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          onBlur={() => setTimeout(() => document.activeElement !== input.current && setOpen(false), 120)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setHi((h) => Math.min(h + 1, matches.length - 1));
-            } else if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setHi((h) => Math.max(h - 1, 0));
-            } else if (e.key === "Enter") {
-              e.preventDefault();
-              if (matches[hi]) pick(matches[hi].name);
-            } else if (e.key === "Escape") setOpen(false);
-          }}
-        />
-      </label>
-      {open && (
-        <ul id="product-results" role="listbox" className="absolute inset-x-0 top-[calc(100%+6px)] z-20 overflow-hidden rounded-[10px] border border-[#ece8e0] bg-white py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-          {matches.length === 0 ? (
-            <li className="px-3.5 py-3 text-[13px] text-[#4a4f57]">No product called “{q.trim()}”. Add it in Inventory first.</li>
-          ) : (
-            matches.map((p, i) => {
-              const on = added.includes(p.name);
-              return (
-                <li
-                  key={p.name}
-                  role="option"
-                  aria-selected={i === hi}
-                  onMouseDown={(e) => (e.preventDefault(), pick(p.name))}
-                  onMouseEnter={() => setHi(i)}
-                  className={`flex cursor-pointer items-center justify-between px-3.5 py-2.5 text-[14px] ${i === hi ? "bg-[#fff4d2]" : ""}`}
-                >
-                  <span className="font-medium text-[#202326]">{p.name}</span>
-                  <span className="text-[13px] text-[#4a4f57]">{on ? "Already on the bill" : `₹${p.rate} / ${p.unit}`}</span>
-                </li>
-              );
-            })
-          )}
-        </ul>
-      )}
-    </div>
+    </Screen>
   );
 }
 

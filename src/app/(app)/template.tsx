@@ -1,4 +1,4 @@
-/** Re-mounts on every owner screen change. The dark shell stays put; only the light panel eases in (see Page). */
+/** Re-mounts on every owner screen change. The menu stays put; only the cards ease in (see Screen). */
 export default function AppTemplate({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-full bg-[#22252a] lg:h-full">{children}</div>;
+  return <div className="min-h-full lg:h-full">{children}</div>;
 }

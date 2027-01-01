@@ -465,3 +465,158 @@ body {
   .m-grow, .m-bar, .m-pop, .m-in > *, .m-splash-badge, .m-splash-text, .m-ring, .m-load-dot, .m-splash-pop, .m-shine, .m-ripple, .m-halo, .m-rise { animation: none; }
   .m-press:not(:disabled):active { scale: none; }
 }
+
+/* ───────── Owner app, dashboard design of Dec 2026 (Figma 1498:7359) ─────────
+   Light grey canvas, soft white cards, one dark and one light-yellow card per
+   screen. Strong yellow is kept for the active menu item, the main button on
+   dark cards and key chart marks. */
+.ui-app {
+  font-family: var(--font-figtree), system-ui, sans-serif;
+  color: #17181a;
+  background: #f3f3f1;
+}
+.ui-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff 0%, #faf7f0 100%);
+  box-shadow: 0 16px 32px -8px #3d2b0f1c, 0 2px 4px #3d2b0f0d, inset 0 1.5px 1px #fff;
+}
+.ui-dark {
+  background: #17181a;
+  color: #fff;
+  box-shadow: 0 16px 32px -8px #3d2b0f1c, inset 0 1.5px 1px #ffffff24;
+}
+.ui-dark-soft { background: linear-gradient(180deg, #2e3035, #131416); }
+.ui-yellow { background: #ffefc0; }
+
+/* KPI cards: lift on hover, a light runs along the trend line, faces open up.
+   With a link, the whole card is the click target and presses in. */
+.ui-kpi { transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.16s, box-shadow 0.28s; }
+.ui-kpi::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid #fac02e;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.ui-kpi-num { transform-origin: left center; transition: scale 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ui-kpi-glint { stroke-dasharray: 0.22 1.3; stroke-dashoffset: 0.22; opacity: 0; }
+.ui-kpi-ring { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.ui-faces > * { transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ui-kpi-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; scale: none !important; }
+@media (hover: hover) {
+  .ui-kpi:hover { translate: 0 -5px; box-shadow: 0 26px 40px -12px #3d2b0f38, 0 4px 8px #3d2b0f12, inset 0 1.5px 1px #ffffff4d; }
+  .ui-kpi:hover::before { opacity: 1; }
+  .ui-kpi:hover .ui-kpi-num { scale: 1.05; }
+  .ui-kpi:hover .ui-kpi-glint { animation: ui-glint 0.9s ease-in-out; }
+  .ui-kpi:hover .ui-kpi-ring { animation: ui-ring 0.8s 0.6s ease-out; }
+  .ui-kpi:hover .ui-faces > :nth-child(1) { translate: -8px 0; }
+  .ui-kpi:hover .ui-faces > :nth-child(2) { translate: -4px 0; }
+  .ui-kpi-go:hover .ui-more svg { translate: 4px 0; }
+}
+.ui-kpi-go:active { translate: 0 -1px; scale: 0.98; }
+@keyframes ui-glint { 0% { stroke-dashoffset: 0.22; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes ui-ring { from { scale: 1; opacity: 0.6; } to { scale: 3; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-kpi, .ui-kpi-num, .ui-faces > * { transition: none; }
+  .ui-kpi:hover, .ui-kpi:active { translate: none; scale: none; }
+  .ui-kpi:hover .ui-kpi-num { scale: none; }
+  .ui-kpi:hover .ui-kpi-glint, .ui-kpi:hover .ui-kpi-ring { animation: none; }
+}
+
+/* The one raised button per card */
+.ui-btn {
+  display: inline-flex;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 25px;
+  padding: 0 18px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, #3b3e44, #17181a);
+  box-shadow: 0 3px 0 #000, 0 6px 8px -2px #3d2b0f47, inset 0 1.5px 2px #ffffff59, inset 0 -2px 4px #00000080;
+  transition: translate 0.12s, box-shadow 0.12s, filter 0.2s;
+}
+.ui-btn:hover { background: linear-gradient(180deg, #5a5e66, #2b2e33); }
+.ui-btn:active { background: linear-gradient(180deg, #17181a, #0e0f10); box-shadow: none; translate: 0 3px; }
+.ui-btn-yellow {
+  color: #17181a;
+  background: #fac02e;
+  box-shadow: 0 3px 0 #c98a12, 0 6px 8px -2px #3d2b0f33, inset 0 1.5px 2px #ffffffb3, inset 0 -2px 4px #b8740059;
+}
+.ui-btn-yellow:hover { background: #ffd35c; }
+.ui-btn-yellow:active { background: #e9ae1b; }
+.ui-btn:disabled { opacity: 0.45; pointer-events: none; }
+.ui-app .ui-btn:active { scale: none !important; }
+
+/* Plain text action: the underline grows on hover */
+.ui-link {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.25s;
+}
+.ui-link:hover, .ui-link:focus-visible { background-size: 100% 2px; }
+.ui-link:disabled { color: #8a8c91; pointer-events: none; }
+.ui-more { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.ui-more svg { transition: translate 0.25s; }
+.ui-more:hover svg { translate: 4px 0; }
+
+/* On phones, names in lists wrap instead of being cut. Table rows have a fixed height, so they stay on one line. */
+@media (max-width: 639px) {
+  .ui-app .ui-who:not([role="cell"] *) .truncate { white-space: normal; }
+}
+
+.ui-row { border-radius: 12px; transition: background-color 0.15s; }
+.ui-row-go { cursor: pointer; }
+.ui-row-go:hover { background: #fac02e2e; }
+.ui-row-go:active { background: #fac02e4d; }
+
+.ui-tile { border: 1.5px solid transparent; border-radius: 18px; background: #f6f4ee; transition: border-color 0.15s, background-color 0.15s; }
+:is(a, button).ui-tile:hover, .ui-tile-go:hover { border-color: #f3d27a; }
+:is(a, button).ui-tile:active { background: #fac02e24; border-color: #fac02e; }
+
+.ui-input {
+  display: flex;
+  height: 46px;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: #f6f4ee;
+  padding: 0 13px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: border-color 0.15s;
+}
+.ui-input:hover { border-color: #f3d27a; }
+.ui-input:focus-within, .ui-input:focus { border-color: #fac02e; }
+.ui-input :is(input, select, textarea) { min-width: 0; flex: 1; appearance: none; background: transparent; outline: none !important; }
+.ui-input ::placeholder { color: #8a8c91; }
+textarea.ui-input { height: auto; padding: 12px 13px; resize: none; outline: none !important; }
+.ui-yellow .ui-input { background: #fff; }
+
+.ui-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ddd5c4 transparent; }
+.ui-dark .ui-scroll, .ui-dark.ui-scroll { scrollbar-color: #3e4147 transparent; }
+@keyframes ui-in { from { opacity: 0; translate: 0 10px; } }
+.ui-screen > * { animation: ui-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.ui-screen > :nth-child(2) { animation-delay: 0.05s; }
+.ui-overlay { animation: fx-fade 0.2s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-screen > *, .ui-overlay { animation: none; }
+}

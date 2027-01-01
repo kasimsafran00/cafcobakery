@@ -1,199 +1,88 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { TimeDialog } from "@/components/app/dialogs";
+import { Bar, Btn, Card, CardHead, More, Person, Screen, Split, Status, Table, Tabs, TextLink, Who, muted, usePager, useToast } from "@/components/app/kit";
+import { RouteMap } from "@/components/app/RouteMap";
+import { STOPS, findShop, staffBy, stopTone } from "@/lib/demo/app";
 
-import { useMemo, useState } from "react";
-import { Icon } from "@/components/app/icons";
-import {
-  Avatar,
-  Body,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  Kpi,
-  Kpis,
-  Main,
-  Page,
-  PageHeader,
-  Pagination,
-  Row,
-  Side,
-  Spacer,
-  Table,
-  Tabs,
-  Toolbar,
-  initialsOf,
-  useToast,
-  type Tone,
-} from "@/components/app/kit";
-import { cn } from "@/components/ui/cn";
-import { ATTENTION, DRIVERS_ON_ROUTE, DROPS, type DropStatus } from "@/lib/demo/screens";
+const Y = "#fac02e", K = "#26282c", B = "#c98a12";
+const ON_ROAD = [
+  { name: "Arun", sub: "Van, next stop 11:30", done: 4, all: 5, cash: "₹4,200", color: Y },
+  { name: "Ravi", sub: "Van, next stop 12:15", done: 3, all: 4, cash: "₹2,800", color: "#fff" },
+  { name: "Sajid", sub: "Bike, next stop 12:30", done: 2, all: 3, cash: "₹1,500", color: B },
+];
 
-const PAGE = 7;
-const TONE: Record<DropStatus, Tone> = { "ON ROUTE": "blue", PENDING: "amber", DELIVERED: "green" };
-type Day = "today" | "tomorrow" | "week";
-type Filter = "all" | "pending" | "delivered";
-
-export default function DeliveriesPage() {
+/** Deliveries (Figma 1546:8197). */
+export default function Deliveries() {
   const say = useToast();
-  const [day, setDay] = useState<Day>("today");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [tab, setTab] = useState<"All" | "To do" | "Done">("All");
   const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
-  const [done, setDone] = useState<string[]>([]);
-
-  const rows = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    const order = (s: DropStatus) => (s === "ON ROUTE" ? 0 : s === "PENDING" ? 1 : 2);
-    return DROPS.filter(
-      (d) =>
-        (filter === "all" || (filter === "delivered" ? d.status === "DELIVERED" : d.status !== "DELIVERED")) &&
-        (!n || `${d.customer} ${d.driver} ${d.area}`.toLowerCase().includes(n)),
-    ).sort((a, b) => order(a.status) - order(b.status) || (a.status === "DELIVERED" ? b.stop - a.stop : a.stop - b.stop));
-  }, [filter, q]);
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  const cur = Math.min(page, pages);
-  const shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
-  const pending = DROPS.filter((d) => d.status !== "DELIVERED").length;
+  const [time, setTime] = useState(false);
+  const [help, setHelp] = useState({ beach: "", noor: false });
+  const list = usePager(STOPS.filter((s) => (tab === "All" || (tab === "Done") === (s.status === "Done")) && `${s.shop} ${s.driver} ${s.area}`.toLowerCase().includes(q.trim().toLowerCase())), 7, "stops");
 
   return (
-    <Page>
-      <PageHeader title="Deliveries" sub="12 drops today on 3 routes" search="Search customer, driver, route..." onSearch={(v) => { setQ(v); setPage(1); }} />
-      <Main>
-        <Toolbar>
-          <Tabs
-            label="Day"
-            value={day}
-            onChange={(d) => {
-              setDay(d);
-              if (d !== "today") say("Plans for later days appear once routes are saved");
-            }}
-            items={[
-              { id: "today", label: "Today", count: 12 },
-              { id: "tomorrow", label: "Tomorrow", count: 14 },
-              { id: "week", label: "This week", count: 78 },
+    <Screen title="Deliveries" sub="12 stops today, 9 are done" search="Search shops or drivers" onSearch={(v) => { setQ(v); list.reset(); }} action={<Btn icon="plus" href="/deliveries/new">Add delivery</Btn>}>
+      <Split className="lg:h-[340px] lg:flex-none">
+        <Card className="overflow-hidden p-0! max-lg:h-[260px]" label="Map">
+          <RouteMap
+            label="Map of today's three routes from CAFCO"
+            routes={[
+              { x: 430, y: 62, color: Y, d: "M0 114C50 114 70 58 130 54C190 50 210 8 290 0" },
+              { x: 190, y: 176, color: K, d: "M240 0C210 34 230 86 170 100C110 114 70 86 0 94" },
+              { x: 430, y: 176, color: B, d: "M0 0C70 20 90 74 160 78C220 82 260 62 322 86" },
             ]}
+            dots={[
+              { x: 500, y: 139, color: Y }, { x: 560, y: 116, color: Y }, { x: 616, y: 98, color: Y }, { x: 720, y: 62, color: Y, todo: true },
+              { x: 411, y: 220, color: K }, { x: 360, y: 276, color: K }, { x: 190, y: 270, color: K, todo: true },
+              { x: 500, y: 206, color: B }, { x: 752, y: 262, color: B, todo: true },
+            ]}
+            pins={[{ x: 430, y: 176, name: "CAFCO", dark: true }, { x: 652, y: 72, name: "Arun", photo: "arun" }, { x: 262, y: 270, name: "Ravi", photo: "ravi" }, { x: 636, y: 253, name: "Sajid", photo: "sajid" }]}
           />
-          <Spacer />
-          <Button icon="pin" href="/deliveries/plan">
-            Plan routes
-          </Button>
-          <Button icon="plus" variant="primary" href="/deliveries/new">
-            New delivery
-          </Button>
-        </Toolbar>
-
-        <Kpis>
-          <Kpi label="Deliveries today" value="12" sub="3 routes · 3 drivers" />
-          <Kpi label="Delivered" value="9" chip="75%" sub="on time: 8 of 9" />
-          <Kpi label="On route" value="3" sub="next drop 11:30 AM" />
-          <Kpi label="Cash collected" value="₹8,500" sub="by drivers today" />
-        </Kpis>
-
-        <Body>
-          <Card>
-            <CardHeader
-              title="Today’s drops"
-              sub="In route order"
-              action={
-                <Tabs
-                  label="Drop status"
-                  value={filter}
-                  onChange={(f) => {
-                    setFilter(f);
-                    setPage(1);
-                  }}
-                  items={[
-                    { id: "all", label: "All", count: DROPS.length },
-                    { id: "pending", label: "Pending", count: pending },
-                    { id: "delivered", label: "Delivered", count: DROPS.length - pending },
-                  ]}
-                />
-              }
-            />
-            <Table
-              cols="46px minmax(0,1fr) 72px 110px 150px 110px"
-              head={[{ label: "Stop" }, { label: "Customer" }, { label: "Driver" }, { label: "Window" }, { label: "Load", align: "right" }, { label: "Status", align: "right" }]}
-            >
-              {shown.map((d, i) => {
-                const status: DropStatus = done.includes(d.customer) ? "DELIVERED" : d.status;
-                return (
-                  <Row key={d.stop} highlight={status === "ON ROUTE"} last={i === shown.length - 1} className="py-[9px]">
-                    <span className="font-semibold text-[#171a1f]">{d.stop}</span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <Link href={`/deliveries/${d.stop}`} className="truncate text-[#171a1f] hover:underline">{d.customer}</Link>
-                      <span className="text-[11.5px] text-[#6b707a]">{d.area}</span>
-                    </span>
-                    <span>{d.driver}</span>
-                    <span>{d.window}</span>
-                    <span className="text-right">{d.load}</span>
-                    <span className="justify-self-end">
-                      {status === "ON ROUTE" ? (
-                        <button
-                          type="button"
-                          title="Mark delivered"
-                          onClick={() => {
-                            setDone((x) => [...x, d.customer]);
-                            say(`${d.customer} marked delivered`);
-                          }}
-                        >
-                          <Chip tone={TONE[status]}>{status}</Chip>
-                        </button>
-                      ) : (
-                        <Chip tone={TONE[status]}>{status}</Chip>
-                      )}
-                    </span>
-                  </Row>
-                );
-              })}
-            </Table>
-            <Pagination page={cur} pages={pages} onPage={setPage} label={`Showing ${shown.length} of ${rows.length} drops`} />
+          <div className="absolute top-3.5 left-3.5 rounded-[18px] bg-white p-[12px_18px] shadow-[0_6px_16px_#3d2b0f1f]"><h2 className="text-[19px] leading-7 font-bold">Today&apos;s routes</h2><p className={`text-[14px] ${muted}`}>3 drivers on the road</p></div>
+          <Btn href="/deliveries/plan" className="absolute bottom-4 left-4">Plan tomorrow</Btn>
+        </Card>
+        <Card tone="dark" className="justify-between gap-3">
+          <CardHead title="Drivers" right={<More href="/staff" />} />
+          {ON_ROAD.map((d) => <div key={d.name}><Who className="mb-3" pic={<Person id={staffBy(d.name)?.photo} name={d.name} size={44} />} title={d.name} sub={d.sub} right={<b className="text-[16px]">{d.done} of {d.all}</b>} /><Bar value={(d.done / d.all) * 100} color={d.color} track="#34363b" /></div>)}
+        </Card>
+      </Split>
+      <Split>
+        <Card className="lg:min-h-0">
+          <CardHead title="Stops today" right={<Tabs label="Stops" items={["All", "To do", "Done"] as const} value={tab} onChange={(t) => { setTab(t); list.reset(); }} />} />
+          <Table
+            cols="minmax(0,1fr) 70px 90px 56px 110px"
+            head={["Shop", "Driver", "Time", "Items", "Status"]}
+            empty="No stops match."
+            rows={list.rows.map((s) => ({ key: s.id, href: `/deliveries/${s.id}`, cells: [<Who key="s" pic={<Person id={findShop(s.shop)?.photo} name={s.shop} size={36} />} title={s.shop} sub={s.area} />, s.driver, s.id === "beach-cafe" && help.beach ? help.beach.split(", ").pop() : s.time, s.items, <Status key="t" tone={stopTone(s.status)}>{s.status}</Status>] }))}
+          />
+          {list.foot}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card className="shrink-0 gap-3">
+            <CardHead title="Cash from drivers" right={<More href="/collections/history" />} />
+            <p className="text-[38px] leading-11 font-black tracking-[-0.02em]">₹8,500</p>
+            <div className="flex justify-between gap-2">{ON_ROAD.map((d) => <span key={d.name} className="flex items-center gap-2 text-[15px] font-bold"><Person id={staffBy(d.name)?.photo} name={d.name} size={30} />{d.cash}</span>)}</div>
           </Card>
-
-          <Side>
-            <Card className="gap-3.5">
-              <CardHeader title="Drivers on route" icon="truck" />
-              <ul className="flex flex-col gap-3.5">
-                {DRIVERS_ON_ROUTE.map((d) => (
-                  <li key={d.name} className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <Avatar text={initialsOf(d.name)} size={32} />
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-[13.5px] font-semibold text-[#171a1f]">{d.name}</span>
-                        <span className="truncate text-[11.5px] font-medium text-[#6b707a]">{d.route}</span>
-                      </span>
-                      <span className="ml-auto text-[12px] font-semibold whitespace-nowrap text-[#171a1f]">
-                        {d.done} of {d.total} stops
-                      </span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[#efe3c2]">
-                      <div className="fx-bar h-full rounded-full bg-[#fac02e]" style={{ width: `${(d.done / d.total) * 100}%` }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="lg:flex-1">
-              <CardHeader title="Needs attention" sub={`${ATTENTION.length} issues today`} />
-              <ul className="flex flex-col gap-2.5">
-                {ATTENTION.map((a) => (
-                  <li
-                    key={a.title}
-                    className={cn("flex items-start gap-2.5 rounded-[10px] px-3 py-2.5", a.tone === "amber" ? "bg-[#fff1d6]" : "bg-[#fde8e7]")}
-                  >
-                    <Icon name="warning" className={cn("mt-0.5 size-4 shrink-0", a.tone === "amber" ? "text-[#9e6105]" : "text-[#c71f1a]")} />
-                    <span>
-                      <span className="block text-[13px] font-semibold text-[#171a1f]">{a.title}</span>
-                      <span className="block text-[11.5px] font-medium text-[#6b707a]">{a.sub}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </Side>
-        </Body>
-      </Main>
-    </Page>
+          <Card tone="yellow" className="ui-scroll flex-1 gap-3">
+            <CardHead title="Needs your help" />
+            <div className="flex flex-1 flex-col divide-y divide-[#f8db8c]">
+              <div className="flex flex-1 flex-col justify-center gap-1 py-2">
+                <p className="text-[16px] font-bold">{help.beach ? `Beach Cafe moved to ${help.beach}` : "Beach Cafe wants it at 12:30"}</p>
+                <p className={`text-[14px] ${muted}`}>{help.beach ? "Arun knows about it" : "Arun is 10 minutes away"}</p>
+                {!help.beach && <span><TextLink onClick={() => setTime(true)}>Change time</TextLink></span>}
+              </div>
+              <div className="flex flex-1 flex-col justify-center gap-1 py-2">
+                <p className="text-[16px] font-bold">Al Noor Stores was closed</p>
+                <p className={`text-[14px] ${muted}`}>{help.noor ? "Ravi takes it tomorrow" : "Ravi went at 9:20 AM"}</p>
+                {!help.noor && <span><TextLink onClick={() => { setHelp({ ...help, noor: true }); say("Al Noor Stores is planned for tomorrow"); }}>Send tomorrow</TextLink></span>}
+              </div>
+            </div>
+          </Card>
+        </div>
+      </Split>
+      <TimeDialog open={time} onClose={() => setTime(false)} shop="Beach Cafe" onPick={(t) => { setHelp({ ...help, beach: t }); say(`Beach Cafe moved to ${t}`); }} />
+    </Screen>
   );
 }

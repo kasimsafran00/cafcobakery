@@ -1,168 +1,85 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { Dialog } from "@/components/app/dialogs";
+import { Btn, Card, CardHead, Foot, More, Screen, Split, Stat, Status, Table, Tabs, TextLink, Thumb, Trend, Who, muted, usePager, useToast } from "@/components/app/kit";
+import { SUPPLIERS, findItem, orderTone, rs, slug } from "@/lib/demo/app";
+import { setOrders, total, useOrders } from "@/lib/demo/orders";
 
-import { slug } from "@/lib/demo/flows";
+const TABS = ["All", "To approve", "On the way", "Received"] as const;
 
-import { useRouter } from "next/navigation";
-
-import { useMemo, useState } from "react";
-import { Icon } from "@/components/app/icons";
-import {
-  Avatar,
-  Body,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  Kpi,
-  Kpis,
-  Main,
-  Page,
-  PageHeader,
-  Pagination,
-  Row,
-  Side,
-  Spacer,
-  Table,
-  Tabs,
-  TextLink,
-  Toolbar,
-  initialsOf,
-  useToast,
-  type Tone,
-} from "@/components/app/kit";
-import { inr } from "@/lib/demo/data";
-import { ARRIVING, PURCHASE_ORDERS, SUPPLIER_DUES, type PoStatus } from "@/lib/demo/screens";
-
-const PAGE = 8;
-const TONE: Record<PoStatus, Tone> = { DRAFT: "gray", SENT: "blue", ARRIVING: "blue", RECEIVED: "green" };
-type Filter = "all" | PoStatus;
-
-export default function PurchasesPage() {
-  const router = useRouter();
+/** Purchases (Figma 1544:8148). */
+export default function Purchases() {
   const say = useToast();
-  const [filter, setFilter] = useState<Filter>("all");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("All");
   const [q, setQ] = useState("");
-  const [page, setPage] = useState(1);
-  const [paid] = useState<string[]>([]);
-
-  const rows = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return PURCHASE_ORDERS.filter(
-      (p) =>
-        (filter === "all" || p.status === filter) &&
-        (!n || [p.no, p.supplier, p.items].some((v) => v.toLowerCase().includes(n))),
-    );
-  }, [filter, q]);
-  const count = (s: PoStatus) => PURCHASE_ORDERS.filter((p) => p.status === s).length;
-  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
-  const cur = Math.min(page, pages);
-  const shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
-  const next = SUPPLIER_DUES.find((d) => d.amount > 0 && !paid.includes(d.name));
+  const [seeing, setSeeing] = useState(false);
+  const { orders, waiting, approved } = useOrders();
+  const coming = orders.filter((o) => o.status === "On the way");
+  const ok = !waiting.length;
+  const card = ok ? approved : waiting;
+  const count = (n: number) => `${n} ${n === 1 ? "order" : "orders"}`;
+  const list = usePager(orders.filter((o) => (tab === "All" || o.status === tab) && `${o.no} ${o.title} ${o.supplier}`.toLowerCase().includes(q.trim().toLowerCase())), 9, "orders");
 
   return (
-    <Page>
-      <PageHeader title="Purchases" sub="Supplier orders and payables" search="Search PO no, supplier, item..." onSearch={(v) => { setQ(v); setPage(1); }} />
-      <Main>
-        <Toolbar>
-          <Tabs
-            label="Order status"
-            value={filter}
-            onChange={(f) => {
-              setFilter(f);
-              setPage(1);
-            }}
-            items={[
-              { id: "all", label: "All", count: PURCHASE_ORDERS.length },
-              { id: "DRAFT", label: "Draft", count: count("DRAFT") },
-              { id: "SENT", label: "Sent", count: count("SENT") },
-              { id: "ARRIVING", label: "Arriving", count: count("ARRIVING") },
-              { id: "RECEIVED", label: "Received", count: count("RECEIVED") },
-            ]}
+    <Screen title="Purchases" sub={ok ? `${count(coming.length)} on the way` : `${count(waiting.length)} ${waiting.length === 1 ? "needs" : "need"} your OK, ${coming.length} on the way`} search="Search orders or suppliers" onSearch={(v) => { setQ(v); list.reset(); }} action={<Btn icon="plus" href="/purchases/new">New order</Btn>}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:h-[130px] lg:shrink-0 lg:grid-cols-4">
+        <Stat label="Purchase spend" value="₹2.04L" note="+6.2% vs last month" visual={<Trend shape="wave" color="#26282c" />} />
+        <Stat label="Open orders" value={String(waiting.length + coming.length)} note={ok ? "All on the way" : `${waiting.length} to approve, ${coming.length} coming`} />
+        <Stat label="On the way" value={rs(total(coming))} note={count(coming.length)} visual={<div className="flex -space-x-2">{["butter-cookies", "rusk", "croissants"].map((i) => <Thumb key={i} id={i} size={30} className="rounded-full! ring-3 ring-white" />)}</div>} />
+        <Stat dark label="You owe suppliers" value="₹38,200" note="Next due on 26 Dec" href="/purchases/suppliers" />
+      </div>
+      <Split>
+        <Card className="lg:min-h-0">
+          <CardHead title="Purchase orders" right={<Tabs label="Orders" items={TABS} value={tab} onChange={(t) => { setTab(t); list.reset(); }} />} />
+          <Table
+            cols="minmax(0,1fr) 84px 76px 84px 110px"
+            head={["Item", "Order", "Expected", "Amount", "Status"]}
+            empty="No orders match."
+            rows={list.rows.map((o) => ({
+              key: o.no,
+              href: `/purchases/${slug(o.no)}`,
+              cells: [<Who key="i" pic={<Thumb id={findItem(o.item).id} size={40} />} title={o.title} sub={o.supplier} />, o.no, o.when, <b key="a">{rs(o.amount)}</b>, <Status key="s" tone={orderTone(o.status)}>{o.status}</Status>],
+            }))}
           />
-          <Spacer />
-          <Button href="/purchases/suppliers">Suppliers</Button>
-          <Button icon="plus" variant="primary" href="/purchases/new">
-            New purchase order
-          </Button>
-        </Toolbar>
-
-        <Kpis>
-          <Kpi label="Purchase spend" value="₹2,04,500" chip="+6.2%" sub="This month" />
-          <Kpi label="Open orders" value="9" sub="2 drafts · 3 sent · 4 arriving" />
-          <Kpi label="Arriving this week" value="₹86,400" sub="4 orders by Thursday" />
-          <Kpi label="You owe suppliers" value="₹38,200" chip="2 due soon" chipTone="red" sub="5 suppliers" />
-        </Kpis>
-
-        <Body>
-          <Card>
-            <CardHeader title="Purchase orders" sub="Newest first" action={<TextLink onClick={() => say("Purchase orders downloaded")}>Download</TextLink>} />
-            <Table
-              cols="64px 124px minmax(0,1fr) 72px 92px 90px"
-              head={[{ label: "PO" }, { label: "Supplier" }, { label: "Items" }, { label: "Amount", align: "right" }, { label: "Expected", align: "right" }, { label: "Status", align: "right" }]}
-            >
-              {shown.map((p, i) => (
-                <Row key={p.no} last={i === shown.length - 1} onClick={() => router.push(`/purchases/${slug(p.no)}`)}>
-                  <span className="font-semibold text-[#171a1f]">{p.no}</span>
-                  <span className="truncate">{p.supplier}</span>
-                  <span className="truncate">{p.items}</span>
-                  <span className="text-right">{inr(p.amount)}</span>
-                  <span className="text-right">{p.expected}</span>
-                  <span className="justify-self-end">
-                    <Chip tone={TONE[p.status]}>{p.status}</Chip>
-                  </span>
-                </Row>
-              ))}
-            </Table>
-            <Pagination page={cur} pages={pages} onPage={setPage} label={`Showing ${rows.length ? (cur - 1) * PAGE + 1 : 0}–${(cur - 1) * PAGE + shown.length} of ${rows.length} orders`} />
+          {list.foot}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card tone="yellow" className="shrink-0 lg:h-[292px]">
+            <CardHead title={!card.length ? "Nothing to approve" : ok ? "All approved" : "Ready to approve"} />
+            <div className="my-3 flex gap-2.5">{card.map((o) => <Thumb key={o.no} id={findItem(o.item).id} name={o.item} size={86} className="rounded-[16px]! ring-2 ring-white" />)}</div>
+            <p className="text-[27px] leading-9 font-bold">{rs(total(card))}</p>
+            <p className={`text-[15px] ${muted}`}>{!card.length ? "New orders will show here" : ok ? "The suppliers have your orders" : `${count(waiting.length)} in total`}</p>
+            <Foot>{!card.length ? <Btn href="/purchases/new">New order</Btn> : ok ? <Btn onClick={() => setSeeing(true)}>See them</Btn> : <Btn onClick={() => { setOrders(waiting.map((o) => o.no), "On the way"); say(`${count(waiting.length)} sent to the suppliers`); }}>Approve all</Btn>}</Foot>
           </Card>
-
-          <Side>
-            <Card className="gap-3.5">
-              <CardHeader title="Arriving this week" icon="truck" />
-              <ul className="flex flex-col gap-3">
-                {ARRIVING.map((a) => (
-                  <li key={a.day + a.supplier} className="flex items-center gap-3">
-                    <span className="w-[50px] shrink-0 rounded-[6px] bg-white py-1 text-center text-[11px] font-semibold text-[#171a1f]">{a.day}</span>
-                    <span className="truncate text-[13.5px] font-semibold text-[#171a1f]">{a.supplier}</span>
-                    <span className="ml-auto text-[14px] font-bold text-[#04103b]">{inr(a.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="lg:flex-1">
-              <CardHeader title="Supplier dues" sub="₹38,200 across 5 suppliers" action={<TextLink onClick={() => next && pay(next.name)}>Pay</TextLink>} />
-              <ul className="flex flex-col gap-2.5">
-                {SUPPLIER_DUES.map((d) => (
-                  <li key={d.name} className="flex items-center gap-2.5">
-                    <Avatar text={initialsOf(d.name)} />
-                    <span className="flex min-w-0 flex-col gap-[3px]">
-                      <Link href={`/purchases/suppliers/${slug(d.name)}`} className="truncate text-[13.5px] font-semibold text-[#171a1f] hover:underline">{d.name}</Link>
-                      <span className="truncate text-[11.5px] font-medium text-[#6b707a]">{paid.includes(d.name) ? "Paid today" : d.note}</span>
-                    </span>
-                    <span className="ml-auto text-[14px] font-bold text-[#04103b]">{inr(paid.includes(d.name) ? 0 : d.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex-1" />
-              {next ? (
-                <Button variant="primary" onClick={() => pay(next.name)} className="w-full">
-                  Pay {inr(next.amount)} {next.note.replace("Due", "due")}
-                </Button>
-              ) : (
-                <p className="flex items-center justify-center gap-2 rounded-[12px] bg-[#e7f6ee] py-3 text-[13px] font-semibold text-[#1a8547]">
-                  <Icon name="check" className="size-4" /> All supplier dues paid
-                </p>
-              )}
-            </Card>
-          </Side>
-        </Body>
-      </Main>
-    </Page>
+          <Card tone="dark" className="ui-scroll flex-1">
+            <CardHead title="Pay suppliers" sub="₹38,200 to 4 suppliers" right={<More href="/purchases/suppliers" />} />
+            <ul className="mt-2 flex flex-1 flex-col divide-y divide-[#33363b]">
+              {SUPPLIERS.filter((s) => s.owed).map((s) => (
+                <li key={s.name} className="flex min-h-[64px] flex-1 items-center gap-4">
+                  <Who className="flex-1" title={s.name} sub={`Due ${s.by}`} right={<b className="text-[16px]">{rs(s.owed)}</b>} />
+                  <TextLink tone="yellow" href={`/purchases/pay?supplier=${encodeURIComponent(s.name)}`} aria-label={`Pay ${s.name}`}>Pay</TextLink>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      </Split>
+      <Dialog open={seeing} onClose={() => setSeeing(false)} label="Orders you approved">
+        <h2 className="text-[25px] leading-8 font-bold tracking-[-0.01em]">Orders you approved</h2>
+        <p className="mt-1 text-[16px] text-[#62656b]">Click an order to see where it is now</p>
+        <ul className="my-5 flex flex-col gap-2.5">
+          {approved.map((o) => (
+            <li key={o.no}>
+              <Link href={`/purchases/${slug(o.no)}`} className="ui-tile block p-[12px_16px]">
+                <Who pic={<Thumb id={findItem(o.item).id} size={48} />} title={o.title} sub={`${o.supplier}, ${o.status === "Received" ? "came in" : `arrives ${o.when}`}`} right={<b className="text-[16px]">{rs(o.amount)}</b>} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Btn onClick={() => setSeeing(false)} className="h-11 px-7">Close</Btn>
+      </Dialog>
+    </Screen>
   );
-
-  function pay(name: string) {
-    router.push(`/purchases/pay?supplier=${encodeURIComponent(name)}`);
-  }
 }

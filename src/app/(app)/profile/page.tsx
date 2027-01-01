@@ -1,189 +1,134 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Icon, type IconName } from "@/components/app/icons";
-import { Button, Card, CardHeader, Chip, Main, Page, PageHeader, Spacer, TextLink, Toolbar, useToast } from "@/components/app/kit";
-import { Field, INPUT, Info, Select } from "@/components/app/settings-ui";
-import { cn } from "@/components/ui/cn";
-import { initials } from "@/components/onboarding/BakeryScene";
+import { AlertSwitches } from "@/components/app/AlertSwitches";
+import { Confirm, FormDialog } from "@/components/app/dialogs";
+import { Btn, Card, CardHead, Choices, Field, Foot, FormError, Input, Lines, Screen, Split, TextLink, muted, useToast } from "@/components/app/kit";
+import { Me } from "@/components/app/me";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { clearProfilePhoto, saveProfilePhoto, useProfilePhoto } from "@/lib/profile/photo";
+import { usePrefs } from "@/lib/profile/prefs";
 
-const ACTIVITY: { icon: IconName; title: string; sub: string; when: string }[] = [
-  { icon: "doc", title: "Created bill #BIL-1052", sub: "Hotel Paragon · ₹12,480", when: "10:42 AM" },
-  { icon: "check", title: "Recorded payment", sub: "Green Mart · ₹14,000 by UPI", when: "9:58 AM" },
-  { icon: "store", title: "Raised purchase order PO-0418", sub: "Kerala Sugars · ₹46,200", when: "Yesterday" },
-  { icon: "pin", title: "Planned 3 delivery routes", sub: "12 drops for today", when: "Yesterday" },
-  { icon: "lock", title: "Signed in on Pixel 8", sub: "Kozhikode", when: "Today, 7:12 AM" },
-];
+type Edit = "name" | "phone" | "email" | "language" | "dayStart";
+const FORM: Record<Edit, { title: string; sub: string; label: string }> = {
+  name: { title: "Change name", sub: "This name shows on bills you make", label: "Full name" },
+  phone: { title: "Change phone", sub: "We use it when you sign in", label: "New phone" },
+  email: { title: "Change email", sub: "Reports and receipts go here", label: "New email" },
+  language: { title: "Language", sub: "For the whole app", label: "Language" },
+  dayStart: { title: "Your day starts at", sub: "Sales before this time count for the day before", label: "Time" },
+};
+const LANGUAGES = ["English", "Malayalam", "Hindi", "Tamil"];
 
-export default function ProfilePage() {
+/** Profile (Figma 1568:9689). */
+export default function Profile() {
   const say = useToast();
   const router = useRouter();
-  const { state, reset } = useOnboarding();
-  const name = state.account?.name ?? "Ameen M.";
-  const bakery = state.business?.name ?? "CAFCO Bakery";
-  const city = state.business?.city ?? "Kozhikode";
-  const [form, setForm] = useState({ name, role: "Manager", phone: "+91 98470 12345", email: "ameen@cafcobakery.in" });
+  const { state, update, reset } = useOnboarding();
+  const { prefs, set } = usePrefs();
   const photo = useProfilePhoto();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const pickPhoto = async (f: File | undefined) => {
+  const [edit, setEdit] = useState<Edit | null>(null);
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const name = state.account?.name ?? "Ameen M.";
+  const now: Record<Edit, string> = { name, phone: prefs.phone, email: prefs.email, language: prefs.language, dayStart: prefs.dayStart };
+
+  const open = (k: Edit) => {
+    setValue(now[k]);
+    setError("");
+    setEdit(k);
+  };
+  const save = () => {
+    const v = value.trim();
+    if (!v) return setError("This can't be empty.");
+    if (edit === "phone" && v.replace(/\D/g, "").length < 10) return setError("Write a phone number with 10 digits.");
+    if (edit === "email" && !/^\S+@\S+\.\S+$/.test(v)) return setError("That email doesn't look right.");
+    if (edit === "name") update((s) => (s.account ? { account: { ...s.account, name: v } } : {}));
+    else set({ [edit!]: v });
+    setEdit(null);
+    say("Saved");
+  };
+  const pickPhoto = async (f?: File) => {
     if (!f) return;
     setBusy(true);
     try {
       await saveProfilePhoto(f);
-      say("Profile photo updated");
+      say("Photo changed");
     } catch (e) {
       say(e instanceof Error ? e.message : "Couldn't save that photo");
     } finally {
       setBusy(false);
-      if (fileRef.current) fileRef.current.value = "";
+      if (file.current) file.current.value = "";
     }
   };
 
+  const rows: [string, string, () => void][] = [
+    ["Full name", name, () => open("name")],
+    ["Phone", prefs.phone, () => open("phone")],
+    ["Email", prefs.email, () => open("email")],
+    ["Language", prefs.language, () => open("language")],
+    ["Your day starts at", prefs.dayStart, () => open("dayStart")],
+    ["Password", "Changed 2 months ago", () => router.push("/profile/password")],
+  ];
+
   return (
-    <Page>
-      <PageHeader title="My profile" sub="Your photo, details and business" search="Search..." />
-      <Main>
-        <Toolbar>
-          <Spacer />
-          <Button icon="settings" onClick={() => router.push("/settings")}>
-            Settings
-          </Button>
-          <Button
-            icon="logout"
-            onClick={() => {
-              reset();
-              router.push("/");
-            }}
-          >
-            Log out
-          </Button>
-          <Button icon="check" variant="primary" onClick={() => say("Changes saved")}>
-            Save changes
-          </Button>
-        </Toolbar>
-
-        <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[358fr_746fr] lg:grid-rows-[322px_minmax(0,1fr)]">
-          {/* Person */}
-          <Card className="items-center justify-center gap-2 text-center" >
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                aria-label={photo ? "Change profile photo" : "Add profile photo"}
-                className="group relative grid size-[88px] place-items-center overflow-hidden rounded-full bg-[#fac02e] text-[30px] font-bold text-[#171a1f]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {photo ? <img src={photo} alt="Your profile photo" className="size-full object-cover" /> : initials(name)}
-                <span className={cn("absolute inset-0 grid place-items-center bg-black/45 text-[11px] font-semibold text-white transition-opacity", busy ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
-                  {busy ? "Saving…" : photo ? "Change" : "Add photo"}
-                </span>
-              </button>
-              <button type="button" aria-hidden tabIndex={-1} onClick={() => fileRef.current?.click()} className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border-2 border-[#fffcf2] bg-[#22252a] text-white">
-                <Icon name="camera" className="size-3.5" />
-              </button>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+    <Screen title="Profile" sub="Your details and how CAFCO works for you" search="Search" action={<Btn icon="settings" href="/settings">Settings</Btn>}>
+      <Split>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card tone="yellow" className="shrink-0 flex-row! flex-wrap items-center gap-7 px-7! sm:flex-nowrap lg:h-[230px]">
+            <button type="button" onClick={() => file.current?.click()} aria-label={photo ? "Change profile photo" : "Add profile photo"} className="group relative rounded-full">
+              <Me size={168} ring="white" />
+              <span className={`absolute inset-0 grid place-items-center rounded-full bg-[#17181a]/50 text-[15px] font-bold text-white transition-opacity ${busy ? "" : "opacity-0 group-hover:opacity-100"}`}>{busy ? "Saving…" : "Change photo"}</span>
+            </button>
+            <div className="min-w-0 flex-1 basis-full sm:basis-0">
+              <h2 className="truncate text-[31px] leading-10 font-bold tracking-[-0.02em]">{name}</h2>
+              <p className={`text-[16px] ${muted}`}>Manager at {state.business?.name || "CAFCO"}, since 2021</p>
+              <div className="mt-6 flex flex-wrap items-center gap-6">
+                <Btn onClick={() => open("name")}>Edit profile</Btn>
+                <TextLink onClick={() => file.current?.click()}>Change photo</TextLink>
+                {photo && <TextLink tone="red" onClick={() => { clearProfilePhoto(); say("Photo removed"); }}>Remove photo</TextLink>}
+              </div>
+              <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
             </div>
-            <p className="mt-1 text-[22px] font-bold text-[#171a1f]">{form.name}</p>
-            <p className="text-[13px] font-medium text-[#6b707a]">
-              {form.role} · {bakery}
-            </p>
-            {photo && (
-              <button type="button" onClick={() => { clearProfilePhoto(); say("Photo removed"); }} className="text-[12px] font-semibold text-[#b42318] hover:underline">
-                Remove photo
-              </button>
-            )}
-            <div className="flex gap-2">
-              <Chip tone="green">● ONLINE</Chip>
-              <Chip tone="amber">FULL ACCESS</Chip>
-            </div>
-            <div className="mt-2 grid w-full grid-cols-3 gap-2">
-              {[["Bills made", "1,248"], ["Collected", "₹18.2L"], ["Since", "Mar 2024"]].map(([k, v]) => (
-                <div key={k} className="rounded-[10px] border border-[#ededed] bg-white px-2.5 py-2 text-left">
-                  <p className="text-[11px] font-medium text-[#6b707a]">{k}</p>
-                  <p className="text-[15px] font-bold text-[#04103b]">{v}</p>
+          </Card>
+          <Card className="ui-scroll flex-1">
+            <CardHead title="Your details" />
+            <dl className="mt-2 flex flex-1 flex-col divide-y divide-[#ece9e2]">
+              {rows.map(([k, v, go]) => (
+                <div key={k} className="grid sm:max-h-[92px] min-h-[56px] flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:grid-cols-[200px_minmax(0,1fr)_auto]">
+                  <dt className={`text-[16px] max-sm:hidden ${muted}`}>{k}</dt><dd className="truncate text-[17px] font-bold">{v}</dd><TextLink onClick={go} aria-label={`Change ${k.toLowerCase()}`}>Change</TextLink>
                 </div>
               ))}
-            </div>
-          </Card>
-
-          {/* Personal details */}
-          <Card className="gap-4">
-            <CardHeader title="Personal details" sub="Used to sign in and for alerts" />
-            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-              <Field label="Full name">
-                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={INPUT} />
-              </Field>
-              <Field label="Role">
-                <Select value={form.role} onChange={(v) => setForm({ ...form, role: v })} options={["Manager", "Owner", "Accountant"]} />
-              </Field>
-              <Field label="Phone">
-                <div className={cn(INPUT, "flex items-center gap-2")}>
-                  <Icon name="phone" className="size-4 shrink-0" />
-                  <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="min-w-0 flex-1 bg-transparent outline-none" />
-                  <Chip tone="green">VERIFIED</Chip>
-                </div>
-              </Field>
-              <Field label="Email">
-                <div className={cn(INPUT, "flex items-center gap-2")}>
-                  <Icon name="mail" className="size-4 shrink-0" />
-                  <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="min-w-0 flex-1 bg-transparent outline-none" />
-                </div>
-              </Field>
-            </div>
-            <p className="mt-auto flex items-center gap-2 rounded-[10px] bg-[#f7f5f1] px-3 py-2.5 text-[12.5px] font-medium text-[#4a4f57]">
-              <Icon name="settings" className="size-4 shrink-0" />
-              Password, alerts, language and team access are in
-              <Link href="/settings" className="font-semibold text-[#171a1f] underline">Settings</Link>
-            </p>
-          </Card>
-
-          {/* Business */}
-          <Card className="gap-3">
-                        <CardHeader title="Business details" sub="Shown on bills and reports" action={<TextLink href="/profile/business">Edit</TextLink>} />
-            <ul className="flex flex-col gap-3">
-              <Info icon="store" title={bakery} sub="Wholesale bakery · since 2019" />
-              <Info icon="doc" title={`GSTIN ${state.business?.gstin || "32ABCDE1234F1Z5"}`} sub="FSSAI 11319012000456" />
-              <Info icon="pin" title={`Mavoor Road, ${city}`} sub={`Kerala ${state.business?.pin ?? "673004"}`} />
-              <Info icon="clock" title="Open 5:00 AM – 9:00 PM" sub="Monday to Saturday" />
-            </ul>
-            <div className="border-t border-[#ededed] pt-3">
-              <p className="text-[13px] font-bold text-[#171a1f]">Billing</p>
-              <dl className="mt-2 flex flex-col gap-2 text-[12.5px] font-medium">
-                {[["Invoice prefix", "CAF-2026-"], ["Payment terms", "15 days credit"], ["Bank (UPI)", "cafco@okhdfc"]].map(([k, v]) => (
-                  <div key={k} className="flex justify-between">
-                    <dt className="text-[#6b707a]">{k}</dt>
-                    <dd className="font-semibold text-[#171a1f]">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </Card>
-
-          {/* Recent activity */}
-          <Card className="gap-3">
-            <CardHeader title="Your recent activity" sub="What you did in CAFCO lately" />
-            <ul className="flex flex-col divide-y divide-[#ededed]">
-              {ACTIVITY.map((a) => (
-                <li key={a.title} className="flex items-center gap-3 py-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-[#fff1d6] text-[#9e6105]">
-                    <Icon name={a.icon} className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-[#171a1f]">{a.title}</span>
-                    <span className="block truncate text-[11.5px] font-medium text-[#6b707a]">{a.sub}</span>
-                  </span>
-                  <span className="text-[12px] font-medium whitespace-nowrap text-[#6b707a]">{a.when}</span>
-                </li>
-              ))}
-            </ul>
+            </dl>
           </Card>
         </div>
-      </Main>
-    </Page>
+        <div className="flex min-w-0 flex-col gap-4 lg:min-h-0">
+          <Card tone="dark" className="shrink-0 lg:h-[250px]">
+            <CardHead title="Your business" />
+            <Lines className="mt-4" rows={[["Name", state.business?.name || "CAFCO Bakery"], ["Plan", "Growth"], ["Next payment", "1 Jan"]]} />
+            <Foot><Btn tone="yellow" href="/profile/business">Business settings</Btn></Foot>
+          </Card>
+          <Card className="ui-scroll flex-1">
+            <CardHead title="Tell me about" />
+            <AlertSwitches />
+            <div className="mt-4 border-t border-[#ece9e2] pt-4"><TextLink tone="red" onClick={() => setLeaving(true)}>Sign out</TextLink></div>
+          </Card>
+        </div>
+      </Split>
+      {edit && (
+        <FormDialog open onClose={() => setEdit(null)} width={480} title={FORM[edit].title} sub={FORM[edit].sub} action="Save" onDone={save}>
+          {edit === "language" || edit === "dayStart" ? (
+            <Choices label={FORM[edit].label} options={edit === "language" ? LANGUAGES : ["4:00 AM", "5:00 AM", "6:00 AM", "7:00 AM"]} value={value} onChange={setValue} />
+          ) : (
+            <Field label={FORM[edit].label}><Input autoFocus type={edit === "email" ? "email" : edit === "phone" ? "tel" : "text"} value={value} onChange={setValue} /></Field>
+          )}
+          <FormError>{error}</FormError>
+        </FormDialog>
+      )}
+      <Confirm open={leaving} onClose={() => setLeaving(false)} width={440} title="Sign out?" text="You can sign in again any time with your phone or email." yes="Sign out" no="Stay" onYes={() => { reset(); router.push("/sign-in"); }} />
+    </Screen>
   );
 }
