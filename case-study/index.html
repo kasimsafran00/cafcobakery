@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAFCO case study</title>
+<meta name="claude:search" content="A Behance-style UX/UI case study for CAFCO, a web and mobile app that runs a wholesale bakery from stock to dues. It moves through a photo hero, process, logo, problem and solution, research, persona, identity, user flow, style guide, screens, landing page, mobile app, usability testing, deliverables and a closing thank-you. Light cream and soft yellow page with realistic device photos of a tablet in hands, a phone in hand, a laptop and a monitor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--cream:#FBF8F1;--pale:#FFF7DF;--pale2:#FFEFC0;--wheat:#F8DB8C;--sun:#FAC02E;--ink:#1F2227;--soft:#5B606A;--faint:#B3B5BA;--line:#ECE8DE;--card:#FFFFFF;--dark:#1F2227}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4,p,figure,blockquote{margin:0}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.cream{background:var(--cream)}.pale{background:var(--pale)}
+.big{font-size:clamp(30px,4.4vw,58px);line-height:1.08;font-weight:300;letter-spacing:-.025em;max-width:22ch}
+.big b,.say b{font-weight:800}
+.say{font-size:clamp(26px,3.4vw,44px);line-height:1.18;font-weight:300;letter-spacing:-.02em;max-width:26ch}
+.say span{color:var(--faint)}
+.lbl{font-size:13px;font-weight:700;color:var(--soft);display:flex;gap:8px;align-items:center;margin-bottom:22px}
+.lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sun)}
+.mod{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:28px}
+.lede{font-size:clamp(17px,1.4vw,19px);color:var(--soft);max-width:60ch;margin-top:20px}
+.todo{display:inline-block;border:1.5px dashed #C98A00;background:#FFF7DD;color:#7A5200;border-radius:6px;padding:0 7px;font-size:.86em;font-weight:600}
+.photo{border-radius:24px;overflow:hidden;background:var(--cream)}
+.photo img{width:100%}
+.full{padding:0}
+.full .photo{border-radius:0}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:22px;padding:10px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;flex:none}
+.brand img{width:26px}
+.scroll{display:flex;gap:20px;overflow-x:auto;font-size:15px;scrollbar-width:none}
+.scroll a{flex:none;text-decoration:none;color:var(--soft);padding:8px 0}
+.scroll a:hover,.scroll a:focus-visible{color:var(--ink)}
+.go{margin-left:auto;flex:none;background:var(--sun);color:#1F2227;text-decoration:none;font-weight:800;font-size:15px;border-radius:99px;padding:10px 18px}
+.go:focus-visible,.cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* 1 hero */
+.hero{position:relative;background:#FDFDFD;overflow:hidden;padding:clamp(24px,4vw,56px) 0 clamp(16px,3vw,40px)}
+.hero>img{width:min(100%,1200px);height:auto;max-height:none;margin:0 auto;animation:settle 2.4s cubic-bezier(.2,.8,.2,1) both}
+.hero .over{position:static;padding:0 max(4vw,16px) clamp(8px,2vw,24px);display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.logo{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-radius:22px;padding:14px 22px 14px 14px;animation:rise 1.2s .3s both}
+.logo img{width:clamp(36px,3.6vw,50px)}
+.logo b{font-size:clamp(28px,3.4vw,46px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.hero .tag{background:var(--sun);border-radius:18px;padding:14px 20px;font-weight:700;font-size:clamp(14px,1.2vw,16px);max-width:none;padding:10px 16px;animation:rise 1.2s .5s both}
+@keyframes settle{from{transform:scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+
+/* 2 intro */
+.intro .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(28px,5vw,80px);align-items:center}
+.intro .say{max-width:none}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin-top:40px;font-size:15px}
+.meta b{display:block;font-size:13px;color:var(--soft);font-weight:600}
+
+/* 5 process */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:48px}
+.ph{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:18px;min-height:340px;display:flex;flex-direction:column}
+.ph small{font-size:13px;color:var(--soft);text-align:center}
+.ph .pill{border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;background:#fff;border:1px solid var(--line);margin-top:18px}
+.ph:nth-child(2) .pill{margin-top:58px}.ph:nth-child(3) .pill{margin-top:98px;background:var(--sun);border-color:var(--sun)}.ph:nth-child(4) .pill{margin-top:138px}
+.ph ul{list-style:none;padding:0;margin:auto 0 0;font-size:14px;color:var(--soft);line-height:1.8}
+
+/* 7 logo */
+.logo-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;margin-top:44px}
+.construct{background:var(--cream);border-radius:24px;padding:40px;position:relative;min-height:420px;display:grid;place-items:center;
+ background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px}
+.construct img{width:min(260px,60%)}
+.construct i{position:absolute;font-style:normal;font-size:12px;color:var(--soft);font-weight:600}
+.parts{display:grid;gap:18px}
+.part{background:var(--cream);border-radius:24px;padding:24px}
+.part h4{font-size:13px;color:var(--soft);font-weight:600;margin-bottom:16px}
+.full-logo{display:flex;align-items:center;gap:10px;font-size:40px;font-weight:900;letter-spacing:-.04em}
+.full-logo img{width:52px}
+.icons{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.ic{width:84px;height:84px;border-radius:20px;display:grid;place-items:center}
+.ic img{width:58%}
+.ic.d{background:#1F2227}.ic.y{background:var(--sun)}.ic.l{background:#fff;border:1px solid var(--line)}
+.ic.s1{width:56px;height:56px;border-radius:14px}.ic.s2{width:40px;height:40px;border-radius:10px}
+
+/* 8 poster */
+.poster{background:var(--sun);border-radius:28px;padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;overflow:hidden;position:relative}
+.poster h3{font-size:clamp(40px,7vw,96px);line-height:.92;font-weight:900;letter-spacing:-.045em;text-transform:uppercase}
+.poster p{font-size:18px;margin-top:20px;max-width:30ch;font-weight:500}
+.poster img{width:min(360px,100%);justify-self:end;filter:drop-shadow(0 30px 40px rgba(120,80,0,.35))}
+
+/* 9 problem/solution */
+.ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px}
+.pc{background:var(--cream);border-radius:22px;padding:26px;min-height:300px;display:flex;flex-direction:column}
+.pc small{font-size:12px;font-weight:800;color:#B4321F;display:flex;gap:6px;align-items:center}
+.pc small::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pc h3{font-size:22px;line-height:1.2;margin-top:12px;font-weight:600}
+.pc p{color:var(--soft);font-size:15px;margin-top:auto;padding-top:20px}
+.pc .viz{display:flex;gap:6px;margin:22px 0 0;align-items:flex-end;height:60px}
+.pc .viz i{flex:1;background:var(--wheat);border-radius:4px}
+.pc.sol{background:#fff;border:1px solid var(--line)}
+.pc.sol small{color:#1F7A45}
+.pc.sol ol{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;counter-reset:s}
+.pc.sol li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600}
+.pc.sol li span{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.pc.sol li::before{counter-increment:s;content:"0" counter(s) "  ";color:var(--faint);font-weight:700}
+
+/* 10 duo */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.grad{background:linear-gradient(160deg,var(--pale2),var(--pale) 60%,#fff);border-radius:24px;overflow:hidden}
+
+/* 11 research */
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px}
+.in-card{background:var(--cream);border-radius:22px;padding:26px;display:flex;flex-direction:column;min-height:260px}
+.in-card small{font-size:12px;font-weight:700;color:var(--soft)}
+.in-card h3{font-size:19px;font-weight:600;margin-top:12px;line-height:1.3}
+.in-card .n{font-size:clamp(56px,6vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;margin-top:auto;padding-top:20px}
+.in-card .n span{font-size:16px;font-weight:600;letter-spacing:0;color:var(--soft);margin-left:6px}
+.dots{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:16px}
+.dots i{aspect-ratio:1;border-radius:50%}
+.quote{margin-top:clamp(56px,7vw,96px)}
+.quote .qm{font-size:110px;line-height:.5;font-weight:900;color:var(--sun);height:44px}
+.quote blockquote{font-size:clamp(34px,5.6vw,78px);line-height:1.04;letter-spacing:-.035em;font-weight:300;max-width:17ch}
+.quote blockquote b{font-weight:800}
+.quote cite{display:block;margin-top:22px;font-style:normal;color:var(--soft);font-size:15px}
+
+/* 13 persona */
+.persona{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:22px;margin-top:48px}
+.who{background:var(--sun);border-radius:26px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;min-height:380px}
+.av{width:110px;height:110px;border-radius:50%;background:#FFF4D2;display:grid;place-items:center}
+.who h3{font-size:28px;line-height:1.1;margin-top:22px}
+.who p{font-size:15px;margin-top:8px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 40px;background:var(--cream);border-radius:26px;padding:32px}
+.pgrid h4{font-size:14px;font-weight:600;color:var(--soft);margin-bottom:10px}
+.pgrid h4::before{content:"/ ";color:#C98A00;font-weight:900}
+.pgrid p,.pgrid li{font-size:16px}
+.pgrid ul{margin:0;padding-left:18px}.pgrid li+li{margin-top:6px}
+
+/* 15 identity */
+.ident{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:44px}
+.dir{background:var(--cream);border-radius:24px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;min-height:380px}
+.dir small{font-size:12px;font-weight:700;color:var(--soft)}
+.dir p{font-size:18px;margin-top:10px;max-width:34ch}
+.dir h3{font-size:clamp(34px,4vw,52px);font-weight:300;letter-spacing:-.03em}
+.dir h3 b{font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:18px}
+.bars i{flex:1;border-radius:3px;background:var(--wheat)}
+.bars i:nth-child(n+12):nth-child(-n+16){background:var(--sun)}
+.float{position:relative;background:linear-gradient(160deg,var(--pale2),var(--pale) 55%,#fff);border-radius:24px;min-height:380px;overflow:hidden}
+.float img{position:absolute;border-radius:18px;box-shadow:0 24px 50px rgba(120,90,10,.18)}
+.f1{width:62%;left:6%;top:10%;animation:bob 6s ease-in-out infinite}
+.f2{width:36%;right:6%;top:16%;animation:bob 7s 1s ease-in-out infinite}
+.f3{width:34%;right:12%;bottom:8%;animation:bob 6.5s .5s ease-in-out infinite}
+.f4{width:38%;left:14%;bottom:-6%;animation:bob 7.5s 1.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* 17 flow */
+.flowwrap{overflow-x:auto;margin-top:44px;padding-bottom:6px}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;min-width:860px}
+.st{background:var(--cream);border-radius:16px;padding:18px}
+.st small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:6px}
+.st small{font-size:12px;color:var(--soft)}
+.st h4{font-size:19px;margin-top:22px}
+.st p{font-size:14px;color:var(--soft)}
+.tree{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:12px;min-width:860px;margin-top:22px}
+.tree h5{margin:0 0 10px;font-size:12px;color:var(--soft);font-weight:600}
+.node{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;margin-bottom:8px;background:#fff;position:relative}
+.node::before{content:"";position:absolute;left:-12px;top:50%;width:12px;border-top:1px dashed var(--faint)}
+.tree>div:first-child .node::before{display:none}
+.node.k{background:var(--sun);border-color:var(--sun);font-weight:700}
+
+/* 18 features */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.ft{background:var(--cream);border-radius:22px;padding:24px;min-height:240px;display:flex;flex-direction:column}
+.ft small{font-size:12px;font-weight:700;color:#C98A00}
+.ft h3{font-size:22px;margin-top:8px;font-weight:700}
+.ft .vis{margin-top:auto;padding-top:20px}
+.meter{height:12px;border-radius:99px;background:#fff;display:flex;overflow:hidden;gap:3px}
+.meter i{display:block;height:100%}
+.ft .row{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:8px}
+.ring{width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--sun) 0 64%,#fff 0);display:grid;place-items:center}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--cream);display:grid;place-items:center;font-size:18px}
+.route{display:flex;align-items:center;gap:0}
+.route i{width:16px;height:16px;border-radius:50%;background:var(--sun);flex:none}
+.route s{flex:1;border-top:2px dashed var(--faint)}
+
+/* 19 store photo with overlay */
+.story{position:relative}
+.story .card{position:absolute;right:clamp(16px,4vw,56px);top:clamp(16px,4vw,56px);background:rgba(255,255,255,.94);border-radius:20px;padding:22px 24px;max-width:300px;box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.story .card h3{font-size:24px;line-height:1.15}
+.story .card p{font-size:14px;color:var(--soft);margin-top:8px}
+
+/* 20 style guide */
+.type{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:44px;align-items:stretch}
+.tbox{background:var(--cream);border-radius:24px;padding:32px;overflow:hidden}
+.tbox .name{font-size:clamp(70px,11vw,150px);font-weight:800;letter-spacing:-.05em;line-height:.9}
+.weights{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.weights span{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:14px}
+.weights span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scale{display:grid;gap:10px}
+.scale div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+.scale small{color:var(--soft);font-size:13px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:18px;align-items:end}
+.sw div{border-radius:16px 16px 6px 6px;padding:14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(0,0,0,.05)}
+.sw small{font-weight:500;opacity:.7}
+
+/* 21 screens */
+.screen{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(56px,7vw,110px);position:relative}
+.screen.r{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.screen.r .shot{order:2}
+.shot{border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(80,60,10,.14);border:1px solid var(--line);background:#fff}
+.gn{font-size:clamp(90px,12vw,170px);font-weight:900;color:#F1EDE2;line-height:.8;letter-spacing:-.06em}
+.screen small{font-size:12px;font-weight:700;color:#C98A00;display:block;margin-top:18px}
+.screen h3{font-size:clamp(26px,2.8vw,38px);font-weight:300;line-height:1.12;margin-top:8px;letter-spacing:-.02em}
+.screen h3 b{font-weight:800}
+.screen p{color:var(--soft);margin-top:12px}
+
+/* 23 landing */
+.landing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:44px}
+.browser{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(80,60,10,.14);background:#fff}
+.browser .bar{height:34px;background:var(--cream);display:flex;gap:6px;align-items:center;padding:0 14px}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#E3DED2}
+.browser .win{height:min(640px,80vh);overflow-y:auto}
+
+/* 24 mobile */
+.hands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
+.hands .photo:nth-child(even){margin-top:48px}
+
+/* 26 testing */
+.tasks{display:grid;gap:10px;margin-top:44px}
+.tk{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,9em);gap:18px;align-items:center;background:var(--cream);border-radius:14px;padding:14px 18px}
+.tk b{font-size:16px}
+.tk .bar{height:10px;border-radius:99px;background:#fff;overflow:hidden}
+.tk .bar i{display:block;height:100%;border-radius:99px;transform-origin:left}
+.tk small{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+.tk em{font-style:normal;font-weight:700;font-size:14px;text-align:right}
+.test-top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.test-top div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.test-top b{display:block;font-size:40px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.test-top span{font-size:14px;color:var(--soft)}
+
+/* 27 phones plain */
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,28px);margin-top:48px;align-items:start}
+.dev{background:#1A1B1E;border-radius:clamp(26px,3vw,42px);padding:clamp(6px,.7vw,10px);box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.dev img{border-radius:clamp(20px,2.4vw,34px)}
+.phones .dev:nth-child(even){margin-top:56px}
+
+/* 28 stat */
+.stat .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+.num{font-size:clamp(130px,22vw,320px);font-weight:900;line-height:.78;letter-spacing:-.07em;color:#C98A00}
+.stat p{font-size:clamp(19px,1.8vw,24px);max-width:28ch}
+.stat .row{display:flex;gap:40px;margin-top:26px;flex-wrap:wrap}
+.stat .row b{display:block;font-size:44px;font-weight:900;line-height:1}
+.stat .row div{font-size:15px;color:var(--soft)}
+
+/* 29 deliverables */
+.deliv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:44px}
+.dv{background:var(--cream);border-radius:20px;padding:20px;min-height:220px;display:flex;flex-direction:column}
+.dv small{font-size:12px;font-weight:700;color:var(--soft)}
+.dv h3{font-size:18px;margin-top:8px;font-weight:600;line-height:1.25}
+.dv b{font-size:52px;font-weight:300;letter-spacing:-.04em;margin-top:auto;line-height:1}
+.dv:nth-child(3){background:var(--sun)}.dv:nth-child(3) small{color:#1F2227}
+.reflect{margin-top:clamp(56px,7vw,100px)}
+
+/* 31 end */
+.end{text-align:center;background:linear-gradient(180deg,#fff,var(--pale) 70%,var(--pale2))}
+.end h2{font-size:clamp(48px,10vw,150px);font-weight:900;letter-spacing:-.055em;line-height:.88;text-transform:uppercase}
+.end h2 span{color:#C98A00}
+.end .lede{margin:24px auto 0}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:30px;min-height:54px;padding:0 30px;border-radius:99px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;font-size:17px;transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+.endimg{max-width:900px;margin:48px auto 0}
+footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+/* motion */
+@supports (animation-timeline:view()){
+ .rv{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+ .say span{animation:fill linear both;animation-timeline:view();animation-range:cover 15% cover 45%}
+ .tk .bar i{animation:grow linear both;animation-timeline:view();animation-range:entry 10% entry 70%}
+ .par img{animation:par linear both;animation-timeline:view()}
+}
+@keyframes up{from{opacity:0;transform:translateY(56px)}}
+@keyframes fill{to{color:var(--ink)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes par{from{transform:scale(1.12) translateY(-3%)}to{transform:scale(1.02) translateY(3%)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+@media(max-width:900px){
+ .intro .in,.logo-grid,.poster,.persona,.ident,.type,.stat .in,.screen,.screen.r,.landing,.duo{grid-template-columns:minmax(0,1fr)}
+ .screen.r .shot{order:0}
+ .phases{grid-template-columns:repeat(2,minmax(0,1fr))}.ph{min-height:0}.ph .pill{margin-top:14px!important}.ph ul{margin-top:16px}
+ .ps,.ins,.feats{grid-template-columns:minmax(0,1fr)}
+ .hands,.phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .deliv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sw{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .test-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scroll{display:none}
+ .poster img{justify-self:start;width:180px}
+ .story .card{position:static;max-width:none;border-radius:0;box-shadow:none}
+ .hero .over{position:static;padding:16px}
+}
+@media(max-width:560px){
+ .pgrid,.meta{grid-template-columns:minmax(0,1fr)}
+ .tk{grid-template-columns:minmax(0,1fr);gap:8px}.tk em{text-align:left}
+ .phases{grid-template-columns:minmax(0,1fr)}
+ .hands .photo:nth-child(even),.phones .dev:nth-child(even){margin-top:0}
+ .sw{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- 1 hero: device in hands -->
+<header class="hero">
+ <div class="over">
+  <div class="logo"><img src="mark.png" alt="" width="400" height="377"><b>CAFCO</b></div>
+  <p class="tag">Wholesale bakery management. Web and mobile.</p>
+ </div>
+ <img src="p-hero-ipad2.webp" alt="Two hands holding an iPad showing the CAFCO owner dashboard with today's sales, a to-do list, recent bills and sales by hour" width="1536" height="1024">
+</header>
+
+<!-- 2 intro + phone in hand -->
+<section class="band intro">
+ <div class="in">
+  <div>
+   <div class="mod">Overview</div>
+   <p class="say"><b>CAFCO</b> <span>is a wholesale bakery management app that gives owners one place to track stock, bill shops, collect dues, plan deliveries and read reports.</span></p>
+   <div class="meta">
+    <div><b>Role</b><span class="todo">To fill: your role</span></div>
+    <div><b>Timeline</b><span class="todo">To fill: dates</span></div>
+    <div><b>Platform</b>Web app, mobile app, landing page</div>
+    <div><b>Tools</b>Figma, Next.js, Supabase</div>
+   </div>
+  </div>
+  <figure class="photo rv"><img src="p-phone-m.webp" alt="A hand holding a phone with the CAFCO mobile home screen" width="1400" height="2087"></figure>
+ </div>
+</section>
+
+<!-- 3 detail close-up -->
+<section class="full par"><figure class="photo"><img src="p-detail.webp" alt="Close-up of the CAFCO dashboard on the tablet: today's sales of ₹2,84,650 and the Do these next list" width="1320" height="800" loading="lazy"></figure></section>
+
+<!-- 4 desktop on brand colour -->
+<section class="full"><figure class="photo" style="background:#FFE9A8"><img src="p-monitor.webp" alt="A desktop monitor on a soft yellow background showing the CAFCO Sales and bills screen" width="2528" height="1685" loading="lazy"></figure></section>
+
+<!-- 5 process -->
+<section class="band" id="process">
+ <div class="in">
+  <div class="mod">Process</div>
+  <h2 class="big"><b>I followed</b> a clear design process to make running a wholesale bakery easier to understand and use.</h2>
+  <div class="phases">
+   <div class="ph rv"><small>Discover · <span class="todo">days</span></small><span class="pill">Research</span><ul><li>How wholesale works</li><li>Paper books and dues</li><li>Who the user is</li></ul></div>
+   <div class="ph rv"><small>Define · <span class="todo">days</span></small><span class="pill">Visual direction</span><ul><li>Colour and type</li><li>Logo mark</li><li>User flow</li></ul></div>
+   <div class="ph rv"><small>Design · <span class="todo">days</span></small><span class="pill">UI design</span><ul><li>Owner dashboard</li><li>34 screens, 21 pop-ups</li><li>Clickable prototype</li></ul></div>
+   <div class="ph rv"><small>Refine · <span class="todo">days</span></small><span class="pill">Mobile and testing</span><ul><li>Mobile app</li><li>User test</li><li>Fixes and polish</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 7 logo -->
+<section class="band cream" id="brand" style="background:#fff">
+ <div class="in">
+  <div class="mod">Logo</div>
+  <h2 class="big">A <b>wheat stalk</b> inside a C: the goods the business moves, held in one place.</h2>
+  <div class="logo-grid">
+   <div class="construct rv"><img src="mark.png" alt="CAFCO logo mark, a yellow C with a wheat stalk" width="400" height="377"><i style="left:20px;top:16px">Logomark</i><i style="right:20px;bottom:16px">Grid 40 px</i></div>
+   <div class="parts">
+    <div class="part rv"><h4>Full logo</h4><div class="full-logo"><img src="mark.png" alt="" width="400" height="377">CAFCO</div></div>
+    <div class="part rv"><h4>App icon</h4><div class="icons"><div class="ic d"><img src="mark.png" alt="App icon on dark" width="400" height="377"></div><div class="ic y"><img src="mark.png" alt="App icon on yellow" width="400" height="377" style="filter:brightness(.25)"></div><div class="ic l"><img src="mark.png" alt="App icon on light" width="400" height="377"></div><div class="ic l s1"><img src="mark.png" alt="" width="400" height="377"></div><div class="ic l s2"><img src="mark.png" alt="" width="400" height="377"></div></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 brand poster -->
+<section class="band" style="padding-top:0">
+ <div class="in poster rv">
+  <div><h3>Every item.<br>Every shop.<br>Every rupee.</h3><p>Stock, bills, deliveries and dues, in one connected app.</p></div>
+  <img src="mark.png" alt="" width="400" height="377">
+ </div>
+</section>
+
+<!-- 9 problem and solution -->
+<section class="band cream" id="problem">
+ <div class="in">
+  <div class="mod">Problem and solution</div>
+  <p class="say"><b>I turned</b> <span>paper books, phone calls and memory into one clear view, so an owner can see a problem and act on it.</span></p>
+  <div class="ps">
+   <div class="pc rv"><small>Problem 1</small><h3>The day is spread across paper books and calls.</h3><div class="viz"><i style="height:30%"></i><i style="height:70%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:35%"></i><i style="height:60%"></i></div><p>Stock, purchases and shop orders sit in different places, so nothing shows the whole day.</p></div>
+   <div class="pc rv"><small>Problem 2</small><h3>Dues and low stock are easy to miss.</h3><div class="viz"><i style="height:20%"></i><i style="height:25%"></i><i style="height:30%;background:#E0483A"></i><i style="height:28%"></i><i style="height:80%;background:#E0483A"></i><i style="height:22%"></i></div><p>Who still owes money is tracked by hand, and nothing warns before an item runs out.</p></div>
+   <div class="pc sol rv"><small>Solution</small><h3>One place for the owner's day.</h3><ol><li>Today at a glance<span>Sales, dues and to-dos on one screen</span></li><li>Low-stock alerts<span>Order again before items run out</span></li><li>Who needs to pay<span>Remind and mark paid in one tap</span></li></ol></div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 screens on devices -->
+<section class="band" style="padding-bottom:0">
+ <div class="in duo">
+  <figure class="photo rv"><img src="p-laptop.webp" alt="A laptop on a wooden desk showing the CAFCO Inventory screen" width="2528" height="1696" loading="lazy"></figure>
+  <figure class="grad rv"><img src="p-tablet-bill.webp" alt="Hands holding a tablet with the CAFCO New bill screen" width="2528" height="1696" loading="lazy"></figure>
+ </div>
+</section>
+
+<!-- 11 research -->
+<section class="band" id="research">
+ <div class="in">
+  <div class="mod">User research</div>
+  <p class="say"><b>Wholesale bakeries</b> <span>already know their business. What they lack is one place to see stock, bills and dues together.</span></p>
+  <div class="ins">
+   <div class="in-card rv"><small>Research</small><h3>An in-person session with a wholesale bakery owner, on the live app.</h3><div class="n">1<span>owner</span></div></div>
+   <div class="in-card rv"><small>Devices</small><h3>Desktop first, then the mobile app on his phone.</h3><div class="n">2<span>devices</span></div></div>
+   <div class="in-card rv"><small>Coverage</small><h3>Parts of the app he tried, from landing page to mobile.</h3><div class="n">11<span>parts</span></div><div class="dots" aria-hidden="true" id="dots"></div></div>
+  </div>
+  <div class="quote">
+   <div class="qm" aria-hidden="true">“</div>
+   <blockquote class="rv">The landing page is <b>too nice.</b></blockquote>
+   <cite>A wholesale bakery owner, first user test</cite>
+  </div>
+ </div>
+</section>
+
+<!-- 13 persona -->
+<section class="band cream" id="persona">
+ <div class="in">
+  <div class="mod">User persona</div>
+  <h2 class="big"><b>I created a user persona</b> to keep the goals and frustrations of a wholesale owner in front of every decision.</h2>
+  <div class="persona">
+   <div class="who rv">
+    <div class="av" aria-hidden="true"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#1F2227" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+    <div><h3>Wholesale bakery owner</h3><p>Manages a family wholesale bakery that supplies shops and outlets. New to business software.</p></div>
+   </div>
+   <div class="pgrid rv">
+    <div><h4>Personal info</h4><p>Runs the business day to day. Keeps every record in paper books.</p></div>
+    <div><h4>Goals</h4><ul><li>See every product's stock</li><li>Know who hasn't paid</li><li>Handle urgent jobs fast, often from the phone</li></ul></div>
+    <div><h4>A day in their life</h4><p>Buys stock through an agency, in person. Sells and delivers to shops, many on credit. The team talks on WhatsApp.</p></div>
+    <div><h4>Frustrations</h4><ul><li>No product list in a file to upload</li><li>Numbers they can't trace</li><li>Slow steps on a busy morning</li></ul></div>
+   </div>
+  </div>
+  <p class="note">Built from the first user test. The participant is not named.</p>
+ </div>
+</section>
+
+<!-- 14 phone in hand -->
+<section class="band" style="padding-bottom:0">
+ <div class="in duo">
+  <figure class="photo rv"><img src="p-phone-m_dues.webp" alt="A hand holding a phone with the CAFCO Collections screen showing ₹86,420 to collect" width="1400" height="2087" loading="lazy"></figure>
+  <div class="rv" style="align-self:center"><p class="say"><b>Who owes you,</b> <span>how much and for how long, in the owner's hand.</span></p></div>
+ </div>
+</section>
+
+<!-- 15 identity -->
+<section class="band">
+ <div class="in">
+  <div class="mod">Identity</div>
+  <h2 class="big">A warm <b>identity</b> that brings clarity and calm to a busy wholesale day.</h2>
+  <div class="ident">
+   <div class="dir rv"><div><small>Design direction</small><p>Light shades of wheat and butter yellow, one dark card per screen and bold numbers connect every touchpoint.</p></div><div><h3>In <b>use</b></h3><div class="bars" aria-hidden="true" id="bars"></div></div></div>
+   <div class="float rv" aria-label="CAFCO cards floating on a soft yellow background">
+    <img class="f1" src="k-sales.webp" alt="Today's sales card, ₹2,84,650" width="800" height="379" loading="lazy">
+    <img class="f2" src="k-items.webp" alt="Items sold card, 1,250" width="516" height="268" loading="lazy">
+    <img class="f3" src="k-profit.webp" alt="Gross profit card, ₹68,420" width="516" height="268" loading="lazy">
+    <img class="f4" src="k-best.webp" alt="Best seller card, milk bread" width="472" height="424" loading="lazy">
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 17 user flow -->
+<section class="band cream" id="flow">
+ <div class="in">
+  <div class="mod">User flow</div>
+  <h2 class="big">From <b>sign-up</b> to every section, reachable from the dashboard.</h2>
+  <div class="flowwrap">
+   <div class="steps4">
+    <div class="st rv"><small>01</small><h4>Sign up</h4><p>Email or Google</p></div>
+    <div class="st rv"><small>02</small><h4>Onboarding</h4><p>Account, business, products, team</p></div>
+    <div class="st rv"><small>03</small><h4>Overview</h4><p>Today at a glance</p></div>
+    <div class="st rv"><small>04</small><h4>Daily work</h4><p>Bills, stock, dues, deliveries</p></div>
+   </div>
+   <div class="tree">
+    <div><h5>Entry</h5><div class="node k">Landing page</div><div class="node">Sign up</div><div class="node">Sign in</div></div>
+    <div><h5>Sections</h5><div class="node k">Overview</div><div class="node">Inventory</div><div class="node">Purchases</div><div class="node">Sales and bills</div><div class="node">Customers</div><div class="node">Collections</div><div class="node">Deliveries</div><div class="node">Staff</div><div class="node">Reports</div></div>
+    <div><h5>Opens</h5><div class="node">Item details, Add item</div><div class="node">New order, Suppliers</div><div class="node">New bill, Bill details</div><div class="node">Customer details</div><div class="node">Add payment, History</div><div class="node">Plan routes</div><div class="node">Attendance</div><div class="node">Report details</div></div>
+    <div><h5>Profile menu</h5><div class="node">Profile</div><div class="node">Business settings</div><div class="node">Change password</div><div class="node">Sign out</div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 18 feature cards -->
+<section class="band">
+ <div class="in">
+  <div class="mod">Features</div>
+  <h2 class="big">Built for <b>the jobs that can't wait.</b></h2>
+  <div class="feats">
+   <div class="ft rv"><small>Inventory</small><h3>Stock health</h3><div class="vis"><div class="meter"><i style="width:86%;background:#2E9E5B"></i><i style="width:9%;background:var(--sun)"></i><i style="width:5%;background:#E0483A"></i></div><div class="row"><span>Healthy</span><span>Low</span><span>Out</span></div></div></div>
+   <div class="ft rv"><small>Collections</small><h3>Money to collect</h3><div class="vis"><div class="ring"><b>₹86k</b></div><div class="row"><span>Split by how late it is</span></div></div></div>
+   <div class="ft rv"><small>Deliveries</small><h3>Plan the route</h3><div class="vis"><div class="route"><i></i><s></s><i></i><s></s><i></i><s></s><i></i></div><div class="row"><span>Stops in order, shop by shop</span></div></div></div>
+  </div>
+  <p class="note">Figures from the app's sample data.</p>
+ </div>
+</section>
+
+<!-- 19 owner in storeroom -->
+<section class="full story par">
+ <figure class="photo"><img src="p-store.webp" alt="A wholesale bakery owner in a storeroom of packaged bread, holding an iPad with the CAFCO dashboard" width="2528" height="1696" loading="lazy"></figure>
+ <div class="card"><h3>One app. Every shop.</h3><p>Check who owes money between the shelves, before the delivery round starts.</p></div>
+</section>
+
+<!-- 20 style guide -->
+<section class="band" id="style">
+ <div class="in">
+  <div class="mod">Style guide</div>
+  <h2 class="big">Read at a glance. <b>Built for busy mornings.</b></h2>
+  <div class="type">
+   <div class="tbox rv"><div class="name">Figtree</div><div class="weights"><span>Regular</span><span>Medium</span><span>SemiBold</span><span class="on">Bold</span><span>Black</span></div><p style="color:var(--soft);margin-top:16px">One friendly sans. Black for the main numbers, regular for labels, nothing below 12 px.</p></div>
+   <div class="tbox rv scale">
+    <div><b style="font-size:38px;font-weight:900">₹2,84,650</b><small>Main number · 900</small></div>
+    <div><b style="font-size:24px">Good morning</b><small>Title · 700</small></div>
+    <div><b style="font-size:17px;font-weight:600">Who needs to pay</b><small>Card title · 600</small></div>
+    <div><span style="font-size:15px">18 shops need to pay you</span><small>Body · 400</small></div>
+   </div>
+  </div>
+  <div class="sw">
+   <div class="rv" style="height:220px;background:#FAC02E">Sun<small>#FAC02E</small></div>
+   <div class="rv" style="height:180px;background:#F8DB8C">Wheat<small>#F8DB8C</small></div>
+   <div class="rv" style="height:150px;background:#FFEFC0">Cream<small>#FFEFC0</small></div>
+   <div class="rv" style="height:130px;background:#FFF7DF">Butter<small>#FFF7DF</small></div>
+   <div class="rv" style="height:120px;background:#F3F3F1">Flour<small>#F3F3F1</small></div>
+   <div class="rv" style="height:200px;background:#1F2227;color:#fff">Ink<small>#1F2227</small></div>
+  </div>
+ </div>
+</section>
+
+<!-- 21 screens -->
+<section class="band cream" id="screens">
+ <div class="in">
+  <div class="mod">Screens</div>
+  <h2 class="big">The owner's whole day, <b>screen by screen.</b></h2>
+  <div class="screen"><div class="shot rv"><img src="s-overview.webp" alt="CAFCO Overview screen" width="1800" height="1280" loading="lazy"></div><div class="rv"><div class="gn">01</div><small>01 · Overview</small><h3><b>See the day</b> before it gets busy.</h3><p>Today's sales against the target, what to do next, recent bills and the best seller.</p></div></div>
+  <div class="screen r"><div class="shot rv"><img src="s-inventory.webp" alt="CAFCO Inventory screen" width="1800" height="1280" loading="lazy"></div><div class="rv"><div class="gn">02</div><small>02 · Inventory</small><h3><b>Catch low stock</b> before it runs out.</h3><p>Every item as a card, low items flagged, and an Order again list for suppliers.</p></div></div>
+  <div class="screen"><div class="shot rv"><img src="s-bill.webp" alt="CAFCO New bill screen" width="1800" height="1280" loading="lazy"></div><div class="rv"><div class="gn">03</div><small>03 · Sales and bills</small><h3><b>Bill a shop</b> in a few taps.</h3><p>Pick the shop, add items, choose pay later, cash or UPI. "Same as last time?" brings back the usual order.</p></div></div>
+  <div class="screen r"><div class="shot rv"><img src="s-collections.webp" alt="CAFCO Collections screen" width="1800" height="1280" loading="lazy"></div><div class="rv"><div class="gn">04</div><small>04 · Collections</small><h3><b>Know who owes you,</b> and for how long.</h3><p>Money to collect split by how late it is, with Remind and Mark paid by every shop.</p></div></div>
+  <div class="screen"><div class="shot rv"><img src="s-customer.webp" alt="CAFCO Customer details screen" width="1800" height="1280" loading="lazy"></div><div class="rv"><div class="gn">05</div><small>05 · Customers</small><h3><b>Open any shop</b> for its full history.</h3><p>Bills, payments and dues for one shop in one place.</p></div></div>
+  <p class="note" style="margin-top:40px">All screens show sample data.</p>
+ </div>
+</section>
+
+<!-- 23 landing page -->
+<section class="band">
+ <div class="in">
+  <div class="mod">Landing page</div>
+  <h2 class="big"><b>The landing page</b> brings everything together, from first look to Get started.</h2>
+  <div class="landing">
+   <div class="browser rv"><div class="bar"><i></i><i></i><i></i></div><div class="win" tabindex="0" aria-label="CAFCO landing page, scroll to see more"><img src="s-landing.webp" alt="The full CAFCO landing page with the hero, features, pricing and footer" width="836" height="3560" loading="lazy"></div></div>
+   <div class="rv"><p class="say" style="font-size:clamp(24px,2.6vw,34px)"><b>From the first visit</b> <span>to a live dashboard. Get started on a phone opens the mobile app; on a computer it opens onboarding.</span></p><p class="note">Scroll inside the window to see the whole page.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 24 mobile -->
+<section class="band pale" id="mobile">
+ <div class="in">
+  <div class="mod">Mobile app</div>
+  <h2 class="big">Run the business <b>on the go,</b> with sales, stock and dues in one app.</h2>
+  <div class="hands">
+   <figure class="photo rv"><img src="p-phone-m.webp" alt="Phone in hand: CAFCO mobile home" width="1400" height="2087" loading="lazy"></figure>
+   <figure class="photo rv"><img src="p-phone-m_sales.webp" alt="Phone in hand: CAFCO mobile Sales" width="1400" height="2087" loading="lazy"></figure>
+   <figure class="photo rv"><img src="p-phone-m_dues.webp" alt="Phone in hand: CAFCO mobile Collections" width="1400" height="2087" loading="lazy"></figure>
+   <figure class="photo rv"><img src="p-phone-m_stock.webp" alt="Phone in hand: CAFCO mobile Stock" width="1400" height="2087" loading="lazy"></figure>
+  </div>
+  <div class="quote" style="text-align:center">
+   <div class="qm" aria-hidden="true" style="display:inline-block">”</div>
+   <p class="say" style="margin:0 auto"><b>An owner should know</b> <span>who owes money, from the shop floor or from the road.</span></p>
+  </div>
+ </div>
+</section>
+
+<!-- 26 usability testing -->
+<section class="band" id="testing">
+ <div class="in">
+  <div class="mod">Usability testing</div>
+  <h2 class="big">Know what's low and who owes you, <b>without searching screens.</b></h2>
+  <p class="lede">A wholesale bakery owner used the live app in person, desktop first and then mobile. Session length: <span class="todo">To fill: minutes</span></p>
+  <div class="test-top">
+   <div class="rv"><b>1</b><span>owner, in person</span></div>
+   <div class="rv"><b>2</b><span>devices</span></div>
+   <div class="rv"><b>6</b><span>parts liked</span></div>
+   <div class="rv"><b>3</b><span>issues to fix first</span></div>
+  </div>
+  <div class="tasks" id="tasks"></div>
+  <p class="note">Bar length shows how he reacted, from blocked to very positive. From session notes, not measured scores.</p>
+ </div>
+</section>
+
+<!-- 27 phones -->
+<section class="band cream">
+ <div class="in">
+  <div class="mod">Mobile layouts</div>
+  <p class="say"><b>Not the desktop squeezed.</b> <span>Only what can't wait, with a floating tab bar and one yellow button for quick add.</span></p>
+  <div class="phones">
+   <div class="dev rv"><img src="s-m.webp" alt="Mobile home" width="585" height="1266" loading="lazy"></div>
+   <div class="dev rv"><img src="s-m_sales.webp" alt="Mobile sales" width="585" height="1266" loading="lazy"></div>
+   <div class="dev rv"><img src="s-m_dues.webp" alt="Mobile collections" width="585" height="1266" loading="lazy"></div>
+   <div class="dev rv"><img src="s-m_stock.webp" alt="Mobile stock" width="585" height="1266" loading="lazy"></div>
+  </div>
+ </div>
+</section>
+
+<!-- 28 stat -->
+<section class="band stat">
+ <div class="in">
+  <div class="num" data-to="55">55</div>
+  <div><p>Screens and pop-ups designed in Figma for the owner app, all linked in one clickable prototype.</p>
+   <div class="row"><div><b data-to="34">34</b>screens</div><div><b data-to="21">21</b>pop-ups</div><div><b>2</b>apps</div></div></div>
+ </div>
+</section>
+
+<!-- 29 deliverables -->
+<section class="band cream">
+ <div class="in">
+  <div class="mod">Deliverables</div>
+  <h2 class="big"><b>CAFCO</b> keeps the same clear look across desktop, mobile and the landing page.</h2>
+  <div class="deliv">
+   <div class="dv rv"><small>Deliverable</small><h3>Owner app designed in Figma</h3><b>01</b></div>
+   <div class="dv rv"><small>Deliverable</small><h3>Coded web app</h3><b>02</b></div>
+   <div class="dv rv"><small>Deliverable</small><h3>Mobile app for urgent jobs</h3><b>03</b></div>
+   <div class="dv rv"><small>Deliverable</small><h3>Landing page</h3><b>04</b></div>
+   <div class="dv rv"><small>Deliverable</small><h3>User test report and fix list</h3><b>05</b></div>
+  </div>
+  <div class="reflect">
+   <div class="quote" style="margin-top:0"><div class="qm" aria-hidden="true">“</div>
+   <blockquote class="rv">Nobody should need a <b>paper book</b> to know who still owes money.</blockquote>
+   <cite>Design reflection</cite></div>
+   <p class="lede">Next: make adding products work without a file, add product search to billing, start the dashboard empty until real bills come in, and test with more owners. Round two: <span class="todo">To fill: how many, when</span></p>
+  </div>
+ </div>
+</section>
+
+<!-- 31 end -->
+<section class="band end">
+ <div class="in">
+  <h2>Thanks for<br><span>scrolling</span> along</h2>
+  <p class="lede">CAFCO is live on the web and on phones. Screens use sample data, except sign-up and onboarding.</p>
+  <a class="cta" href="https://cafcobakery.vercel.app">Open CAFCO →</a>
+  <figure class="photo endimg rv"><img src="p-tablet.webp" alt="" width="2528" height="1696" loading="lazy"></figure>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:24px"><div class="in"><span>CAFCO Bakery · UX/UI case study</span><span>Device photos are AI-generated mock-ups with real app screens.</span></div></footer>
+
+<script>
+{
+ const rows=[
+  ['Landing page',95,'#2E9E5B','Liked it a lot and moved straight on.','Very positive'],
+  ['Collections',95,'#2E9E5B','Showed who has never paid their dues.','Very positive'],
+  ['Mobile app',95,'#2E9E5B','Easier than desktop for urgent tasks.','Very positive'],
+  ['Inventory',80,'#2E9E5B','Saw every product\u2019s details; low-stock alert very helpful.','Positive'],
+  ['Deliveries',70,'#2E9E5B','Called it a good option.','Positive'],
+  ['Adding teammates',70,'#2E9E5B','Liked it, but wants invites on WhatsApp.','Positive'],
+  ['Reports',45,'#E0A800','Unclear at first, understood after a careful read.','Mixed'],
+  ['Dashboard',30,'#E0483A','Confused by sales and profit he never entered.','Confused'],
+  ['Billing',25,'#E0483A','Missed product search when adding items.','Negative'],
+  ['Purchases',15,'#E0483A','Didn\u2019t match buying through an agency in person.','Not understood'],
+  ['Adding products',12,'#E0483A','Stalled: no CSV, the list lives in paper books.','Blocked']
+ ];
+ document.getElementById('tasks').innerHTML=rows.map(([k,w,c,t,l])=>`<div class="tk rv"><b>${k}</b><div><div class="bar"><i style="width:${w}%;background:${c}"></i></div><small>${t}</small></div><em style="color:${c}">${l}</em></div>`).join('');
+ document.getElementById('dots').innerHTML=rows.map(r=>`<i style="background:${r[2]}"></i>`).join('');
+ document.getElementById('bars').innerHTML=Array.from({length:28},(_,i)=>`<i style="height:${20+Math.round(60*Math.abs(Math.sin(i*1.7)))}%"></i>`).join('');
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!calm&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);const el=e.target,to=+el.dataset.to,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/1300);el.textContent=Math.round(to*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}},{threshold:.5});
+  document.querySelectorAll('[data-to]').forEach(el=>io.observe(el));
+ }
+}
+</script>
+
+<div class="prog" aria-hidden="true"></div>
+<div class="toast" role="status" aria-live="polite"></div>
+<style>
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--sun);transform-origin:0 50%;scale:0 1;z-index:20;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 20px;opacity:0;background:#1F2227;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:21;pointer-events:none;transition:opacity .2s,translate .25s cubic-bezier(.2,.8,.2,1)}
+.toast.on{opacity:1;translate:-50% 0}
+.photo>img,.shot>img,.dev img,.hero>img{transition:scale .6s cubic-bezier(.2,.8,.2,1)}
+.ph,.dv,.pc,.st,.ft,.in-card,.part,.tk,.node,.ic,.pill,.sw div,.dev,.shot,.float,.card,.who,.persona,.deliv>*{transition:translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background-color .25s,color .25s,scale .35s cubic-bezier(.2,.8,.2,1),rotate .35s}
+.sw div{cursor:copy}
+.cta{transition:transform .2s,translate .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.hero>img{will-change:transform}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .photo:hover>img,.shot:hover>img{scale:1.035}
+ .dev:hover{translate:0 -8px}
+ .ph:hover,.dv:hover,.pc:hover,.st:hover,.ft:hover,.in-card:hover,.part:hover,.tk:hover,.who:hover,.deliv>*:hover{translate:0 -6px;box-shadow:0 18px 40px rgba(80,60,10,.12)}
+ .node:hover{translate:4px 0;border-color:var(--sun);box-shadow:0 6px 16px rgba(80,60,10,.1)}
+ .node.k:hover{scale:1.03}
+ .pill:hover{background:var(--sun);color:var(--ink);scale:1.05}
+ .ic:hover{rotate:-6deg;scale:1.08}
+ .sw div:hover{translate:0 -10px;box-shadow:0 16px 30px rgba(0,0,0,.12)}
+ .cta:hover{box-shadow:0 14px 30px rgba(31,34,39,.28)}
+ .float:hover,.card:hover{scale:1.04}
+}
+.sw div:active,.cta:active,.pill:active{scale:.96}
+@media (prefers-reduced-motion:reduce){.prog{display:none}}
+</style>
+<script>
+(()=>{
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bar=document.querySelector('.prog');
+ const upd=()=>{const h=document.documentElement;const m=h.scrollHeight-innerHeight;bar.style.scale=(m>0?scrollY/m:0)+' 1'};
+ addEventListener('scroll',upd,{passive:true});upd();
+ const t=document.querySelector('.toast');let tm;
+ const say=x=>{t.textContent=x;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),1400)};
+ document.querySelectorAll('.sw div').forEach(d=>{
+  d.tabIndex=0;d.setAttribute('role','button');const hx=(d.querySelector('small')||{}).textContent||'';
+  d.setAttribute('aria-label','Copy '+hx);
+  const go=()=>{navigator.clipboard&&navigator.clipboard.writeText(hx).catch(()=>{});say('Copied '+hx)};
+  d.addEventListener('click',go);d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+ });
+ if(rm||!matchMedia('(hover:hover)').matches)return;
+ const hero=document.querySelector('.hero'),hi=hero&&hero.querySelector(':scope>img');
+ if(hi){hero.addEventListener('mousemove',e=>{const r=hi.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hi.style.transform=`perspective(1400px) rotateY(${x*6}deg) rotateX(${-y*5}deg)`});
+  hero.addEventListener('mouseleave',()=>{hi.style.transition='transform .6s cubic-bezier(.2,.8,.2,1)';hi.style.transform='';setTimeout(()=>hi.style.transition='',600)});
+  hero.addEventListener('mouseenter',()=>{hi.style.transition='transform .15s ease-out'});}
+ document.querySelectorAll('.cta').forEach(b=>{
+  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.18}px ${(e.clientY-r.top-r.height/2)*.25}px`});
+  b.addEventListener('mouseleave',()=>{b.style.translate=''});
+ });
+})();
+</script>
+</body>
+</html>
