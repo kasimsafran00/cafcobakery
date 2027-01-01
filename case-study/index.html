@@ -344,7 +344,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <section class="full par"><figure class="photo"><video class="closeup" src="detail.mp4" poster="detail-poster.webp" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="Close-up video of the CAFCO dashboard on an iPad: the cards load in one after another while the camera pushes in"></video></figure></section>
 
 <!-- 4 desktop on brand colour -->
-<section class="full"><figure class="photo" style="background:#FFE9A8"><img src="p-monitor.webp" alt="A desktop monitor on a soft yellow background showing the CAFCO Sales and bills screen" width="2528" height="1685" loading="lazy"></figure></section>
+<section class="full"><figure class="photo" style="background:#FAC02E"><video class="loopvid" src="monitor-3d.mp4" poster="monitor-3d-poster.webp" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="Video of a desktop monitor on a yellow background showing the CAFCO dashboard, with the camera moving across its cards"></video></figure></section>
 
 <!-- 5 process -->
 <section class="band" id="process">
@@ -729,7 +729,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
  });
 })();
 </script>
-<script>(()=>{const v=document.querySelector('video.closeup');if(!v)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();return}
-new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v)})();</script>
+<script>document.querySelectorAll('video.closeup,video.loopvid').forEach(v=>{(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();return}
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v)})()});</script>
 </body>
 </html>
