@@ -29,7 +29,7 @@ h1,h2,h3,h4,p,figure,blockquote{margin:0}
 .lede{font-size:clamp(17px,1.4vw,19px);color:var(--soft);max-width:60ch;margin-top:20px}
 .todo{display:inline-block;border:1.5px dashed #C98A00;background:#FFF7DD;color:#7A5200;border-radius:6px;padding:0 7px;font-size:.86em;font-weight:600}
 .photo{border-radius:24px;overflow:hidden;background:var(--cream)}
-.photo img{width:100%}
+.photo img,.photo video{width:100%;height:auto;display:block}
 .full{padding:0}
 .full .photo{border-radius:0}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
@@ -341,7 +341,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </section>
 
 <!-- 3 detail close-up -->
-<section class="full par"><figure class="photo"><img src="p-detail.webp" alt="Close-up of the CAFCO dashboard on the tablet: today's sales of ₹2,84,650 and the Do these next list" width="1320" height="800" loading="lazy"></figure></section>
+<section class="full par"><figure class="photo"><video class="closeup" src="detail.mp4" poster="detail-poster.webp" width="1920" height="1080" autoplay muted loop playsinline preload="metadata" aria-label="Close-up video of the CAFCO dashboard on an iPad: the cards load in one after another while the camera pushes in"></video></figure></section>
 
 <!-- 4 desktop on brand colour -->
 <section class="full"><figure class="photo" style="background:#FFE9A8"><img src="p-monitor.webp" alt="A desktop monitor on a soft yellow background showing the CAFCO Sales and bills screen" width="2528" height="1685" loading="lazy"></figure></section>
@@ -729,5 +729,7 @@ footer .in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
  });
 })();
 </script>
+<script>(()=>{const v=document.querySelector('video.closeup');if(!v)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause();return}
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}),{threshold:.4}).observe(v)})();</script>
 </body>
 </html>
